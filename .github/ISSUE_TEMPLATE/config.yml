@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Preguntas y conversación
+    url: https://github.com/Wachitugo/cheddar/discussions
+    about: Dudas de uso, ideas o mostrar tu configuración. Los issues son para bugs y dispositivos nuevos.

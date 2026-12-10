@@ -1,0 +1,108 @@
+// Renderiza las vistas reales de la app a PNG para el README (sin capturar la pantalla).
+// Uso: make previews
+import AppKit
+import SwiftUI
+
+@main
+enum RenderPreviews {
+    @MainActor
+    static func main() {
+        let out = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "docs/images")
+        let settings = Settings(defaults: UserDefaults(suiteName: "previews")!)
+        let now = Date()
+        func state(_ p: Int, ago: TimeInterval = 20, charging: Bool? = nil, model: String? = nil) -> MouseState {
+            MouseState(percent: p, charging: charging, modelName: model, updated: now.addingTimeInterval(-ago))
+        }
+        let cards: [MouseCardModel] = [
+            .init(name: "AJAZZ AJ159 Pro", brand: "AJAZZ", experimental: false, state: state(82)),
+            .init(name: "Attack Shark X11", brand: "Attack Shark", experimental: true, state: state(24, ago: 180)),
+            .init(name: "Logitech G305", brand: "Logitech", experimental: true,
+                  state: state(9, ago: 60 * 6)),
+        ]
+
+        let menu = MenuMock(cards: cards, settings: settings, now: now)
+        save(menu, to: out.appendingPathComponent("menu-preview.png"))
+        save(StatusBarMock(), to: out.appendingPathComponent("statusbar-preview.png"))
+        print("✓ Previews en \(out.path)")
+    }
+
+    @MainActor
+    static func save<V: View>(_ view: V, to url: URL) {
+        let renderer = ImageRenderer(content: view.environment(\.colorScheme, .dark))
+        renderer.scale = 2
+        guard let image = renderer.nsImage, let tiff = image.tiffRepresentation,
+              let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else {
+            fatalError("No se pudo renderizar \(url.lastPathComponent)")
+        }
+        try! png.write(to: url)
+    }
+}
+
+/// Imita el menú desplegable de macOS en modo oscuro.
+struct MenuMock: View {
+    let cards: [MouseCardModel]
+    let settings: Settings
+    let now: Date
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(cards.enumerated()), id: \.offset) { _, card in
+                MenuCardView(model: card, settings: settings, now: now, onConfigure: {})
+            }
+            divider
+            row("arrow.clockwise", "Actualizar ahora", "⌘R")
+            row("gearshape", "Preferencias…", "⌘,")
+            divider
+            row("xmark.square", "Salir", "⌘Q")
+        }
+        .padding(.vertical, 5)
+        .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color(white: 0.17)))
+        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.white.opacity(0.12)))
+        .padding(24)
+        .background(LinearGradient(colors: [Color(red: 0.13, green: 0.15, blue: 0.22), Color(red: 0.06, green: 0.07, blue: 0.1)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing))
+        .foregroundStyle(.white)
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1).padding(.horizontal, 14).padding(.vertical, 5)
+    }
+
+    private func row(_ symbol: String, _ title: String, _ shortcut: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).frame(width: 16)
+            Text(title)
+            Spacer()
+            Text(shortcut).foregroundStyle(.secondary)
+        }
+        .font(.system(size: 13))
+        .padding(.horizontal, 14).padding(.vertical, 4)
+    }
+}
+
+/// Imita la barra de menú con el ítem de Cheddar y los tres estilos.
+struct StatusBarMock: View {
+    var body: some View {
+        HStack(spacing: 28) {
+            item(StatusIcon.mouse(percent: 82), "82%", .white)
+            item(StatusIcon.mouse(percent: 24), "24%", .white)
+            item(StatusIcon.mouse(percent: 9, color: .systemRed), "9%", .red)
+            item(StatusIcon.symbol(), "82%", .white)
+        }
+        .padding(.horizontal, 22).padding(.vertical, 7)
+        .background(Color(white: 0.12))
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .padding(16)
+        .background(Color(red: 0.06, green: 0.07, blue: 0.1))
+    }
+
+    private func item(_ image: NSImage?, _ text: String, _ color: Color) -> some View {
+        HStack(spacing: 4) {
+            if let image {
+                Image(nsImage: image).renderingMode(image.isTemplate ? .template : .original)
+            }
+            Text(text).font(.system(size: 13, weight: .medium).monospacedDigit())
+        }
+        .foregroundStyle(color)
+    }
+}
