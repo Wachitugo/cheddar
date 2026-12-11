@@ -12,10 +12,16 @@ PRIMERA VEZ
   Windows SmartScreen puede decir "Windows protegió su PC" porque la app no tiene una firma de pago.
   Haz clic en "Más información" y luego en "Ejecutar de todas formas".
 
+INSTALADOR O PORTABLE
+  - Instalador (Cheddar-Setup.exe): instala solo para tu usuario en %LOCALAPPDATA%\Programs\Cheddar,
+    sin permisos de administrador, con acceso en el menú Inicio. Se desinstala desde
+    Configuración > Aplicaciones > Aplicaciones instaladas > Cheddar.
+  - Portable (este zip): no instala nada. Para quitarla, borra la carpeta
+    (y desactiva "Iniciar con Windows" en Preferencias si lo activaste).
+
 QUÉ HACE Y QUÉ NO
   - Solo LEE la batería. Nunca cambia la configuración del mouse.
-  - No necesita permisos de administrador ni instala nada. Para quitarla, borra la carpeta
-    (y desactiva "Abrir al iniciar Windows" en Preferencias si lo activaste).
+  - No necesita permisos de administrador.
 
 ESTA ES UNA BETA SIN PROBAR EN HARDWARE
   Si la pruebas, abre una terminal (cmd) en esta carpeta y ejecuta:

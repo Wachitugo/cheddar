@@ -20,9 +20,9 @@
 ### 下载
 
 <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg"><img src="https://img.shields.io/badge/下载_macOS_版-.dmg-FFB020?style=for-the-badge&logo=apple&logoColor=white" alt="下载 macOS 版（.dmg）"></a>
-<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip"><img src="https://img.shields.io/badge/下载_Windows_版_(测试版)-.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 版（测试版）"></a>
+<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe"><img src="https://img.shields.io/badge/下载_Windows_版_(测试版)-安装程序_.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 版（测试版）— 安装程序"></a>
 
-<sub>macOS 13 或更高版本（Apple 芯片和 Intel）· Windows 10/11 <b>测试版</b>（x64；<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip">ARM64</a>）· <a href="#安装">安装方法</a> · <a href="https://github.com/Wachitugo/cheddar/releases">所有版本</a></sub>
+<sub>macOS 13 或更高版本（Apple 芯片和 Intel）· Windows 10/11 <b>测试版</b>（x64 安装程序 · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe">ARM64 安装程序</a> · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip">便携版 .zip</a>）· <a href="#安装">安装方法</a> · <a href="https://github.com/Wachitugo/cheddar/releases">所有版本</a></sub>
 
 <img src="docs/images/menu-preview.png" width="420" alt="显示多个鼠标的 Cheddar 菜单">
 
@@ -165,17 +165,20 @@
 | 平台 | 状态 | 下载 | 说明 |
 |---|---|---|---|
 | **macOS 13+**（Apple 芯片和 Intel） | ✅ 稳定版 | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | 菜单栏、软件设置、测量 DPI/回报率 |
-| **Windows 10/11**（x64 和 ARM64） | 🧪 测试版，未经硬件测试 | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | 系统托盘、相同驱动、测量 DPI/回报率，[详情](windows/README.md) |
+| **Windows 10/11**（x64 和 ARM64） | 🧪 测试版，未经硬件测试 | [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe)（安装程序）· [便携版 `.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | 系统托盘、相同驱动、测量 DPI/回报率，[详情](windows/README.md) |
 
 ## Windows（测试版）
 
 Cheddar 也有 **Windows** 版本：系统托盘图标显示鼠标电量，与 macOS 使用**相同的驱动**（只读），提供低电量提醒、基于 Raw Input 的 DPI 和回报率测量、开机自启、更新提醒、同样的四种语言，以及命令行模式（`Cheddar.exe --print | more`、`--list`）。
 
-1. 下载 [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) 并解压。
-2. 打开 `Cheddar.exe`。如果出现 **“Windows 已保护你的电脑”**（SmartScreen），点击 **更多信息 → 仍要运行**：该应用没有付费的微软签名。
-3. 在时钟旁边（或 **^** 箭头里）找到图标。
+1. 下载安装程序：[`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe)（x64）或 [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe)（ARM 版 Windows）。
+2. 打开它。如果出现 **“Windows 已保护你的电脑”**（SmartScreen），点击 **更多信息 → 仍要运行**：Cheddar 暂时还没有付费的微软签名。
+3. 按照安装向导操作（English、Español、Português 或简体中文）。它**只为当前用户安装，不需要管理员权限**，安装位置为 `%LOCALAPPDATA%\Programs\Cheddar`，会把 Cheddar 添加到**开始菜单**，并可按需创建桌面快捷方式和**开机自启**。
+4. 安装完成后 Cheddar 会自动打开。在时钟旁边（或 **^** 箭头里）找到它的图标。
 
-它是单个独立的 `.exe`：不安装 .NET 或驱动，也不需要管理员权限。
+更新时运行新的安装程序即可：它会关闭 Cheddar 并替换旧版本，保留你的偏好设置。卸载：**设置 → 应用 → 已安装的应用 → Cheddar → 卸载**。
+
+**便携版：** 如果不想安装，可以下载 [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip)（[ARM64](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip)），解压后打开 `Cheddar.exe`。它是单个独立的 `.exe`：不安装 .NET 或驱动。
 
 > ⚠️ **测试版，未经硬件测试：** 它能在 GitHub Actions 上编译并通过测试，但还没有在真实鼠标上运行过。如果你有 Windows 电脑，请按照[测试指南](docs/WINDOWS-BETA-TESTING.zh-CN.md)（10 分钟）操作，并告诉我们结果。指南还介绍了如何用 Wireshark + USBPcap **抓取**鼠标官方软件的**协议**，让 Cheddar 学会配置它。
 
@@ -390,6 +393,15 @@ macOS 对每项权限**只弹出一次**请求。如果你之前已经回应过�
 2. 在列表中打开 **Cheddar**。如果列表中没有，点按 **+** 并在“应用程序”中选择 `Cheddar.app`（提示中的 **在访达中显示 Cheddar** 按钮可以帮你快速找到并拖入）。
 3. 如果已经打开，**用 − 移除**后重新添加：旧条目属于之前的版本。
 4. 如果 macOS 要求，点击 **重新启动 Cheddar**。
+
+如果关闭再打开开关仍然无效（从 1.0 或 1.1 更新后很常见），请在**终端**中重置权限后再试：
+
+```sh
+tccutil reset ListenEvent io.github.wachitugo.cheddar     # 输入监控
+tccutil reset Accessibility io.github.wachitugo.cheddar   # 辅助功能
+```
+
+然后重新打开 Cheddar 并点击 **允许**：macOS 的授权请求会再次出现。
 
 回到应用时提示会自动更新。使用稳定签名发布的版本在更新后会保留权限（见 [CONTRIBUTING](CONTRIBUTING.zh-CN.md#稳定签名与权限)）。
 </details>

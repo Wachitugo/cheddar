@@ -6,18 +6,19 @@
 
 Cheddar **solo lee** la batería: no cambia nada del mouse ni del sistema, no pide permisos de administrador y se quita borrando la carpeta.
 
-## 1. Descargar
+## 1. Descargar e instalar
 
-- Si hay release: [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) (o `Cheddar-Windows-arm64.zip` si tu PC es ARM/Snapdragon).
-- Si no, quien te pidió la prueba te pasará el zip directamente.
+- **Instalador (recomendado):** [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe), o [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) si tu PC es ARM/Snapdragon.
+- **Portable:** [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) ([ARM64](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip)). Descomprímelo en una carpeta normal (no lo ejecutes desde dentro del zip).
 
-Descomprime el zip en una carpeta normal (no lo ejecutes desde dentro del zip).
+El instalador es solo para tu usuario, no pide permisos de administrador y se quita desde **Configuración → Aplicaciones → Aplicaciones instaladas**.
 
 ## 2. Abrir la app
 
-1. Doble clic en `Cheddar.exe`.
-2. Si aparece **"Windows protegió su PC"**: haz clic en **Más información** → **Ejecutar de todas formas**. Aparece porque la app no tiene una firma de pago de Microsoft.
-3. Busca el ícono del mouse junto al reloj (si no está, abre la flecha **^** de la bandeja).
+1. Abre `Cheddar-Setup.exe` (o `Cheddar.exe` del zip).
+2. Si aparece **"Windows protegió su PC"**, haz clic en **Más información** → **Ejecutar de todas formas**. Aparece porque la app no tiene una firma de pago de Microsoft.
+3. En el instalador, elige tu idioma y pulsa **Siguiente** hasta **Finalizar**: Cheddar se abre solo. Las próximas veces, ábrelo desde el **menú Inicio**.
+4. Busca el ícono del mouse junto al reloj (si no está, abre la flecha **^** de la bandeja).
 
 ## 3. Qué probar
 
@@ -35,7 +36,7 @@ Marca lo que funcione y lo que no:
 
 ## 4. Enviar los resultados
 
-1. En la carpeta de Cheddar, haz clic derecho en un espacio vacío → **Abrir en Terminal** (o escribe `powershell` en la barra de direcciones del Explorador y pulsa Enter).
+1. En la carpeta de Cheddar (con el instalador: pega `%LOCALAPPDATA%\Programs\Cheddar` en la barra de direcciones del Explorador), haz clic derecho en un espacio vacío → **Abrir en Terminal** (o escribe `powershell` en la barra de direcciones del Explorador y pulsa Enter).
 2. Ejecuta y copia la salida completa de estos comandos (la salida está en inglés a propósito, para que todos los reportes sean iguales):
 
    ```powershell

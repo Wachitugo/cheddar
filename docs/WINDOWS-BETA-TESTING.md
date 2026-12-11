@@ -6,18 +6,19 @@ Thanks for helping! 🧀 This guide takes about 10 minutes. You don't need to kn
 
 Cheddar **only reads** the battery: it doesn't change anything on the mouse or the system, doesn't ask for administrator rights and is removed by deleting its folder.
 
-## 1. Download
+## 1. Download and install
 
-- If there's a release: [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) (or `Cheddar-Windows-arm64.zip` if your PC is ARM/Snapdragon).
-- Otherwise, whoever asked you to test will send you the zip directly.
+- **Installer (recommended):** [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe), or [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) if your PC is ARM/Snapdragon.
+- **Portable:** [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) ([ARM64](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip)). Unzip it into a normal folder (don't run it from inside the zip).
 
-Unzip it into a normal folder (don't run it from inside the zip).
+The installer is for your user only, doesn't need administrator rights and can be removed from **Settings → Apps → Installed apps**.
 
 ## 2. Open the app
 
-1. Double-click `Cheddar.exe`.
+1. Open `Cheddar-Setup.exe` (or `Cheddar.exe` from the zip).
 2. If **"Windows protected your PC"** appears, click **More info** → **Run anyway**. It shows up because the app doesn't have a paid Microsoft signature.
-3. Look for the mouse icon next to the clock (if it isn't there, open the **^** arrow in the tray).
+3. In the installer, choose your language and click **Next** until **Finish**: Cheddar opens by itself. Next time, open it from the **Start menu**.
+4. Look for the mouse icon next to the clock (if it isn't there, open the **^** arrow in the tray).
 
 ## 3. What to test
 
@@ -35,7 +36,7 @@ Check what works and what doesn't:
 
 ## 4. Send the results
 
-1. In the Cheddar folder, right-click an empty area → **Open in Terminal** (or type `powershell` in File Explorer's address bar and press Enter).
+1. In the Cheddar folder (with the installer: paste `%LOCALAPPDATA%\Programs\Cheddar` in File Explorer's address bar), right-click an empty area → **Open in Terminal** (or type `powershell` in File Explorer's address bar and press Enter).
 2. Run these commands and copy their full output (it's in English on purpose, so every report looks the same):
 
    ```powershell

@@ -20,9 +20,9 @@ Multimarca, nativa y sin drivers del fabricante.
 ### Descargar
 
 <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg"><img src="https://img.shields.io/badge/Descargar_para_macOS-.dmg-FFB020?style=for-the-badge&logo=apple&logoColor=white" alt="Descargar para macOS (.dmg)"></a>
-<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip"><img src="https://img.shields.io/badge/Descargar_para_Windows_(beta)-.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows (beta)"></a>
+<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe"><img src="https://img.shields.io/badge/Descargar_para_Windows_(beta)-instalador_.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows (beta) — instalador"></a>
 
-<sub>macOS 13 o posterior (Apple Silicon e Intel) · Windows 10/11 <b>beta</b> (x64; <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip">ARM64</a>) · <a href="#instalación">Cómo instalar</a> · <a href="https://github.com/Wachitugo/cheddar/releases">Todas las versiones</a></sub>
+<sub>macOS 13 o posterior (Apple Silicon e Intel) · Windows 10/11 <b>beta</b> (instalador x64 · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe">instalador ARM64</a> · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip">.zip portable</a>) · <a href="#instalación">Cómo instalar</a> · <a href="https://github.com/Wachitugo/cheddar/releases">Todas las versiones</a></sub>
 
 <img src="docs/images/menu-preview.png" width="420" alt="Menú de Cheddar con varios mouses">
 
@@ -166,17 +166,20 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 | Plataforma | Estado | Descarga | Notas |
 |---|---|---|---|
 | **macOS 13+** (Apple Silicon e Intel) | ✅ Estable | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | Barra de menú, ajustes por software, Medir DPI/polling |
-| **Windows 10/11** (x64 y ARM64) | 🧪 Beta, sin probar en hardware | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | Bandeja del sistema, mismos drivers, Medir DPI/polling, [detalles](windows/README.md) |
+| **Windows 10/11** (x64 y ARM64) | 🧪 Beta, sin probar en hardware | [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (instalador) · [`.zip` portable](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | Bandeja del sistema, mismos drivers, Medir DPI/polling, [detalles](windows/README.md) |
 
 ## Windows (beta)
 
 Cheddar también tiene una versión para **Windows**: ícono en la bandeja del sistema con la batería de tus mouses, los **mismos drivers** que macOS (solo lectura), aviso de batería baja, Medir DPI y polling rate con Raw Input, inicio con Windows, aviso de actualizaciones, los mismos cuatro idiomas y un modo terminal (`Cheddar.exe --print | more`, `--list`).
 
-1. Descarga [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) y descomprímelo.
-2. Abre `Cheddar.exe`. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**: la app no tiene una firma de pago de Microsoft.
-3. Busca el ícono junto al reloj (o en la flecha **^**).
+1. Descarga el instalador: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) o [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows en ARM).
+2. Ábrelo. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**: Cheddar todavía no tiene una firma de pago de Microsoft.
+3. Sigue el asistente (English, Español, Português o 简体中文). Se instala **solo para tu usuario, sin permisos de administrador**, en `%LOCALAPPDATA%\Programs\Cheddar`, agrega Cheddar al **menú Inicio** y, si quieres, un acceso directo en el escritorio y el **inicio con Windows**.
+4. Cheddar se abre al terminar el instalador. Busca su ícono junto al reloj (o en la flecha **^**).
 
-Es un único `.exe` autocontenido: no instala .NET ni drivers y no pide permisos de administrador.
+Para actualizar, ejecuta el instalador nuevo: cierra Cheddar y lo reemplaza conservando tus preferencias. Para desinstalar: **Configuración → Aplicaciones → Aplicaciones instaladas → Cheddar → Desinstalar**.
+
+**Versión portable:** si prefieres no instalar nada, descarga [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) ([ARM64](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip)), descomprímelo y abre `Cheddar.exe`. Es un único `.exe` autocontenido: no instala .NET ni drivers.
 
 > ⚠️ **Beta sin probar en hardware:** compila y pasa sus pruebas en GitHub Actions, pero aún no se ha ejecutado con mouses reales. Si tienes Windows, sigue la [guía para testers](docs/WINDOWS-BETA-TESTING.es.md) (10 min) y cuéntanos cómo te fue. La guía también explica cómo **capturar el protocolo** del programa oficial de tu mouse con Wireshark + USBPcap para que Cheddar aprenda a configurarlo.
 
@@ -391,6 +394,15 @@ macOS muestra el aviso de un permiso **una sola vez**. Si ya respondiste antes, 
 2. Activa **Cheddar** en la lista. Si no aparece, pulsa **+** y elige `Cheddar.app` en Aplicaciones (el botón **Mostrar Cheddar en el Finder** del aviso te la deja a mano para arrastrarla).
 3. Si ya estaba activado, **quítalo con −** y vuelve a añadirlo: la entrada vieja pertenece a la versión anterior.
 4. Si macOS lo pide, pulsa **Reiniciar Cheddar**.
+
+Si apagarlo y prenderlo no funciona (pasa a menudo al actualizar desde la 1.0 o la 1.1), reinicia el permiso desde la **Terminal** y vuelve a intentarlo:
+
+```sh
+tccutil reset ListenEvent io.github.wachitugo.cheddar     # Monitoreo de entrada
+tccutil reset Accessibility io.github.wachitugo.cheddar   # Accesibilidad
+```
+
+Después vuelve a abrir Cheddar y pulsa **Permitir**: el aviso de macOS aparece otra vez.
 
 El aviso se actualiza solo al volver a la app. Las versiones publicadas con firma estable conservan los permisos al actualizar (ver [CONTRIBUTING](CONTRIBUTING.es.md#firma-estable-y-permisos)).
 </details>

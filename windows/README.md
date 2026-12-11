@@ -6,16 +6,21 @@ App de bandeja del sistema que muestra la batería de tu mouse gaming junto al r
 
 ## Descargar
 
-| Equipo | Archivo |
-|---|---|
-| Windows 10/11 (Intel/AMD, lo más común) | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) |
-| Windows 11 en ARM (Snapdragon) | [`Cheddar-Windows-arm64.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip) |
+| Equipo | Instalador (recomendado) | Portable |
+|---|---|---|
+| Windows 10/11 (Intel/AMD, lo más común) | [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) |
+| Windows 11 en ARM (Snapdragon) | [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) | [`Cheddar-Windows-arm64.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip) |
 
-Desde la v1.2.0 los zips se publican en el mismo release que la versión de macOS. Las compilaciones intermedias están en la pestaña **Actions** → ejecución "Windows (beta)" más reciente → *Artifacts* (requiere iniciar sesión en GitHub).
+Desde la v1.2.0 se publican en el mismo release que la versión de macOS. Las compilaciones intermedias están en la pestaña **Actions** → ejecución "Windows (beta)" más reciente → *Artifacts* (requiere iniciar sesión en GitHub).
 
-1. Descomprime el zip en una carpeta (por ejemplo `Documentos\Cheddar`).
-2. Abre `Cheddar.exe`. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**. Pasa porque la app no tiene una firma de pago, no porque sea peligrosa.
-3. Busca el ícono del mouse en la bandeja, junto al reloj (puede estar escondido en la flecha **^**).
+**Instalador:**
+1. Abre `Cheddar-Setup.exe`. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**. Pasa porque la app no tiene una firma de pago, no porque sea peligrosa.
+2. Sigue el asistente (English, Español, Português, 简体中文). Instala solo para tu usuario en `%LOCALAPPDATA%\Programs\Cheddar`, sin permisos de administrador; agrega Cheddar al menú Inicio y, opcionalmente, un acceso en el escritorio y el inicio con Windows.
+3. Para actualizar, ejecuta el instalador nuevo (cierra Cheddar y conserva tus preferencias). Para desinstalar: **Configuración → Aplicaciones → Aplicaciones instaladas → Cheddar**.
+
+**Portable:** descomprime el zip en una carpeta (por ejemplo `Documentos\Cheddar`) y abre `Cheddar.exe`.
+
+El instalador se genera con [Inno Setup](https://jrsoftware.org/isinfo.php) desde [`installer/Cheddar.iss`](installer/Cheddar.iss).
 
 No necesita instalar .NET, ni permisos de administrador, ni drivers del fabricante.
 

@@ -20,9 +20,9 @@ Multi-brand, native and no manufacturer drivers.
 ### Download
 
 <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg"><img src="https://img.shields.io/badge/Download_for_macOS-.dmg-FFB020?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS (.dmg)"></a>
-<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip"><img src="https://img.shields.io/badge/Download_for_Windows_(beta)-.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows (beta)"></a>
+<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows_(beta)-installer_.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows (beta) — installer"></a>
 
-<sub>macOS 13 or later (Apple Silicon and Intel) · Windows 10/11 <b>beta</b> (x64; <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip">ARM64</a>) · <a href="#installation">How to install</a> · <a href="https://github.com/Wachitugo/cheddar/releases">All releases</a></sub>
+<sub>macOS 13 or later (Apple Silicon and Intel) · Windows 10/11 <b>beta</b> (installer for x64 · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe">ARM64 installer</a> · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip">portable .zip</a>) · <a href="#installation">How to install</a> · <a href="https://github.com/Wachitugo/cheddar/releases">All releases</a></sub>
 
 <img src="docs/images/menu-preview.png" width="420" alt="Cheddar menu with several mice">
 
@@ -166,17 +166,20 @@ Do you have one of the 🧪 mice? Run `--print` (see [Command line](#command-lin
 | Platform | Status | Download | Notes |
 |---|---|---|---|
 | **macOS 13+** (Apple Silicon and Intel) | ✅ Stable | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | Menu bar, software settings, Measure DPI/polling |
-| **Windows 10/11** (x64 and ARM64) | 🧪 Beta, not tested on hardware | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | System tray, same drivers, Measure DPI/polling, [details](windows/README.md) |
+| **Windows 10/11** (x64 and ARM64) | 🧪 Beta, not tested on hardware | [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (installer) · [portable `.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | System tray, same drivers, Measure DPI/polling, [details](windows/README.md) |
 
 ## Windows (beta)
 
 Cheddar also has a **Windows** version: a system tray icon with your mice's battery, the **same drivers** as macOS (read-only), low battery alerts, Measure DPI and polling rate with Raw Input, start with Windows, update notices, the same four languages and a command-line mode (`Cheddar.exe --print | more`, `--list`).
 
-1. Download [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) and unzip it.
-2. Open `Cheddar.exe`. If **"Windows protected your PC"** (SmartScreen) appears, click **More info → Run anyway**: the app doesn't have a paid Microsoft signature.
-3. Look for the icon next to the clock (or under the **^** arrow).
+1. Download the installer: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) or [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows on ARM).
+2. Open it. If **"Windows protected your PC"** (SmartScreen) appears, click **More info → Run anyway**: Cheddar doesn't have a paid Microsoft signature yet.
+3. Follow the wizard (English, Español, Português or 简体中文). It installs **only for your user, without administrator rights**, in `%LOCALAPPDATA%\Programs\Cheddar`, adds Cheddar to the **Start menu** and, if you want, a desktop shortcut and **start with Windows**.
+4. Cheddar opens when the installer finishes. Look for its icon next to the clock (or under the **^** arrow).
 
-It's a single self-contained `.exe`: it doesn't install .NET or drivers and doesn't ask for administrator rights.
+To update, run the new installer: it closes Cheddar and replaces it, keeping your preferences. To uninstall: **Settings → Apps → Installed apps → Cheddar → Uninstall**.
+
+**Portable version:** if you prefer not to install anything, download [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) ([ARM64](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip)), unzip it and open `Cheddar.exe`. It's a single self-contained `.exe`: it doesn't install .NET or drivers.
 
 > ⚠️ **Beta, not tested on hardware:** it builds and passes its tests on GitHub Actions, but it hasn't run with real mice yet. If you have Windows, follow the [tester guide](docs/WINDOWS-BETA-TESTING.md) (10 min) and tell us how it went. The guide also explains how to **capture the protocol** of your mouse's official software with Wireshark + USBPcap so Cheddar can learn to configure it.
 
@@ -391,6 +394,15 @@ macOS shows a permission prompt **only once**. If you already answered it, or if
 2. Turn on **Cheddar** in the list. If it isn't there, click **+** and choose `Cheddar.app` in Applications (the notice's **Show Cheddar in Finder** button puts it right at hand to drag it in).
 3. If it was already on, **remove it with −** and add it again: the old entry belongs to the previous version.
 4. If macOS asks for it, click **Restart Cheddar**.
+
+If turning it off and on doesn't help (common after updating from 1.0 or 1.1), reset the permission from **Terminal** and try again:
+
+```sh
+tccutil reset ListenEvent io.github.wachitugo.cheddar     # Input Monitoring
+tccutil reset Accessibility io.github.wachitugo.cheddar   # Accessibility
+```
+
+Then reopen Cheddar and click **Allow**: the macOS prompt appears again.
 
 The notice updates by itself when you come back to the app. Releases signed with the stable certificate keep their permissions when updating (see [CONTRIBUTING](CONTRIBUTING.md#stable-signing-and-permissions)).
 </details>
