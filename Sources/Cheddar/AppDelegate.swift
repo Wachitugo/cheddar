@@ -21,8 +21,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let updates = UpdateChecker()
     private var updateTimer: Timer?
     private var updateWindow: NSWindow?
+    private var splash: SplashController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Read before anything else: the launch Apple Event is only available during this call.
+        let launchedAsLoginItem = Self.launchedAsLoginItem()
+
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -47,7 +51,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         render()
         setUpSoftwareSettings()
         setUpUpdates()
+        showSplashIfNeeded(launchedAsLoginItem: launchedAsLoginItem)
     }
+
+    /// Reopening Cheddar (double-click in Finder, Spotlight) must not replay the splash.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { false }
 
     /// Los ajustes por software solo rigen mientras Cheddar está abierto.
     func applicationWillTerminate(_ notification: Notification) {
@@ -154,6 +162,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             button.toolTip = "\(primary.name): " + (percent.map { "\($0)%" } ?? L("no reading"))
         } else {
             button.toolTip = L("Cheddar: no supported mice")
+        }
+    }
+
+    // MARK: - Animación de inicio
+
+    /// `true` when macOS opened Cheddar as a login item (the "open application" Apple Event carries
+    /// `keyAELaunchedAsLogInItem`). Not every macOS version tags `SMAppService` launches, so
+    /// `SplashPolicy` also treats launches right after boot as login launches.
+    private static func launchedAsLoginItem() -> Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent,
+              event.eventID == AEEventID(kAEOpenApplication) else { return false }
+        return event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
+    }
+
+    private func showSplashIfNeeded(launchedAsLoginItem: Bool) {
+        let context = SplashContext(
+            enabled: settings.showLaunchAnimation,
+            launchedAsLoginItem: launchedAsLoginItem,
+            backgroundArgument: CommandLine.arguments.contains("--background"),
+            systemUptime: ProcessInfo.processInfo.systemUptime,
+            reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        let mode = SplashPolicy.mode(for: context)
+        guard mode != .none else { return }
+        let splash = SplashController(mode: mode, status: { [weak self] in self?.splashStatus() ?? .none }) { [weak self] in
+            self?.splash = nil
+            if mode == .full { self?.flashStatusItem() }
+        }
+        self.splash = splash
+        splash.show()
+    }
+
+    private func splashStatus() -> SplashStatus {
+        guard let primary = manager.primaryMouse(preferredID: settings.primaryMouseID) else { return .none }
+        guard let percent = manager.states[primary.id]?.percent else { return .searching }
+        return .reading(name: SplashStatus.shortName(primary.name, brand: primary.brand), percent: percent)
+    }
+
+    /// After the splash: highlight the menu bar item twice so the user sees where Cheddar lives.
+    private func flashStatusItem() {
+        guard let button = statusItem.button else { return }
+        for (index, on) in [true, false, true, false].enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05 + Double(index) * 0.16) { button.highlight(on) }
         }
     }
 

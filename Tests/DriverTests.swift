@@ -393,6 +393,7 @@ enum DriverTests {
         check(PollingMath.nearestStandard(7400) == 8000 && PollingMath.nearestStandard(130) == 125, "frecuencia estándar más cercana")
 
         updateTests()
+        splashTests()
 
         print("Sin dispositivos / timeouts")
         let manager = DeviceManager(includeExperimental: true)
