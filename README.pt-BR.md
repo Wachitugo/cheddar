@@ -274,6 +274,8 @@ A janela lembra o tamanho e a posição e segue a aparência clara/escura. **Fec
 
 Com **Mostrar bateria baixa no ícone do Dock** (ativado por padrão), o ícone do Dock mostra um indicador com a porcentagem do mouse principal quando ela está no limite de bateria baixa ou abaixo dele e o mouse não está carregando.
 
+O macOS só mantém o ícone de um app no Dock depois de encerrá-lo se o app estiver fixado. Clique em **Manter no Dock** em *Preferências → Geral → Dock* (o Cheddar também oferece isso uma vez, na primeira vez que a janela é aberta) para fixar o Cheddar, ou em **Remover do Dock** para desafixá-lo. O Dock é recarregado por um segundo; o Cheddar nunca altera o Dock por conta própria.
+
 Quando o Cheddar inicia com a sessão (ou com `--background`), ele não abre a janela: aparece na barra de menus (e no Dock, se estiver em **Sempre**). Abrir o Cheddar de novo pelo Finder ou Spotlight traz a janela para a frente.
 
 <details><summary>Modo escuro</summary>

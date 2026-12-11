@@ -275,6 +275,8 @@ La ventana recuerda su tamaño y posición y sigue el modo claro/oscuro. **Cerra
 
 Con **Mostrar batería baja en el ícono del Dock** (activado por defecto), el ícono del Dock muestra un globo con el porcentaje del mouse principal cuando está en el umbral de batería baja o por debajo, y no se está cargando.
 
+macOS solo conserva el ícono de una app en el Dock después de salir de ella si la app está fijada. Pulsa **Mantener en el Dock** en *Preferencias → General → Dock* (Cheddar también lo ofrece una vez, la primera vez que se abre la ventana) para fijar Cheddar, o **Quitar del Dock** para soltarlo. El Dock se recarga un segundo; Cheddar nunca cambia el Dock por su cuenta.
+
 Cuando Cheddar arranca al iniciar sesión (o con `--background`) no abre la ventana: aparece en la barra de menú (y en el Dock, si está en **Siempre**). Abrir Cheddar de nuevo desde Finder o Spotlight trae la ventana al frente.
 
 <details><summary>Modo oscuro</summary>

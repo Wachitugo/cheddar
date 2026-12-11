@@ -38,6 +38,8 @@ final class Settings: ObservableObject {
     @Published var dockIconMode: DockIconMode { didSet { defaults.set(dockIconMode.rawValue, forKey: Keys.dockIconMode) } }
     /// Badge the Dock icon with the primary mouse's percentage when it's low.
     @Published var showLowBatteryInDock: Bool { didSet { defaults.set(showLowBatteryInDock, forKey: Keys.showLowBatteryInDock) } }
+    /// The one-time "Keep Cheddar in the Dock?" banner was already offered.
+    @Published var dockPinPromptShown: Bool { didSet { defaults.set(dockPinPromptShown, forKey: Keys.dockPinPromptShown) } }
     /// Último DPI medido por mouse (clave `VID:PID`).
     @Published var measuredDPI: [String: Int] { didSet { defaults.set(measuredDPI, forKey: Keys.measuredDPI) } }
     /// Último polling rate medido por mouse (clave `VID:PID`), en Hz.
@@ -112,6 +114,7 @@ final class Settings: ObservableObject {
         showLaunchAnimation = defaults.bool(forKey: Keys.showLaunchAnimation)
         dockIconMode = DockIconMode(rawValue: defaults.string(forKey: Keys.dockIconMode) ?? "") ?? .always
         showLowBatteryInDock = defaults.bool(forKey: Keys.showLowBatteryInDock)
+        dockPinPromptShown = defaults.bool(forKey: Keys.dockPinPromptShown)
         measuredDPI = (defaults.dictionary(forKey: Keys.measuredDPI) as? [String: Int]) ?? [:]
         measuredPollingHz = (defaults.dictionary(forKey: Keys.measuredPollingHz) as? [String: Int]) ?? [:]
         pointerOverride = defaults.bool(forKey: Keys.pointerOverride)
@@ -147,6 +150,7 @@ final class Settings: ObservableObject {
         static let showLaunchAnimation = "showLaunchAnimation"
         static let dockIconMode = "dockIconMode"
         static let showLowBatteryInDock = "showLowBatteryInDock"
+        static let dockPinPromptShown = "dockPinPromptShown"
         static let measuredDPI = "measuredDPI"
         static let measuredPollingHz = "measuredPollingHz"
         static let pointerOverride = "pointerOverride"

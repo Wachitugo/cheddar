@@ -57,3 +57,33 @@ extension DriverTests {
         check(router.section == .configuration && router.configurationMouseID == "abc", "Configurar… → Configuración del mouse")
     }
 }
+
+extension DriverTests {
+    static func dockPinTests() {
+        print("Mantener en el Dock (persistent-apps)")
+        let app = URL(fileURLWithPath: "/Applications/Cheddar.app")
+        let id = "io.github.wachitugo.cheddar"
+        func file(_ s: String, type: Int = 15) -> DockPin.Tile {
+            ["tile-type": "file-tile", "tile-data": ["file-data": ["_CFURLString": s, "_CFURLStringType": type]] as [String: Any]]
+        }
+        let safari: DockPin.Tile = ["tile-data": ["bundle-identifier": "com.apple.Safari",
+                                                 "file-data": ["_CFURLString": "file:///Applications/Safari.app/", "_CFURLStringType": 15]] as [String: Any]]
+        check(!DockPin.isPinned([], bundleURL: app, bundleID: id), "Dock vacío → no fijado")
+        check(!DockPin.isPinned([safari, ["tile-type": "spacer-tile"]], bundleURL: app, bundleID: id), "otras apps y separadores → no fijado")
+        check(DockPin.isPinned([safari, file("file:///Applications/Cheddar.app/")], bundleURL: app, bundleID: id), "URL del bundle → fijado")
+        check(DockPin.isPinned([file("file:///Applications/Cheddar.app")], bundleURL: app, bundleID: id), "sin barra final → fijado")
+        check(DockPin.isPinned([file("/Applications/Cheddar.app", type: 0)], bundleURL: app, bundleID: id), "ruta POSIX (tipo 0) → fijado")
+        check(DockPin.isPinned([["tile-data": ["bundle-identifier": id]]], bundleURL: URL(fileURLWithPath: "/Users/x/Cheddar.app"), bundleID: id),
+              "mismo bundle id en otra ruta → fijado")
+        check(!DockPin.isPinned([file("file:///Applications/Cheddar%20Old.app/")], bundleURL: app, bundleID: id), "otra app parecida → no fijado")
+        let added = DockPin.adding(to: [safari], bundleURL: app, bundleID: id)
+        check(added.count == 2 && DockPin.isPinned(added, bundleURL: app, bundleID: id), "agregar → queda al final y fijado")
+        let tile = added.last?["tile-data"] as? [String: Any]
+        let data = tile?["file-data"] as? [String: Any]
+        check(added.last?["tile-type"] as? String == "file-tile" && data?["_CFURLString"] as? String == "file:///Applications/Cheddar.app/"
+              && data?["_CFURLStringType"] as? Int == 15, "tile igual al de «Mantener en el Dock»")
+        check(DockPin.adding(to: added, bundleURL: app, bundleID: id).count == 2, "agregar dos veces → no se duplica")
+        let removed = DockPin.removing(from: added + [file("/Applications/Cheddar.app/", type: 0)], bundleURL: app, bundleID: id)
+        check(removed.count == 1 && !DockPin.isPinned(removed, bundleURL: app, bundleID: id), "quitar → elimina todas sus entradas y deja las demás")
+    }
+}

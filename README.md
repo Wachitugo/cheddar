@@ -275,6 +275,8 @@ The window remembers its size and position and follows the light/dark appearance
 
 With **Show low battery on the Dock icon** (on by default), the Dock icon shows a badge with the primary mouse's percentage when it's at or below the low battery threshold and not charging.
 
+macOS only keeps an app's icon in the Dock after it quits if the app is pinned. Click **Keep in Dock** in *Preferences → General → Dock* (Cheddar also offers it once, the first time the window opens) to pin Cheddar, or **Remove from Dock** to unpin it. The Dock reloads for a second; Cheddar never changes the Dock on its own.
+
 When Cheddar starts at login (or with `--background`) it doesn't open the window: it appears in the menu bar (and in the Dock, if set to **Always**). Opening Cheddar again from Finder or Spotlight brings the window to the front.
 
 <details><summary>Dark mode</summary>

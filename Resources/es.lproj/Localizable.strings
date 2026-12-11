@@ -235,3 +235,15 @@
 "Window" = "Ventana";
 "Your gaming mouse battery and settings, in the menu bar." = "La batería y los ajustes de tu mouse gamer, en la barra de menú.";
 "Zoom" = "Zoom";
+
+/* 1.3.0: keep in Dock */
+"Cheddar is pinned in the Dock" = "Cheddar está fijado en el Dock";
+"Remove from Dock" = "Quitar del Dock";
+"Keep Cheddar in the Dock" = "Mantener Cheddar en el Dock";
+"The icon stays in the Dock even after you quit Cheddar." = "El ícono queda en el Dock aunque salgas de Cheddar.";
+"Keep in Dock" = "Mantener en el Dock";
+"Remove Cheddar from the Dock?" = "¿Quitar Cheddar del Dock?";
+"Keep Cheddar in the Dock?" = "¿Mantener Cheddar en el Dock?";
+"The Dock will reload for a second." = "El Dock se recargará un segundo.";
+"Do you want Cheddar always in the Dock?" = "¿Quieres tener Cheddar siempre en el Dock?";
+"No, thanks" = "No, gracias";

@@ -83,6 +83,7 @@ struct PreferencesView: View {
                 }
                 Toggle(L("Show low battery on the Dock icon"), isOn: $settings.showLowBatteryInDock)
                     .disabled(settings.dockIconMode == .never)
+                DockPinRow()
             } header: {
                 Text(L("Dock"))
             } footer: {
@@ -204,4 +205,39 @@ enum AppLinks {
     static let kofi = URL(string: "https://ko-fi.com/wachitugo")!
     static func github(_ user: String) -> URL { URL(string: "https://github.com/\(user)")! }
     static let captureProtocol = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/CONTRIBUTING.md#capturar-protocolo")!
+}
+
+/// "Keep Cheddar in the Dock": pins or unpins Cheddar in the Dock (so the icon stays after quitting).
+/// Only acts when the user clicks; the Dock reloads for about a second.
+struct DockPinRow: View {
+    @State private var pinned = DockPinStore.isPinned
+    @State private var confirm = false
+
+    var body: some View {
+        HStack {
+            if pinned {
+                Label(L("Cheddar is pinned in the Dock"), systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                Spacer()
+                Button(L("Remove from Dock")) { confirm = true }
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Keep Cheddar in the Dock"))
+                    Text(L("The icon stays in the Dock even after you quit Cheddar."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button(L("Keep in Dock")) { confirm = true }
+            }
+        }
+        .confirmationDialog(pinned ? L("Remove Cheddar from the Dock?") : L("Keep Cheddar in the Dock?"),
+                            isPresented: $confirm) {
+            Button(pinned ? L("Remove from Dock") : L("Keep in Dock")) {
+                if pinned { DockPinStore.unpin() } else { DockPinStore.pin() }
+                pinned.toggle()
+            }
+        } message: {
+            Text(L("The Dock will reload for a second."))
+        }
+    }
 }

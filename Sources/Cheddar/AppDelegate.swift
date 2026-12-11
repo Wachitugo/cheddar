@@ -291,6 +291,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     private func makeMainWindow() -> NSWindow {
+        // Offer "Keep in Dock" once, the first time the window opens (only if it isn't pinned yet).
+        if !settings.dockPinPromptShown {
+            settings.dockPinPromptShown = true
+            router.showDockPinPrompt = !DockPinStore.isPinned
+        }
         let actions = MainActions(
             refresh: { [weak self] in self?.refresh() },
             checkForUpdates: { [weak self] in self?.checkForUpdatesManually() },

@@ -157,7 +157,6 @@ struct MainWindowMock: View {
                     Spacer()
                     Image(systemName: "arrow.clockwise").font(.system(size: 14, weight: .medium)).foregroundStyle(.secondary)
                 }
-                UpdateBanner(version: "1.3.1", action: {})
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
                     ForEach(Array(devices.enumerated()), id: \.offset) { _, device in
                         DeviceCardView(model: device, settings: settings, now: now)
