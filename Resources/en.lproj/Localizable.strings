@@ -218,7 +218,6 @@
 "License" = "License";
 "Minimize" = "Minimize";
 "Mouse configuration" = "Mouse configuration";
-"Only while the window is open" = "Only while the window is open";
 "Open Cheddar" = "Open Cheddar";
 "Paste" = "Paste";
 "Preferences" = "Preferences";
@@ -245,10 +244,9 @@
 "Remove Cheddar from the Dock?" = "Remove Cheddar from the Dock?";
 "Keep Cheddar in the Dock?" = "Keep Cheddar in the Dock?";
 "The Dock will reload for a second." = "The Dock will reload for a second.";
-"Do you want Cheddar always in the Dock?" = "Do you want Cheddar always in the Dock?";
-"No, thanks" = "No, thanks";
 
 /* 1.3.0: ⌘Q keeps Cheddar in the menu bar */
 "⌘Q keeps Cheddar in the menu bar" = "⌘Q keeps Cheddar in the menu bar";
 "⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu." = "⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu.";
 "Cheddar is still in the menu bar. To quit, use Quit in its menu." = "Cheddar is still in the menu bar. To quit, use Quit in its menu.";
+"Only while the window is open (default)" = "Only while the window is open (default)";

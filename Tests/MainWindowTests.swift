@@ -4,13 +4,13 @@ import Foundation
 extension DriverTests {
     static func mainWindowTests() {
         print("Ícono en el Dock")
-        check(Settings(defaults: UserDefaults(suiteName: "cheddar-tests-dock-\(UUID())")!).dockIconMode == .always,
-              "por defecto: Siempre")
-        check(DockIconMode.allCases == [.always, .whileWindowOpen, .never], "orden: Siempre / Solo con la ventana / Nunca")
+        check(Settings(defaults: UserDefaults(suiteName: "cheddar-tests-dock-\(UUID())")!).dockIconMode == .whileWindowOpen,
+              "por defecto: Solo con la ventana abierta")
+        check(DockIconMode.allCases == [.whileWindowOpen, .always, .never], "orden: Solo con la ventana (predeterminado) / Siempre / Nunca")
         check(DockPolicy.showsInDock(mode: .always, windowVisible: false), "Siempre: sigue en el Dock con la ventana cerrada")
         check(DockPolicy.showsInDock(mode: .always, windowVisible: true), "Siempre: en el Dock con la ventana abierta")
         check(DockPolicy.showsInDock(mode: .whileWindowOpen, windowVisible: true), "Solo con la ventana: aparece al abrirla")
-        check(!DockPolicy.showsInDock(mode: .whileWindowOpen, windowVisible: false), "Solo con la ventana: sale al cerrarla")
+        check(!DockPolicy.showsInDock(mode: .whileWindowOpen, windowVisible: false), "Solo con la ventana: sale del Dock al cerrarla (o con ⌘Q)")
         check(!DockPolicy.showsInDock(mode: .never, windowVisible: true), "Nunca: ni con la ventana abierta")
         check(!DockPolicy.showsInDock(mode: .never, windowVisible: false), "Nunca: solo barra de menú")
 

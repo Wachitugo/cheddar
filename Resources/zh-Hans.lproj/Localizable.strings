@@ -218,7 +218,6 @@
 "License" = "许可证";
 "Minimize" = "最小化";
 "Mouse configuration" = "鼠标设置";
-"Only while the window is open" = "仅在窗口打开时";
 "Open Cheddar" = "打开 Cheddar";
 "Paste" = "粘贴";
 "Preferences" = "偏好设置";
@@ -245,10 +244,9 @@
 "Remove Cheddar from the Dock?" = "要从程序坞中移除 Cheddar 吗？";
 "Keep Cheddar in the Dock?" = "要在程序坞中保留 Cheddar 吗？";
 "The Dock will reload for a second." = "程序坞会重新载入约一秒钟。";
-"Do you want Cheddar always in the Dock?" = "要让 Cheddar 始终显示在程序坞中吗？";
-"No, thanks" = "不用了";
 
 /* 1.3.0: ⌘Q keeps Cheddar in the menu bar */
 "⌘Q keeps Cheddar in the menu bar" = "⌘Q 会将 Cheddar 保留在菜单栏中";
 "⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu." = "⌘Q 会关闭窗口，Cheddar 会继续读取电量。要真正退出，请使用菜单栏菜单中的“退出 Cheddar”。";
 "Cheddar is still in the menu bar. To quit, use Quit in its menu." = "Cheddar 仍在菜单栏中。要退出，请使用其菜单中的“退出”。";
+"Only while the window is open (default)" = "仅在窗口打开时（默认）";

@@ -263,19 +263,19 @@ Since 1.3.0 Cheddar on macOS also has a window, like the Windows version. Its si
 - **Mouse configuration**: the [software settings](#software-settings) and the [hardware settings](#hardware-mouse-settings-in-development) of each mouse.
 - **Preferences** and **About** (version, updates, Ko-fi and community testers).
 
-The window remembers its size and position and follows the light/dark appearance. **Closing it never quits Cheddar**: it keeps reading the battery from the menu bar. Also **⌘Q** (and **Quit** in the Dock) only closes the window and keeps Cheddar in the menu bar; the first time, a bubble under the menu bar icon reminds you. To quit for real, use **Quit Cheddar** in the menu bar menu. Logging out, restarting or shutting down, and installers, still quit Cheddar normally. Prefer the classic behavior? Turn off **⌘Q keeps Cheddar in the menu bar** in *Preferences → General*.
+The window remembers its size and position and follows the light/dark appearance. **Closing it never quits Cheddar**: it keeps reading the battery from the menu bar. Also **⌘Q** (and **Quit** in the Dock) only closes the window and keeps Cheddar in the menu bar (by default it also leaves the Dock); the first time, a bubble under the menu bar icon reminds you. To quit for real, use **Quit Cheddar** in the menu bar menu. Logging out, restarting or shutting down, and installers, still quit Cheddar normally. Prefer the classic behavior? Turn off **⌘Q keeps Cheddar in the menu bar** in *Preferences → General*.
 
 **Dock icon** (*Preferences → General → Dock*):
 
 | Option | Behavior |
 |---|---|
-| **Always** (default) | Cheddar stays in the Dock even with the window closed. Click the icon to open the window; right-click it to see the primary mouse's battery, **Open Cheddar** and **Refresh now**. |
-| **Only while the window is open** | The icon appears when you open the window and disappears when you close it. |
+| **Only while the window is open** (default) | The icon appears when you open the window and disappears when you close it (or press ⌘Q); Cheddar keeps running in the menu bar. |
+| **Always** | Cheddar stays in the Dock even with the window closed. Click the icon to open the window; right-click it to see the primary mouse's battery, **Open Cheddar** and **Refresh now**. |
 | **Never** | Menu bar only, like Cheddar 1.2. Open the window from the menu (⌘O). |
 
 With **Show low battery on the Dock icon** (on by default), the Dock icon shows a badge with the primary mouse's percentage when it's at or below the low battery threshold and not charging.
 
-macOS only keeps an app's icon in the Dock after it quits if the app is pinned. Click **Keep in Dock** in *Preferences → General → Dock* (Cheddar also offers it once, the first time the window opens) to pin Cheddar, or **Remove from Dock** to unpin it. The Dock reloads for a second; Cheddar never changes the Dock on its own.
+macOS only keeps an app's icon in the Dock after it quits if the app is pinned. Click **Keep in Dock** in *Preferences → General → Dock* (shown when the Dock icon is set to **Always**) to pin Cheddar, or **Remove from Dock** to unpin it. The Dock reloads for a second; Cheddar never changes the Dock on its own.
 
 When Cheddar starts at login (or with `--background`) it doesn't open the window: it appears in the menu bar (and in the Dock, if set to **Always**). Opening Cheddar again from Finder or Spotlight brings the window to the front.
 
@@ -296,7 +296,7 @@ When you open Cheddar (macOS and Windows), the icon fills with cheese while the 
 |---|---|
 | **Devices** | List of detected mice (brand, VID:PID, driver, status), the mouse shown in the menu bar (automatic = the one with the lowest battery) and whether experimental drivers are on |
 | **General** | Open at login, launch animation, refresh interval (30 s, 1, 2 or 5 min) and [language](#languages) |
-| **Dock** | [Dock icon](#main-window): always (default), only while the window is open, or never; and show low battery on the Dock icon |
+| **Dock** | [Dock icon](#main-window): only while the window is open (default), always, or never; and show low battery on the Dock icon |
 | **Menu bar** | Icon style (mouse with level, system symbol or text only) and show or hide the percentage |
 | **Low battery** | Threshold (5–50 %) and notification. Red is used below the threshold and orange below twice the threshold |
 | **Updates** | Check for updates automatically (on by default), date of the last check and a *Check now* button |

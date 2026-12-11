@@ -85,7 +85,7 @@ struct PreferencesView: View {
                 }
                 Toggle(L("Show low battery on the Dock icon"), isOn: $settings.showLowBatteryInDock)
                     .disabled(settings.dockIconMode == .never)
-                DockPinRow()
+                if settings.dockIconMode == .always { DockPinRow() }
             } header: {
                 Text(L("Dock"))
             } footer: {

@@ -114,6 +114,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
                                        senderBundleID: senderID, poweringOff: poweringOff)
         guard !QuitPolicy.shouldTerminate(source, keepInMenuBar: settings.quitKeepsInMenuBar) else { return .terminateNow }
         mainWindow?.performClose(nil)
+        // Leave the Dock right away (windowWillClose also does it, asynchronously).
+        applyDockPolicy(windowVisible: false)
         NSApp.windows.filter { $0.isVisible && $0 !== mainWindow && $0.styleMask.contains(.titled) }.forEach { $0.close() }
         showQuitHintIfNeeded()
         return .terminateCancel
@@ -360,11 +362,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     private func makeMainWindow() -> NSWindow {
-        // Offer "Keep in Dock" once, the first time the window opens (only if it isn't pinned yet).
-        if !settings.dockPinPromptShown {
-            settings.dockPinPromptShown = true
-            router.showDockPinPrompt = !DockPinStore.isPinned
-        }
         let actions = MainActions(
             refresh: { [weak self] in self?.refresh() },
             checkForUpdates: { [weak self] in self?.checkForUpdatesManually() },
@@ -412,7 +409,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let policy: NSApplication.ActivationPolicy =
             DockPolicy.showsInDock(mode: settings.dockIconMode, windowVisible: visible) ? .regular : .accessory
         if NSApp.activationPolicy() != policy {
+            let leavingDock = policy == .accessory
             NSApp.setActivationPolicy(policy)
+            // Out of the Dock with no window: don't stay active with a dangling app menu;
+            // give the focus back to the previous app.
+            if leavingDock, !visible, splash == nil { NSApp.hide(nil) }
             // Leaving the Dock hides the window of an inactive app; keep it in front.
             if policy == .accessory, visible, let mainWindow {
                 DispatchQueue.main.async {

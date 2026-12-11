@@ -218,7 +218,6 @@
 "License" = "Licencia";
 "Minimize" = "Minimizar";
 "Mouse configuration" = "Configuración del mouse";
-"Only while the window is open" = "Solo con la ventana abierta";
 "Open Cheddar" = "Abrir Cheddar";
 "Paste" = "Pegar";
 "Preferences" = "Preferencias";
@@ -245,10 +244,9 @@
 "Remove Cheddar from the Dock?" = "¿Quitar Cheddar del Dock?";
 "Keep Cheddar in the Dock?" = "¿Mantener Cheddar en el Dock?";
 "The Dock will reload for a second." = "El Dock se recargará un segundo.";
-"Do you want Cheddar always in the Dock?" = "¿Quieres tener Cheddar siempre en el Dock?";
-"No, thanks" = "No, gracias";
 
 /* 1.3.0: ⌘Q keeps Cheddar in the menu bar */
 "⌘Q keeps Cheddar in the menu bar" = "⌘Q mantiene Cheddar en la barra de menú";
 "⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu." = "⌘Q cierra la ventana y Cheddar sigue leyendo la batería. Para salir de verdad, usa Salir de Cheddar en el menú de la barra de menú.";
 "Cheddar is still in the menu bar. To quit, use Quit in its menu." = "Cheddar sigue en la barra de menú. Para salir, usa Salir en su menú.";
+"Only while the window is open (default)" = "Solo con la ventana abierta (predeterminado)";

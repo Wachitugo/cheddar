@@ -10,8 +10,6 @@ final class MainRouter: ObservableObject {
     }
 
     @Published var section: MainSection = .devices
-    /// One-time banner in Devices offering to keep Cheddar in the Dock.
-    @Published var showDockPinPrompt = false
     /// Mouse shown in "Mouse configuration" (`DetectedMouse.id`); `nil` = the first one.
     @Published var configurationMouseID: String?
     @Published var tool: Tool = .dpi
@@ -76,8 +74,7 @@ struct MainView: View {
         switch router.section {
         case .devices:
             DevicesSection(manager: manager, settings: settings, updates: updates,
-                           onConfigure: { router.configure(mouseID: $0.id) }, onShowUpdate: actions.showUpdate,
-                           dockPinPrompt: Binding(get: { router.showDockPinPrompt }, set: { router.showDockPinPrompt = $0 }))
+                           onConfigure: { router.configure(mouseID: $0.id) }, onShowUpdate: actions.showUpdate)
         case .tools:
             ToolsSection(router: router, settings: settings)
         case .configuration:
@@ -101,16 +98,11 @@ struct DevicesSection: View {
     @ObservedObject var updates: UpdateChecker
     var onConfigure: (DetectedMouse) -> Void
     var onShowUpdate: () -> Void
-    var dockPinPrompt: Binding<Bool> = .constant(false)
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if dockPinPrompt.wrappedValue {
-                        DockPinBanner(onKeep: { DockPinStore.pin(); dockPinPrompt.wrappedValue = false },
-                                      onDismiss: { dockPinPrompt.wrappedValue = false })
-                    }
                     if let release = updates.available {
                         UpdateBanner(version: release.version?.description ?? release.tagName, action: onShowUpdate)
                     }
@@ -236,26 +228,6 @@ struct UpdateBanner: View {
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.accentColor.opacity(0.12)))
-    }
-}
-
-/// "Do you want Cheddar always in the Dock?" — shown once, the first time the window opens.
-struct DockPinBanner: View {
-    var onKeep: () -> Void
-    var onDismiss: () -> Void
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "dock.rectangle").foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L("Do you want Cheddar always in the Dock?")).font(.system(size: 13, weight: .medium))
-                Text(L("The Dock will reload for a second.")).font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button(L("No, thanks"), action: onDismiss)
-            Button(L("Keep in Dock"), action: onKeep).buttonStyle(.borderedProminent)
-        }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.secondary.opacity(0.1)))
     }
 }
 

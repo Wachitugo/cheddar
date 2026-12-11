@@ -263,19 +263,19 @@ Desde la 1.3.0, Cheddar en macOS también tiene una ventana, igual que la versi�
 - **Configuración del mouse**: los [ajustes por software](#ajustes-por-software) y los ajustes de hardware de cada mouse.
 - **Preferencias** y **Acerca de** (versión, actualizaciones, Ko-fi y testers de la comunidad).
 
-La ventana recuerda su tamaño y posición y sigue el modo claro/oscuro. **Cerrarla nunca cierra Cheddar**: sigue leyendo la batería desde la barra de menú. Además, **⌘Q** (y **Salir** en el Dock) solo cierra la ventana y deja a Cheddar en la barra de menú; la primera vez, un globo bajo el ícono de la barra te lo recuerda. Para salir de verdad, usa **Salir de Cheddar** en el menú de la barra de menú. Cerrar sesión, reiniciar o apagar, y los instaladores, siguen cerrando Cheddar con normalidad. ¿Prefieres el comportamiento clásico? Desactiva **⌘Q mantiene Cheddar en la barra de menú** en *Preferencias → General*.
+La ventana recuerda su tamaño y posición y sigue el modo claro/oscuro. **Cerrarla nunca cierra Cheddar**: sigue leyendo la batería desde la barra de menú. Además, **⌘Q** (y **Salir** en el Dock) solo cierra la ventana y deja a Cheddar en la barra de menú (por defecto también sale del Dock); la primera vez, un globo bajo el ícono de la barra te lo recuerda. Para salir de verdad, usa **Salir de Cheddar** en el menú de la barra de menú. Cerrar sesión, reiniciar o apagar, y los instaladores, siguen cerrando Cheddar con normalidad. ¿Prefieres el comportamiento clásico? Desactiva **⌘Q mantiene Cheddar en la barra de menú** en *Preferencias → General*.
 
 **Ícono en el Dock** (*Preferencias → General → Dock*):
 
 | Opción | Comportamiento |
 |---|---|
-| **Siempre** (por defecto) | Cheddar sigue en el Dock aunque cierres la ventana. Haz clic en el ícono para abrir la ventana; con clic derecho ves la batería del mouse principal, **Abrir Cheddar** y **Actualizar ahora**. |
-| **Solo con la ventana abierta** | El ícono aparece al abrir la ventana y desaparece al cerrarla. |
+| **Solo con la ventana abierta** (predeterminado) | El ícono aparece al abrir la ventana y desaparece al cerrarla (o con ⌘Q); Cheddar sigue funcionando en la barra de menú. |
+| **Siempre** | Cheddar sigue en el Dock aunque cierres la ventana. Haz clic en el ícono para abrir la ventana; con clic derecho ves la batería del mouse principal, **Abrir Cheddar** y **Actualizar ahora**. |
 | **Nunca** | Solo barra de menú, como Cheddar 1.2. Abre la ventana desde el menú (⌘O). |
 
 Con **Mostrar batería baja en el ícono del Dock** (activado por defecto), el ícono del Dock muestra un globo con el porcentaje del mouse principal cuando está en el umbral de batería baja o por debajo, y no se está cargando.
 
-macOS solo conserva el ícono de una app en el Dock después de salir de ella si la app está fijada. Pulsa **Mantener en el Dock** en *Preferencias → General → Dock* (Cheddar también lo ofrece una vez, la primera vez que se abre la ventana) para fijar Cheddar, o **Quitar del Dock** para soltarlo. El Dock se recarga un segundo; Cheddar nunca cambia el Dock por su cuenta.
+macOS solo conserva el ícono de una app en el Dock después de salir de ella si la app está fijada. Pulsa **Mantener en el Dock** en *Preferencias → General → Dock* (aparece cuando el ícono en el Dock está en **Siempre**) para fijar Cheddar, o **Quitar del Dock** para soltarlo. El Dock se recarga un segundo; Cheddar nunca cambia el Dock por su cuenta.
 
 Cuando Cheddar arranca al iniciar sesión (o con `--background`) no abre la ventana: aparece en la barra de menú (y en el Dock, si está en **Siempre**). Abrir Cheddar de nuevo desde Finder o Spotlight trae la ventana al frente.
 
@@ -296,7 +296,7 @@ Al abrir Cheddar (macOS y Windows), el ícono se llena de queso mientras termina
 |---|---|
 | **Dispositivos** | Lista de mouses detectados (marca, VID:PID, driver, estado), mouse que se muestra en la barra (automático = el de menor batería) y drivers experimentales activados o no |
 | **General** | Abrir al iniciar sesión, animación de inicio, intervalo de actualización (30 s, 1, 2 o 5 min) e [idioma](#idiomas) |
-| **Dock** | [Ícono en el Dock](#ventana-principal): siempre (por defecto), solo con la ventana abierta o nunca; y mostrar batería baja en el ícono del Dock |
+| **Dock** | [Ícono en el Dock](#ventana-principal): solo con la ventana abierta (predeterminado), siempre o nunca; y mostrar batería baja en el ícono del Dock |
 | **Barra de menú** | Estilo del ícono (mouse con nivel, símbolo del sistema o solo texto) y mostrar u ocultar el porcentaje |
 | **Batería baja** | Umbral (5–50 %) y notificación. Se usa rojo por debajo del umbral y naranja por debajo del doble |
 | **Actualizaciones** | Buscar actualizaciones automáticamente (activado por defecto), fecha de la última comprobación y botón *Buscar ahora* |

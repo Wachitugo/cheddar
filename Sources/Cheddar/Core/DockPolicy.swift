@@ -2,10 +2,11 @@ import Foundation
 
 /// Preferences → General → "Dock icon".
 enum DockIconMode: String, CaseIterable, Identifiable {
-    /// Always in the Dock, even with the window closed (default).
-    case always
-    /// Only while the main window is open; otherwise Cheddar lives in the menu bar only.
+    /// Only while the main window is open (default): closing it (or ⌘Q) takes Cheddar out of the
+    /// Dock and it keeps running in the menu bar.
     case whileWindowOpen
+    /// Always in the Dock, even with the window closed.
+    case always
     /// Never in the Dock: menu bar only, like Cheddar 1.2.
     case never
 
@@ -13,8 +14,8 @@ enum DockIconMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .whileWindowOpen: return L("Only while the window is open (default)")
         case .always: return L("Always")
-        case .whileWindowOpen: return L("Only while the window is open")
         case .never: return L("Never")
         }
     }
