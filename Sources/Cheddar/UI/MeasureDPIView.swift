@@ -57,24 +57,7 @@ struct MeasureDPIView: View {
     }
 
     private var permissionBanner: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Se necesita el permiso «Monitoreo de entrada»", systemImage: "lock.shield")
-                .font(.headline)
-            Text("Para leer el movimiento crudo del sensor, macOS pide este permiso. Cheddar solo lo usa mientras mides y no registra teclas ni guarda nada.")
-                .font(.callout).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Button("Permitir") {
-                    InputMonitoringAccess.request()
-                    access = InputMonitoringAccess.current
-                }
-                Button("Abrir Ajustes del Sistema") { NSWorkspace.shared.open(InputMonitoringAccess.settingsURL) }
-                Button("Volver a comprobar") { access = InputMonitoringAccess.current; openFailed = false }
-            }
-            .controlSize(.small)
-        }
-        .padding(12)
-        .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        InputMonitoringBanner(access: Binding(get: { access }, set: { access = $0; openFailed = false }))
     }
 
     private var setup: some View {

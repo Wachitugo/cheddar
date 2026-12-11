@@ -32,6 +32,51 @@ final class Settings: ObservableObject {
     @Published var primaryMouseID: String { didSet { defaults.set(primaryMouseID, forKey: Keys.primaryMouseID) } }
     /// Último DPI medido por mouse (clave `VID:PID`).
     @Published var measuredDPI: [String: Int] { didSet { defaults.set(measuredDPI, forKey: Keys.measuredDPI) } }
+    /// Último polling rate medido por mouse (clave `VID:PID`), en Hz.
+    @Published var measuredPollingHz: [String: Int] { didSet { defaults.set(measuredPollingHz, forKey: Keys.measuredPollingHz) } }
+
+    // MARK: Ajustes por software
+
+    /// `true` cuando Cheddar controla la aceleración / sensibilidad del puntero.
+    @Published var pointerOverride: Bool { didSet { defaults.set(pointerOverride, forKey: Keys.pointerOverride) } }
+    @Published var disableAcceleration: Bool { didSet { defaults.set(disableAcceleration, forKey: Keys.disableAcceleration) } }
+    /// Aceleración en la escala de macOS (0…3).
+    @Published var pointerAcceleration: Double { didSet { defaults.set(pointerAcceleration, forKey: Keys.pointerAcceleration) } }
+    /// Multiplicador de sensibilidad (0,25…4).
+    @Published var pointerSensitivity: Double { didSet { defaults.set(pointerSensitivity, forKey: Keys.pointerSensitivity) } }
+    /// Aceleración del sistema guardada antes del primer cambio (para "Restablecer").
+    @Published var savedSystemAcceleration: Double? { didSet { defaults.set(savedSystemAcceleration, forKey: Keys.savedSystemAcceleration) } }
+
+    @Published var buttonRemapEnabled: Bool { didSet { defaults.set(buttonRemapEnabled, forKey: Keys.buttonRemapEnabled) } }
+    @Published var buttonBindings: [Int: ButtonBinding] {
+        didSet { defaults.set(try? JSONEncoder().encode(buttonBindings), forKey: Keys.buttonBindings) }
+    }
+
+    @Published var scrollInvertMouse: Bool { didSet { defaults.set(scrollInvertMouse, forKey: Keys.scrollInvertMouse) } }
+    @Published var scrollSpeed: Double { didSet { defaults.set(scrollSpeed, forKey: Keys.scrollSpeed) } }
+    @Published var scrollLinear: Bool { didSet { defaults.set(scrollLinear, forKey: Keys.scrollLinear) } }
+    @Published var scrollLines: Int { didSet { defaults.set(scrollLines, forKey: Keys.scrollLines) } }
+
+    var scrollOptions: ScrollOptions {
+        ScrollOptions(invert: scrollInvertMouse, speed: scrollSpeed, linear: scrollLinear, lines: scrollLines)
+    }
+
+    var tapConfig: TapConfig {
+        TapConfig(buttonsEnabled: buttonRemapEnabled, bindings: buttonBindings, scroll: scrollOptions)
+    }
+
+    /// Vuelve los ajustes por software a sus valores por defecto (la app restaura el sistema).
+    func resetSoftwareSettings() {
+        pointerOverride = false
+        disableAcceleration = false
+        pointerSensitivity = 1
+        buttonRemapEnabled = false
+        buttonBindings = ExtraButton.defaults
+        scrollInvertMouse = false
+        scrollSpeed = 1
+        scrollLinear = false
+        scrollLines = 3
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -52,6 +97,19 @@ final class Settings: ObservableObject {
         enableExperimental = defaults.bool(forKey: Keys.enableExperimental)
         primaryMouseID = defaults.string(forKey: Keys.primaryMouseID) ?? ""
         measuredDPI = (defaults.dictionary(forKey: Keys.measuredDPI) as? [String: Int]) ?? [:]
+        measuredPollingHz = (defaults.dictionary(forKey: Keys.measuredPollingHz) as? [String: Int]) ?? [:]
+        pointerOverride = defaults.bool(forKey: Keys.pointerOverride)
+        disableAcceleration = defaults.bool(forKey: Keys.disableAcceleration)
+        pointerAcceleration = defaults.object(forKey: Keys.pointerAcceleration) as? Double ?? 0.6875
+        pointerSensitivity = defaults.object(forKey: Keys.pointerSensitivity) as? Double ?? 1
+        savedSystemAcceleration = defaults.object(forKey: Keys.savedSystemAcceleration) as? Double
+        buttonRemapEnabled = defaults.bool(forKey: Keys.buttonRemapEnabled)
+        buttonBindings = defaults.data(forKey: Keys.buttonBindings)
+            .flatMap { try? JSONDecoder().decode([Int: ButtonBinding].self, from: $0) } ?? ExtraButton.defaults
+        scrollInvertMouse = defaults.bool(forKey: Keys.scrollInvertMouse)
+        scrollSpeed = defaults.object(forKey: Keys.scrollSpeed) as? Double ?? 1
+        scrollLinear = defaults.bool(forKey: Keys.scrollLinear)
+        scrollLines = defaults.object(forKey: Keys.scrollLines) as? Int ?? 3
     }
 
     /// Nivel visual para un porcentaje según el umbral configurado.
@@ -70,6 +128,18 @@ final class Settings: ObservableObject {
         static let enableExperimental = "enableExperimental"
         static let primaryMouseID = "primaryMouseID"
         static let measuredDPI = "measuredDPI"
+        static let measuredPollingHz = "measuredPollingHz"
+        static let pointerOverride = "pointerOverride"
+        static let disableAcceleration = "disableAcceleration"
+        static let pointerAcceleration = "pointerAcceleration"
+        static let pointerSensitivity = "pointerSensitivity"
+        static let savedSystemAcceleration = "savedSystemAcceleration"
+        static let buttonRemapEnabled = "buttonRemapEnabled"
+        static let buttonBindings = "buttonBindings"
+        static let scrollInvertMouse = "scrollInvertMouse"
+        static let scrollSpeed = "scrollSpeed"
+        static let scrollLinear = "scrollLinear"
+        static let scrollLines = "scrollLines"
     }
 }
 

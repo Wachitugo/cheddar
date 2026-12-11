@@ -11,6 +11,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var preferencesWindow: NSWindow?
     private var configurationWindows: [String: NSWindow] = [:]
     private var measureWindow: NSWindow?
+    private let pointer = PointerController()
+    private let tap = EventTapController()
+    private lazy var softwareActions = SoftwareSettingsActions(
+        measureDPI: { [weak self] in self?.openMeasureDPI(vidPid: $0) },
+        measurePolling: { [weak self] in self?.openMeasurePolling(vidPid: $0) },
+        reset: { [weak self] in self?.resetSoftwareSettings() })
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -36,6 +42,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         settings.objectWillChange.merge(with: manager.objectWillChange).receive(on: RunLoop.main)
             .sink { [weak self] _ in DispatchQueue.main.async { self?.render() } }.store(in: &cancellables)
         render()
+        setUpSoftwareSettings()
+    }
+
+    /// Los ajustes por software solo rigen mientras Cheddar está abierto.
+    func applicationWillTerminate(_ notification: Notification) {
+        if settings.pointerOverride { pointer.restore(systemAcceleration: settings.savedSystemAcceleration) }
     }
 
     // MARK: - Menú
@@ -131,9 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showConfiguration(for mouse: DetectedMouse) {
         let window = configurationWindows[mouse.id] ?? {
-            let view = ConfigurationView(mouse: mouse, settings: settings) { [weak self] in
-                self?.openMeasureDPI(vidPid: mouse.info.vidPid)
-            }
+            let view = ConfigurationView(mouse: mouse, settings: settings, tap: tap, actions: softwareActions)
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
             window.title = "Configurar \(mouse.name)"
             window.styleMask = [.titled, .closable]
@@ -150,12 +160,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func showMeasureDPI() { openMeasureDPI(vidPid: nil) }
 
-    /// Crea la ventana cada vez: al cerrarla, la vista se destruye y el monitor HID se cierra.
     private func openMeasureDPI(vidPid: String?) {
+        showMeasureWindow(MeasureDPIView(settings: settings, preselectedVidPid: vidPid), title: "Medir DPI")
+    }
+
+    private func openMeasurePolling(vidPid: String?) {
+        showMeasureWindow(MeasurePollingView(settings: settings, preselectedVidPid: vidPid), title: "Medir polling rate")
+    }
+
+    /// Crea la ventana cada vez: al cerrarla, la vista se destruye y el monitor HID se cierra.
+    private func showMeasureWindow<V: View>(_ view: V, title: String) {
         measureWindow?.close()
-        let view = MeasureDPIView(settings: settings, preselectedVidPid: vidPid)
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-        window.title = "Medir DPI"
+        window.title = title
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.center()
@@ -164,11 +181,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         window.makeKeyAndOrderFront(nil)
     }
 
+    // MARK: - Ajustes por software
+
+    private func setUpSoftwareSettings() {
+        tap.update(settings.tapConfig)
+        applyPointer()
+        // Cualquier cambio de ajustes: reconfigurar el tap y el puntero (con un pequeño retardo
+        // para no reaplicar 60 veces por segundo mientras se arrastra un slider).
+        settings.objectWillChange.debounce(for: .milliseconds(150), scheduler: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.tap.update(self.settings.tapConfig)
+                self.applyPointer()
+            }.store(in: &cancellables)
+        // Mouse conectado en caliente: aplicarle también los ajustes del puntero.
+        manager.$mice.dropFirst().receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.applyPointer() }.store(in: &cancellables)
+    }
+
+    private func applyPointer() {
+        guard settings.pointerOverride else { return }
+        if settings.savedSystemAcceleration == nil {
+            settings.savedSystemAcceleration = pointer.currentAcceleration() ?? 0.6875
+        }
+        pointer.apply(disableAcceleration: settings.disableAcceleration,
+                      acceleration: settings.pointerAcceleration, sensitivity: settings.pointerSensitivity)
+    }
+
+    private func resetSoftwareSettings() {
+        if settings.pointerOverride || settings.savedSystemAcceleration != nil {
+            pointer.restore(systemAcceleration: settings.savedSystemAcceleration)
+        }
+        settings.resetSoftwareSettings()
+        settings.savedSystemAcceleration = nil
+        tap.update(settings.tapConfig)
+    }
+
     // MARK: - Preferencias
 
     @objc private func showPreferences() {
         if preferencesWindow == nil {
-            let view = PreferencesView(settings: settings, manager: manager) { [weak self] in
+            let view = PreferencesView(settings: settings, manager: manager, tap: tap, actions: softwareActions) { [weak self] in
                 self?.notifier.requestAuthorization { granted in
                     if !granted { self?.settings.notifyLowBattery = false }
                 }

@@ -20,10 +20,15 @@ protocol BatteryDriver {
 
     /// Nombre de modelo conocido para este dispositivo (p. ej. a partir del PID), si lo hay.
     func modelName(for info: HIDDeviceInfo) -> String?
+
+    /// Ajustes de hardware cuyo protocolo está documentado por otros proyectos pero
+    /// **no verificado** en Cheddar (solo informativo: no se escriben).
+    var documentedCapabilities: Set<MouseCapability> { get }
 }
 
 extension BatteryDriver {
     func modelName(for info: HIDDeviceInfo) -> String? { nil }
+    var documentedCapabilities: Set<MouseCapability> { [] }
 }
 
 /// Lista de drivers en orden de prioridad (el primero que coincide gana).

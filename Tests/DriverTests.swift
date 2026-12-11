@@ -1,5 +1,6 @@
 // Pruebas sin dependencias: parsers de cada driver y comportamiento sin dispositivos.
 // Ejecutar con `make test`.
+import CoreGraphics
 import Foundation
 
 @main
@@ -114,6 +115,45 @@ enum DriverTests {
         check(DPIMath.dpi(counts: 100, distance: 0, unit: .centimeters) == nil, "distancia 0 rechazada")
         check(DPIMath.average([790, 800, 810]) == 800, "promedio de 3 mediciones")
         check((DPIMath.spread([780, 800, 820]) ?? 0) > 0.049, "dispersión relativa")
+
+        print("Ajustes por software")
+        let defaults = ExtraButton.defaults
+        check(ButtonMapper.binding(forButton: 2, in: defaults) == nil, "botón 3 predeterminado pasa sin cambios")
+        check(ButtonMapper.binding(forButton: 3, in: defaults)?.action == .back, "botón 4 → Atrás por defecto")
+        check(ButtonMapper.binding(forButton: 0, in: defaults) == nil, "clic izquierdo nunca se intercepta")
+        let back = ButtonBinding(action: .back).keyStroke
+        check(back?.keyCode == 33 && back?.flags == .maskCommand, "Atrás = ⌘[")
+        check(ButtonBinding(action: .forward).keyStroke?.keyCode == 30, "Adelante = ⌘]")
+        let custom = ButtonBinding(action: .customShortcut,
+                                   shortcut: KeyShortcut(keyCode: 0, modifiers: CGEventFlags.maskControl.rawValue | 0x100, display: "⌃A"))
+        check(custom.keyStroke?.flags == .maskControl, "atajo personalizado: solo modificadores válidos")
+        check(ButtonBinding(action: .customShortcut).passesThrough, "atajo sin grabar = no interceptar")
+        check(ButtonMapper.binding(forButton: 4, in: [4: ButtonBinding(action: .disabled)])?.action == .disabled, "Desactivar se intercepta")
+
+        let wheel = ScrollDelta(lines: 1, fixed: 1, point: 10)
+        check(ScrollTransform.apply(wheel, options: ScrollOptions()) == wheel, "scroll sin cambios")
+        check(ScrollTransform.apply(wheel, options: ScrollOptions(invert: true)) == ScrollDelta(lines: -1, fixed: -1, point: -10), "invertir")
+        check(ScrollTransform.apply(wheel, options: ScrollOptions(speed: 3)) == ScrollDelta(lines: 3, fixed: 3, point: 30), "velocidad ×3")
+        check(ScrollTransform.apply(wheel, options: ScrollOptions(speed: 0.25)).lines == 1, "velocidad baja no se come el clic")
+        let accelerated = ScrollDelta(lines: -7, fixed: -6.8, point: -70)
+        check(ScrollTransform.apply(accelerated, options: ScrollOptions(linear: true, lines: 3)) == ScrollDelta(lines: -3, fixed: -3, point: -30),
+              "lineal: 3 líneas fijas, conserva el signo")
+        check(ScrollTransform.apply(ScrollDelta(lines: 0, fixed: 0, point: 0), options: ScrollOptions(invert: true)).lines == 0, "evento vacío intacto")
+
+        check(PointerMath.fixed(0.6875) == 45056, "aceleración 0,6875 = 45056 (valor de macOS)")
+        check(PointerMath.resolution(forSensitivity: 1) == PointerMath.defaultResolution, "sensibilidad ×1 = 400 dpi")
+        check(PointerMath.resolution(forSensitivity: 2) == 200 * 65536, "sensibilidad ×2 = 200 dpi")
+
+        let thousand: [Double] = (0..<3000).map { (i: Int) -> Double in Double(i) / 1000 }
+        let polling = PollingMath.analyze(thousand)
+        check(polling?.nearest == 1000 && abs((polling?.average ?? 0) - 1000) < 1, "3000 reports en 3 s → 1000 Hz")
+        let jittery: [Double] = (0..<1200).map { (i: Int) -> Double in
+            let base = Double(i) / 500
+            return i % 2 == 0 ? base + 0.0003 : base
+        }
+        check(PollingMath.analyze(jittery)?.nearest == 500, "500 Hz con jitter")
+        check(PollingMath.analyze([0, 0.1]) == nil, "muy pocos reports = sin resultado")
+        check(PollingMath.nearestStandard(7400) == 8000 && PollingMath.nearestStandard(130) == 125, "frecuencia estándar más cercana")
 
         print("Sin dispositivos / timeouts")
         let manager = DeviceManager(includeExperimental: true)

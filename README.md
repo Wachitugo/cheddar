@@ -33,7 +33,8 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 - [Preferencias](#preferencias)
 - [Medir DPI](#medir-dpi)
 - [Uso por terminal](#uso-por-terminal)
-- [Configuración del mouse (en desarrollo)](#configuración-del-mouse-en-desarrollo)
+- [Ajustes por software](#ajustes-por-software)
+- [Configuración del mouse por hardware (en desarrollo)](#configuración-del-mouse-por-hardware-en-desarrollo)
 - [Cómo funciona](#cómo-funciona)
 - [Solución de problemas](#solución-de-problemas)
 - [Estructura del proyecto](#estructura-del-proyecto)
@@ -52,10 +53,12 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 - 🔌 **Conexión en caliente**: detecta al instante cuando conectas o desconectas un receptor.
 - 😴 **Mouse en reposo**: conserva la última lectura y la muestra atenuada.
 - 📏 **Medir DPI**: calcula el DPI real de tu sensor con una regla, sin drivers del fabricante ([cómo funciona](#medir-dpi)).
-- 🔒 **Solo lectura y sin permisos especiales**: leer la batería no pide *Monitoreo de entrada* ni contraseña de administrador, y la app no se conecta a internet. Solo la herramienta *Medir DPI* pide permiso, y únicamente cuando la usas.
+- 🔒 **Solo lectura y sin permisos especiales**: leer la batería no pide *Monitoreo de entrada* ni contraseña de administrador, y la app no se conecta a internet. Las mediciones y los ajustes de botones y scroll piden permiso solo cuando los usas.
 - 🪶 **Liviana**: Swift nativo (AppKit + SwiftUI), binario universal (Apple Silicon + Intel) y cero dependencias.
 - ⌨️ **Modo terminal** (`--print`, `--list`) para diagnosticar y reportar mouses nuevos.
-- ⚙️ **Lista para configurar mouses**: la arquitectura para DPI, polling rate y botones ya está, y se irá habilitando por modelo a medida que se verifiquen los protocolos.
+- 🎛️ **Ajustes por software para cualquier mouse**: desactivar la aceleración, sensibilidad, botones laterales (Atrás/Adelante, Mission Control, atajos…), invertir el scroll solo en el mouse y scroll lineal ([detalles](#ajustes-por-software)).
+- 📈 **Medir polling rate**: reports por segundo reales de tu mouse.
+- ⚙️ **Lista para configurar el hardware**: la arquitectura para DPI por etapas, polling rate y botones en la memoria del mouse ya está, y se irá habilitando por modelo a medida que se verifiquen los protocolos.
 
 <p align="center"><img src="docs/images/statusbar-preview.png" width="420" alt="Estilos del ícono en la barra de menú"></p>
 
@@ -192,21 +195,46 @@ $APP --measure-dpi 10   # mide el DPI moviendo el mouse 10 cm (Enter para empeza
 > [!NOTE]
 > `--measure-dpi` necesita que tu app de terminal (Terminal, iTerm…) tenga el permiso *Monitoreo de entrada*.
 
-## Configuración del mouse (en desarrollo)
+## Ajustes por software
 
-Cheddar ya tiene la arquitectura para **configurar** los mouses, no solo para leer la batería: el protocolo `ConfigurableDriver`, el modelo `MouseConfig` y la ventana **Configurar…** por dispositivo, con las pestañas *Rendimiento*, *Botones*, *Iluminación* y *Energía*. Esto es lo que se podrá configurar:
+Como la mayoría de los fabricantes no tiene software para Mac, Cheddar incluye **ajustes que funcionan con cualquier mouse** porque se aplican en macOS, sin el protocolo del fabricante. Están en **Preferencias → Mouse** y en la pestaña **Ajustes de Cheddar** de **Configurar…**. Se aplican mientras Cheddar está abierto, y **Restablecer valores del sistema** lo deja todo como estaba.
 
-| Pestaña | Ajustes |
-|---|---|
-| **Rendimiento** | Niveles de DPI (etapas y etapa activa), polling rate, distancia de levantamiento (LOD), angle snapping, ripple control, motion sync |
-| **Botones** | Reasignación de botones, macros, debounce, perfiles |
-| **Iluminación** | RGB: efecto, color, brillo y velocidad |
-| **Energía** | Tiempo de reposo |
+| Ajuste | Qué hace | Permiso |
+|---|---|---|
+| 📏 **Medir DPI** | DPI real del sensor con una regla ([detalles](#medir-dpi)) | Monitoreo de entrada |
+| 📈 **Medir polling rate** | Reports por segundo mientras mueves el mouse en círculos durante 3 s (promedio, máximo y frecuencia estándar más cercana) | Monitoreo de entrada |
+| 🎯 **Desactivar aceleración** | Movimiento 1:1, ideal para juegos | — |
+| 🎚️ **Aceleración y sensibilidad** | Curva de aceleración de macOS (0–3) y multiplicador de sensibilidad (×0,25 – ×4) | — |
+| 🖱️ **Botones** | Botón 3 (rueda), 4 y 5 (laterales) → Atrás, Adelante, Mission Control, Mostrar escritorio, Launchpad, Cambiar de app, atajo de teclado personalizado o Desactivar. Por defecto, 4 = Atrás y 5 = Adelante | Accesibilidad |
+| 🔃 **Scroll** | Invertir la dirección **solo en el mouse** (el trackpad no cambia), velocidad (×0,5 – ×5) y scroll lineal de N líneas sin suavizado ni aceleración | Accesibilidad |
+
+**Por qué cada permiso:**
+
+- **Monitoreo de entrada:** lo usan las mediciones para leer las cuentas crudas del sensor. Solo se pide al medir y el mouse solo se abre durante la medición.
+- **Accesibilidad:** macOS lo exige para modificar clics y scroll (un `CGEventTap`). Cheddar solo intercepta los botones extra y la rueda, nunca el teclado. Si quitas el permiso, el tap se apaga solo y el mouse vuelve a su comportamiento normal.
+- La aceleración y la sensibilidad no piden permisos: usan `IOHIDServiceClientSetProperty`, la API pública de IOKit con la que macOS aplica su propia preferencia de velocidad del mouse.
+
+> [!NOTE]
+> Los botones y el scroll se aplican a **todos los mouses**: macOS no indica de forma fiable qué mouse envió cada clic. El scroll distingue la rueda (eventos discretos) del trackpad y el Magic Mouse (eventos continuos). La sensibilidad cambia la resolución que macOS asume para el mouse; si en tu modelo no tiene efecto, cambia el DPI del mouse.
+
+## Configuración del mouse por hardware (en desarrollo)
+
+Los ajustes que se guardan **en la memoria del mouse** necesitan el protocolo del fabricante:
+
+| | Por software (cualquier mouse) | Por hardware (según el modelo) |
+|---|:--:|:--:|
+| Aceleración y sensibilidad del puntero | ✅ | — |
+| Botones extra y atajos | ✅ (mientras Cheddar está abierto) | 🔜 en la memoria del mouse |
+| Scroll (invertir, velocidad, lineal) | ✅ | — |
+| Medir DPI y polling rate | ✅ | — |
+| DPI por etapas, polling rate | — | 🔜 |
+| LOD, debounce, angle snapping, ripple, motion sync | — | 🔜 |
+| Tiempo de reposo, RGB, perfiles | — | 🔜 |
 
 > [!WARNING]
-> **Todavía no hay ningún modelo con configuración habilitada.** La ventana muestra cada ajuste como *"Próximamente para este modelo"*.
+> **Todavía no hay ningún modelo con configuración de hardware habilitada.** En **Configurar…**, cada ajuste indica *"Requiere el protocolo del fabricante"* y si para ese modelo hay un *protocolo documentado, sin verificar* o ninguno. Al lado de DPI y polling rate se ve el valor medido y un botón **Medir**.
 
-¿Por qué? El **AJ159 Pro con receptor `3151:402D` no responde al protocolo de configuración documentado** para otros modelos AJAZZ (solo responde a la consulta de batería). Enviar comandos sin verificar puede dejar el mouse desconfigurado. Para habilitarlo se necesita una **captura USB del driver oficial** haciendo cada cambio (Wireshark + USBPcap en Windows). Si puedes hacerla, mira cómo en la [guía de contribución](CONTRIBUTING.md#regla-de-seguridad-escritura-de-configuración) y en [docs/ADDING_A_DRIVER.md](docs/ADDING_A_DRIVER.md#2-descubre-el-protocolo).
+¿Por qué? El **AJ159 Pro con receptor `3151:402D` no responde al protocolo de configuración documentado** para otros modelos AJAZZ (solo responde a la consulta de batería). Enviar comandos sin verificar puede dejar el mouse desconfigurado. Para habilitarlo se necesita una **captura del software oficial** haciendo cada cambio. Mira cómo en [Capturar protocolo](CONTRIBUTING.md#capturar-protocolo).
 
 ## Cómo funciona
 

@@ -19,6 +19,16 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - Pruebas de los parsers nuevos con frames citados de sus fuentes.
 - **Medir DPI** (⌘D en el menú y en *Configurar… → Rendimiento*): mide el DPI real a partir de las cuentas crudas del sensor y una distancia conocida (5/10/15 cm o 2/4/6 in), con promedio de varias mediciones. Pide *Monitoreo de entrada* solo al usarla. Se guarda el último DPI medido por mouse.
 - Opción de terminal `--measure-dpi [cm]`.
+- **Ajustes por software** para cualquier mouse (Preferencias → Mouse y pestaña *Ajustes de Cheddar* en *Configurar…*), con **Restablecer valores del sistema**:
+  - **Medir polling rate** (promedio, máximo y frecuencia estándar más cercana).
+  - **Desactivar aceleración**, curva de aceleración y sensibilidad del puntero (IOKit `IOHIDServiceClientSetProperty`, sin permisos). Se restauran al salir.
+  - **Botones 3, 4 y 5**: Atrás, Adelante, Mission Control, Mostrar escritorio, Launchpad, Cambiar de app, atajo personalizado o Desactivar (requiere Accesibilidad).
+  - **Scroll**: invertir solo en el mouse, velocidad y scroll lineal (requiere Accesibilidad).
+- Guía [Capturar protocolo](CONTRIBUTING.md#capturar-protocolo).
+
+### Cambiado
+- *Configurar…*: los ajustes de hardware ya no dicen solo "Próximamente". Ahora indican si el protocolo está documentado o falta, enlazan a cómo ayudar y muestran el DPI y el polling medidos con un botón **Medir**.
+- Preferencias organizadas en pestañas (*General* y *Mouse*).
 
 ## [1.0.0] - 2026-12-10
 

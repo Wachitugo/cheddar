@@ -1,21 +1,27 @@
 import SwiftUI
 
-/// Ventana de configuración por dispositivo. Hoy todas las capacidades se muestran
-/// deshabilitadas ("Próximamente") hasta que su protocolo esté verificado.
+/// Ventana de configuración por dispositivo.
+///
+/// - **Ajustes de Cheddar**: por software, funcionan con cualquier mouse.
+/// - **Hardware** (Rendimiento, Botones, Iluminación, Energía): se guardan en el propio mouse y
+///   requieren el protocolo del fabricante; se muestran deshabilitados hasta verificarlo.
 struct ConfigurationView: View {
     let mouse: DetectedMouse
     @ObservedObject var settings: Settings
-    /// Abre la herramienta "Medir DPI" con este mouse preseleccionado.
-    var onMeasureDPI: () -> Void = {}
+    @ObservedObject var tap: EventTapController
+    var actions: SoftwareSettingsActions
     @State private var config: MouseConfig?
 
     private var capabilities: Set<MouseCapability> { mouse.capabilities }
+    private var vidPid: String { mouse.info.vidPid }
 
     var body: some View {
         VStack(spacing: 0) {
             header
             Divider()
             TabView {
+                SoftwareSettingsView(settings: settings, tap: tap, actions: actions, vidPid: vidPid)
+                    .tabItem { Label("Ajustes de Cheddar", systemImage: "slider.horizontal.3") }
                 tab("Rendimiento", symbol: "speedometer",
                     [.dpiStages, .pollingRate, .liftOffDistance, .motionSync, .angleSnapping, .rippleControl])
                 tab("Botones", symbol: "computermouse", [.buttonRemap, .debounce, .profiles])
@@ -24,7 +30,7 @@ struct ConfigurationView: View {
             }
             .padding(16)
         }
-        .frame(width: 520, height: 440)
+        .frame(width: 580, height: 620)
         .task {
             guard let driver = mouse.driver as? any ConfigurableDriver else { return }
             let info = mouse.info
@@ -37,7 +43,7 @@ struct ConfigurationView: View {
             Image(systemName: "computermouse.fill").font(.system(size: 24)).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(mouse.name).font(.headline)
-                Text("\(mouse.brand) · \(mouse.info.vidPid) · \(mouse.driver.displayName)")
+                Text("\(mouse.brand) · \(vidPid) · \(mouse.driver.displayName)")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -46,47 +52,47 @@ struct ConfigurationView: View {
     }
 
     private func tab(_ title: String, symbol: String, _ items: [MouseCapability]) -> some View {
-        let supported = items.filter(capabilities.contains)
-        return Form {
-            if items.contains(.dpiStages) {
-                Section("Herramientas") {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("DPI medido")
-                            Text("Mide el DPI real del sensor con una regla (solo lectura).")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Text(settings.measuredDPI[mouse.info.vidPid].map { "\($0) DPI" } ?? "—")
-                            .monospacedDigit().foregroundStyle(.secondary)
-                        Button("Medir DPI…", action: onMeasureDPI)
-                    }
-                }
-            }
-            if supported.isEmpty {
-                Section {
-                    Label("Próximamente para este modelo", systemImage: "clock.badge.checkmark")
-                        .font(.headline)
-                    Text("La configuración se habilitará cuando el protocolo de este mouse esté capturado y probado en hardware. Escribir comandos sin verificar podría desconfigurarlo.")
-                        .font(.callout).foregroundStyle(.secondary)
-                    Link("¿Quieres ayudar? Lee cómo agregar soporte", destination: AppLinks.addingDriver)
-                }
-            }
+        Form {
             Section {
                 ForEach(items) { capability in
-                    HStack {
-                        Text(capability.title)
-                        Spacer()
-                        Text(capabilities.contains(capability) ? value(for: capability) : "Próximamente")
-                            .foregroundStyle(.secondary)
+                    if capabilities.contains(capability) {
+                        HStack {
+                            Text(capability.title)
+                            Spacer()
+                            Text(value(for: capability)).foregroundStyle(.secondary)
+                        }
+                    } else {
+                        HardwareRow(capability: capability,
+                                    documented: mouse.driver.documentedCapabilities.contains(capability),
+                                    measured: measured(capability),
+                                    measure: measureAction(capability))
                     }
-                    .disabled(!capabilities.contains(capability))
-                    .opacity(capabilities.contains(capability) ? 1 : 0.5)
                 }
+            } header: {
+                Text("Ajustes del mouse (hardware)")
+            } footer: {
+                Text("Estos ajustes se guardan en la memoria del mouse y necesitan el protocolo del fabricante. Cheddar no envía comandos de escritura sin verificarlos en hardware real, para no desconfigurar tu mouse. Mientras tanto, revisa la pestaña «Ajustes de Cheddar».")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
         .tabItem { Label(title, systemImage: symbol) }
+    }
+
+    private func measured(_ capability: MouseCapability) -> String? {
+        switch capability {
+        case .dpiStages: return settings.measuredDPI[vidPid].map { "DPI medido: \($0)" }
+        case .pollingRate: return settings.measuredPollingHz[vidPid].map { "Polling medido: \($0) Hz" }
+        default: return nil
+        }
+    }
+
+    private func measureAction(_ capability: MouseCapability) -> (() -> Void)? {
+        switch capability {
+        case .dpiStages: return { actions.measureDPI(vidPid) }
+        case .pollingRate: return { actions.measurePolling(vidPid) }
+        default: return nil
+        }
     }
 
     private func value(for capability: MouseCapability) -> String {
@@ -103,6 +109,36 @@ struct ConfigurationView: View {
         case .profiles: return config.activeProfile.map { "Perfil \($0 + 1)" } ?? "—"
         case .buttonRemap: return config.buttons.map { "\($0.count) botones" } ?? "—"
         case .rgb: return config.rgb?.effect.rawValue ?? "—"
+        }
+    }
+}
+
+/// Fila de un ajuste de hardware no disponible: explica por qué y cómo ayudar.
+private struct HardwareRow: View {
+    let capability: MouseCapability
+    let documented: Bool
+    let measured: String?
+    let measure: (() -> Void)?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(capability.title)
+                Text("Requiere el protocolo del fabricante · "
+                     + (documented ? "Protocolo documentado, sin verificar" : "Sin protocolo para este modelo"))
+                    .font(.caption).foregroundStyle(.secondary)
+                Link("Ayuda a habilitarlo", destination: AppLinks.captureProtocol).font(.caption)
+            }
+            Spacer()
+            if let measure {
+                VStack(alignment: .trailing, spacing: 4) {
+                    if let measured { Text(measured).font(.callout.monospacedDigit()).foregroundStyle(.secondary) }
+                    Button("Medir", action: measure).controlSize(.small)
+                }
+            } else {
+                Image(systemName: documented ? "doc.text.magnifyingglass" : "lock")
+                    .foregroundStyle(.tertiary)
+            }
         }
     }
 }

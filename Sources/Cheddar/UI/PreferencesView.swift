@@ -4,6 +4,8 @@ import SwiftUI
 struct PreferencesView: View {
     @ObservedObject var settings: Settings
     @ObservedObject var manager: DeviceManager
+    @ObservedObject var tap: EventTapController
+    var actions: SoftwareSettingsActions
     var onRequestNotifications: () -> Void
 
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -14,6 +16,16 @@ struct PreferencesView: View {
     }
 
     var body: some View {
+        TabView {
+            general.tabItem { Label("General", systemImage: "gearshape") }
+            SoftwareSettingsView(settings: settings, tap: tap, actions: actions)
+                .tabItem { Label("Mouse", systemImage: "computermouse") }
+        }
+        .padding(.top, 8)
+        .frame(width: 500, height: 620)
+    }
+
+    private var general: some View {
         Form {
             Section {
                 if manager.mice.isEmpty {
@@ -82,8 +94,6 @@ struct PreferencesView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440)
-        .frame(minHeight: 520)
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {
@@ -124,4 +134,5 @@ enum AppLinks {
     static let repository = URL(string: "https://github.com/Wachitugo/cheddar")!
     static let addingDriver = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/docs/ADDING_A_DRIVER.md")!
     static let newDevice = URL(string: "https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md")!
+    static let captureProtocol = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/CONTRIBUTING.md#capturar-protocolo")!
 }

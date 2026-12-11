@@ -12,6 +12,7 @@ Al participar aceptas el [Código de conducta](CODE_OF_CONDUCT.md).
 - [Commits](#commits)
 - [Pull requests](#pull-requests)
 - [Regla de seguridad: escritura de configuración](#regla-de-seguridad-escritura-de-configuración)
+- [Capturar protocolo](#capturar-protocolo)
 
 ## Formas de contribuir
 
@@ -119,6 +120,24 @@ Por eso, **todo PR que escriba configuración al mouse** (DPI, polling rate, bot
 4. Solo se declaran en `capabilities(for:)` las capacidades que cumplen los tres puntos.
 
 Los PR que no cumplan estas condiciones no se aceptan, aunque el código se vea correcto.
+
+## Capturar protocolo
+
+Los ajustes de hardware (DPI por etapas, polling rate, LOD, debounce, angle snapping, ripple, motion sync, reposo, RGB, perfiles y botones en la memoria del mouse) se habilitan modelo por modelo con una captura del software oficial. En la ventana **Configurar…** cada ajuste dice si para tu modelo hay un *"protocolo documentado, sin verificar"* (otro proyecto lo describió) o si está *"sin protocolo para este modelo"*.
+
+**Cómo capturarlo:**
+
+1. **Driver web (WebHID), si tu marca lo tiene** (ATK HUB, Pulsar, VXE, LAMZU…): ábrelo en Chrome, abre las herramientas de desarrollo y, en la consola, registra los envíos antes de conectar el mouse:
+   ```js
+   const s = HIDDevice.prototype.sendReport, f = HIDDevice.prototype.sendFeatureReport;
+   HIDDevice.prototype.sendReport = function (id, d) { console.log('OUT', id, [...new Uint8Array(d.buffer ?? d)].map(b => b.toString(16).padStart(2, '0')).join(' ')); return s.call(this, id, d); };
+   HIDDevice.prototype.sendFeatureReport = function (id, d) { console.log('FEAT', id, [...new Uint8Array(d.buffer ?? d)].map(b => b.toString(16).padStart(2, '0')).join(' ')); return f.call(this, id, d); };
+   ```
+2. **Driver de Windows:** instala [Wireshark](https://www.wireshark.org/) con **USBPcap**, inicia la captura en el bus del receptor y abre el software oficial.
+3. **Haz un solo cambio a la vez** y anótalo: por ejemplo, DPI 800 → 1600, después polling 1000 → 500 Hz y después vuelve a los valores originales. Haz también una **lectura** (abrir el programa sin cambiar nada), porque así se ve cómo se lee la configuración actual.
+4. Abre un [issue de dispositivo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md) con el VID:PID (`--list`), el modelo, el firmware, la lista de cambios en orden y el archivo `.pcapng` o el registro de la consola.
+
+Con eso se puede implementar el ajuste cumpliendo la [regla de seguridad](#regla-de-seguridad-escritura-de-configuración).
 
 ---
 
