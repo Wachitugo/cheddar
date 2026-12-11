@@ -48,12 +48,14 @@ enum StatusIcon {
                 }
             }
             // Barra espaciadora = nivel de batería (contorno fino + relleno).
-            let track = NSRect(x: 3.25, y: 3.6, width: 13.5, height: 1.6)
+            let track = NSRect(x: 3.25, y: 3.4, width: 13.5, height: 2.4)
+            let outlineTrack = NSBezierPath(roundedRect: track, xRadius: 1.2, yRadius: 1.2)
+            outlineTrack.lineWidth = 0.8
+            outlineTrack.stroke()
             if let percent {
-                NSBezierPath(rect: NSRect(x: track.minX, y: track.minY,
-                                          width: max(1.2, track.width * CGFloat(percent) / 100), height: track.height)).fill()
-            } else {
-                NSBezierPath(rect: track).fill()
+                NSBezierPath(roundedRect: NSRect(x: track.minX, y: track.minY,
+                                                 width: max(1.2, track.width * CGFloat(percent) / 100), height: track.height),
+                             xRadius: 1.2, yRadius: 1.2).fill()
             }
             return true
         }

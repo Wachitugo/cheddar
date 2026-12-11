@@ -204,9 +204,11 @@ struct DeviceCardView: View {
                 Text(card.statusText(now: now)).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                 Spacer(minLength: 6)
                 if let help = card.helpURL, card.state.percent == nil {
-                    Link(L("Help us add it"), destination: help)
+                    // Sin lectura no hay nada que configurar todavía: el botón lleva al issue donde ayudar.
+                    Button(L("Help us add it")) { NSWorkspace.shared.open(help) }
+                } else {
+                    Button(L("Configure…"), action: onConfigure)
                 }
-                Button(L("Configure…"), action: onConfigure)
             }
         }
         .padding(16)
