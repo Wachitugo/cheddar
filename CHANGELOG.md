@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-11
+
+### Added
+- **Main window on macOS**, like the Windows version: a sidebar with **Devices** (a large card per mouse with battery, level bar, charging state, last reading, Verified/Experimental status and **Configure…**), **Tools** (Measure DPI and polling rate), **Mouse configuration**, **Preferences** and **About** (version, updates, Ko-fi and community testers). It remembers its size and position, follows light/dark mode, and has a **Refresh now** button (⌘R) in the toolbar.
+- **Cheddar in the Dock**: by default Cheddar now stays in the Dock, even after closing the window. Clicking the Dock icon opens the window; right-clicking it shows the primary mouse's battery, **Open Cheddar** and **Refresh now**. New **Preferences → General → Dock → Dock icon** option: **Always** (default), **Only while the window is open** or **Never** (menu bar only, as in 1.2).
+- **Low battery on the Dock icon**: a badge with the primary mouse's percentage when it's at or below the low battery threshold and not charging. It can be turned off with **Show low battery on the Dock icon**.
+- App menus (Cheddar, Edit, View, Window) while Cheddar is in the Dock, with the usual shortcuts (⌘, ⌘W, ⌘M, ⌘Q, copy and paste).
+- README: **Main window** section with light and dark previews (`make previews`).
+
+### Changed
+- Opening Cheddar by hand opens the main window after the launch animation. When it starts at login or with `--background` it doesn't open the window (it appears in the menu bar and, with **Always**, in the Dock). Opening Cheddar again from Finder or Spotlight brings the window to the front.
+- Closing the window never quits Cheddar: it keeps reading the battery from the menu bar. Use **Quit Cheddar** (⌘Q) to close it.
+- The menu bar menu is shorter: mouse cards, **Open Cheddar** (⌘O), **Refresh now** (⌘R), **Measure DPI…** (⌘D), **Preferences…** (⌘,), **Check for Updates…** and **Quit Cheddar**. Configure…, Measure DPI… and Preferences… open the matching section of the main window instead of separate windows.
+- The **About** section replaces the About block in Preferences.
+
 ## [1.2.1] - 2026-12-11
 
 ### Added
@@ -104,7 +119,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Command-line mode: `--print`, `--list` and `--help`.
 - Parser and timeout tests (`make test`), generated previews (`make previews`), CI on GitHub Actions and protocol documentation.
 
-[Unreleased]: https://github.com/Wachitugo/cheddar/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Wachitugo/cheddar/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Wachitugo/cheddar/compare/v1.2.1...v1.3.0
+[1.2.1]: https://github.com/Wachitugo/cheddar/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Wachitugo/cheddar/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Wachitugo/cheddar/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Wachitugo/cheddar/releases/tag/v1.0.0

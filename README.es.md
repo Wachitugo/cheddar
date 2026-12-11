@@ -42,6 +42,7 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 - [Windows (beta)](#windows-beta)
 - [Instalación](#instalación)
 - [Uso](#uso)
+- [Ventana principal](#ventana-principal)
 - [Animación de inicio](#animación-de-inicio)
 - [Preferencias](#preferencias)
 - [Idiomas](#idiomas)
@@ -168,7 +169,7 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 
 | Plataforma | Estado | Descarga | Notas |
 |---|---|---|---|
-| **macOS 13+** (Apple Silicon e Intel) | ✅ Estable | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | Barra de menú, ajustes por software, Medir DPI/polling |
+| **macOS 13+** (Apple Silicon e Intel) | ✅ Estable | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | Barra de menú y ventana principal, ajustes por software, Medir DPI/polling |
 | **Windows 10/11** (x64 y ARM64) | 🧪 Beta, sin probar en hardware | [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (instalador) · [`.zip` portable](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | Bandeja del sistema, mismos drivers, Medir DPI/polling, [detalles](windows/README.md) |
 
 ## Windows (beta)
@@ -240,16 +241,46 @@ make install      # compila, copia a /Applications y la abre
 
 ## Uso
 
-Abre la app: aparece un mouse con el porcentaje en la barra de menú. Al hacer clic se despliega un menú con:
+Abre la app: se abre la [ventana principal](#ventana-principal), Cheddar aparece en el Dock y en la barra de menú aparece un mouse con el porcentaje. Al hacer clic en ese ícono se despliega un menú compacto con:
 
-- **Una tarjeta por mouse**, con su nivel, si está cargando y cuándo se leyó. El enlace **Configurar…** abre la ventana de configuración del dispositivo.
+- **Una tarjeta por mouse**, con su nivel, si está cargando y cuándo se leyó. El enlace **Configurar…** abre la configuración del mouse en la ventana principal.
+- **Abrir Cheddar** (⌘O).
 - **Actualizar ahora** (⌘R).
-- **Medir DPI…** (⌘D).
-- **Preferencias…** (⌘,).
+- **Medir DPI…** (⌘D) y **Preferencias…** (⌘,), que abren esas secciones de la ventana principal.
 - **Buscar actualizaciones…**
 - **Salir de Cheddar** (⌘Q).
 
 La batería se lee al abrir la app, al abrir el menú, al despertar la Mac y cada intervalo que elijas.
+
+## Ventana principal
+
+<p align="center"><img src="docs/images/mac-main.png" width="720" alt="Ventana principal de Cheddar en macOS: la sección Dispositivos con una tarjeta por mouse"></p>
+
+Desde la 1.3.0, Cheddar en macOS también tiene una ventana, igual que la versión de Windows. Su barra lateral tiene:
+
+- **Dispositivos**: una tarjeta grande por mouse con su batería, barra de nivel (naranja cuando va quedando poca, roja bajo el umbral), estado de carga, última lectura, estado **Verificado** o **Experimental** y un botón **Configurar…**.
+- **Herramientas**: [Medir DPI](#medir-dpi) y polling rate.
+- **Configuración del mouse**: los [ajustes por software](#ajustes-por-software) y los ajustes de hardware de cada mouse.
+- **Preferencias** y **Acerca de** (versión, actualizaciones, Ko-fi y testers de la comunidad).
+
+La ventana recuerda su tamaño y posición y sigue el modo claro/oscuro. **Cerrarla nunca cierra Cheddar**: sigue leyendo la batería desde la barra de menú. Para cerrarlo, usa **Salir de Cheddar** (⌘Q).
+
+**Ícono en el Dock** (*Preferencias → General → Dock*):
+
+| Opción | Comportamiento |
+|---|---|
+| **Siempre** (por defecto) | Cheddar sigue en el Dock aunque cierres la ventana. Haz clic en el ícono para abrir la ventana; con clic derecho ves la batería del mouse principal, **Abrir Cheddar** y **Actualizar ahora**. |
+| **Solo con la ventana abierta** | El ícono aparece al abrir la ventana y desaparece al cerrarla. |
+| **Nunca** | Solo barra de menú, como Cheddar 1.2. Abre la ventana desde el menú (⌘O). |
+
+Con **Mostrar batería baja en el ícono del Dock** (activado por defecto), el ícono del Dock muestra un globo con el porcentaje del mouse principal cuando está en el umbral de batería baja o por debajo, y no se está cargando.
+
+Cuando Cheddar arranca al iniciar sesión (o con `--background`) no abre la ventana: aparece en la barra de menú (y en el Dock, si está en **Siempre**). Abrir Cheddar de nuevo desde Finder o Spotlight trae la ventana al frente.
+
+<details><summary>Modo oscuro</summary>
+
+<p align="center"><img src="docs/images/mac-main-dark.png" width="720" alt="Ventana principal de Cheddar en modo oscuro"></p>
+</details>
 
 ## Animación de inicio
 
@@ -262,7 +293,8 @@ Al abrir Cheddar (macOS y Windows), el ícono se llena de queso mientras termina
 | Sección | Opción |
 |---|---|
 | **Dispositivos** | Lista de mouses detectados (marca, VID:PID, driver, estado), mouse que se muestra en la barra (automático = el de menor batería) y drivers experimentales activados o no |
-| **General** | Abrir al iniciar sesión, intervalo de actualización (30 s, 1, 2 o 5 min) e [idioma](#idiomas) |
+| **General** | Abrir al iniciar sesión, animación de inicio, intervalo de actualización (30 s, 1, 2 o 5 min) e [idioma](#idiomas) |
+| **Dock** | [Ícono en el Dock](#ventana-principal): siempre (por defecto), solo con la ventana abierta o nunca; y mostrar batería baja en el ícono del Dock |
 | **Barra de menú** | Estilo del ícono (mouse con nivel, símbolo del sistema o solo texto) y mostrar u ocultar el porcentaje |
 | **Batería baja** | Umbral (5–50 %) y notificación. Se usa rojo por debajo del umbral y naranja por debajo del doble |
 | **Actualizaciones** | Buscar actualizaciones automáticamente (activado por defecto), fecha de la última comprobación y botón *Buscar ahora* |
