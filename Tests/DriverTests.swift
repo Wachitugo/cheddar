@@ -409,6 +409,7 @@ enum DriverTests {
 
         updateTests()
         splashTests()
+        mainWindowTests()
 
         print("Sin dispositivos / timeouts")
         let manager = DeviceManager(includeExperimental: true)

@@ -1,0 +1,89 @@
+import Foundation
+
+/// Preferences → General → "Dock icon".
+enum DockIconMode: String, CaseIterable, Identifiable {
+    /// Always in the Dock, even with the window closed (default).
+    case always
+    /// Only while the main window is open; otherwise Cheddar lives in the menu bar only.
+    case whileWindowOpen
+    /// Never in the Dock: menu bar only, like Cheddar 1.2.
+    case never
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .always: return L("Always")
+        case .whileWindowOpen: return L("Only while the window is open")
+        case .never: return L("Never")
+        }
+    }
+}
+
+/// Sections of the main window, in sidebar order.
+enum MainSection: String, CaseIterable, Identifiable, Hashable {
+    case devices, tools, configuration, preferences, about
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .devices: return L("Devices")
+        case .tools: return L("Tools")
+        case .configuration: return L("Mouse configuration")
+        case .preferences: return L("Preferences")
+        case .about: return L("About")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .devices: return "computermouse"
+        case .tools: return "ruler"
+        case .configuration: return "slider.horizontal.3"
+        case .preferences: return "gearshape"
+        case .about: return "info.circle"
+        }
+    }
+
+    /// Menu bar / app menu shortcut that opens the window at this section.
+    var keyEquivalent: String? {
+        switch self {
+        case .devices: return "o"
+        case .tools: return "d"
+        case .preferences: return ","
+        case .configuration, .about: return nil
+        }
+    }
+
+    /// Section a menu shortcut routes to (`⌘O` → Devices, `⌘D` → Tools, `⌘,` → Preferences).
+    static func forKeyEquivalent(_ key: String) -> MainSection? {
+        allCases.first { $0.keyEquivalent == key }
+    }
+}
+
+/// Pure rules for the Dock icon and the main window (unit-tested in `Tests/MainWindowTests.swift`).
+enum DockPolicy {
+    /// `true` → `.regular` (icon in the Dock and app menus), `false` → `.accessory` (menu bar only).
+    static func showsInDock(mode: DockIconMode, windowVisible: Bool) -> Bool {
+        switch mode {
+        case .always: return true
+        case .whileWindowOpen: return windowVisible
+        case .never: return false
+        }
+    }
+
+    /// The main window opens by itself only when the user launched Cheddar by hand — never at login
+    /// or with `--background`. Same login heuristic as the splash (see `SplashPolicy`).
+    static func opensWindowAtLaunch(_ context: SplashContext) -> Bool {
+        !context.launchedAsLoginItem && !context.backgroundArgument
+            && context.systemUptime >= SplashPolicy.loginUptimeThreshold
+    }
+
+    /// Dock badge: the primary mouse's percentage, only when it's at or below the low battery
+    /// threshold and not charging. `nil` clears the badge.
+    static func badge(percent: Int?, charging: Bool?, threshold: Int, enabled: Bool, inDock: Bool) -> String? {
+        guard enabled, inDock, let percent, charging != true, percent <= threshold else { return nil }
+        return "\(percent)%"
+    }
+}
