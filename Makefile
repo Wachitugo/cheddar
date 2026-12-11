@@ -19,8 +19,9 @@ run: build ## Compila y abre la app
 
 install: build ## Copia la app a /Applications
 	@pkill -x Cheddar || true
-	@rm -rf "$(INSTALL)"
-	@ditto $(APP) "$(INSTALL)"
+	@# Reemplaza el contenido sin borrar el bundle: si se borra, el Dock descarta el ícono fijado.
+	@mkdir -p "$(INSTALL)"
+	@rsync -a --delete $(APP)/ "$(INSTALL)/"
 	@echo "✓ Instalada en $(INSTALL)"
 	@open "$(INSTALL)"
 
