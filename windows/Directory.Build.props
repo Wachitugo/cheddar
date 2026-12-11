@@ -7,8 +7,9 @@
     <LangVersion>12</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <Version>1.1.0</Version>
-    <InformationalVersion>1.1.0-beta</InformationalVersion>
+    <Version>1.2.0</Version>
+    <!-- Sin sufijo -beta: el zip del release v1.2.0 es este mismo build; con sufijo se avisaría a sí mismo. El canal beta se indica en la UI. -->
+    <InformationalVersion>1.2.0</InformationalVersion>
     <Company>Wachitugo</Company>
     <Product>Cheddar</Product>
     <Copyright>© 2026 Wachitugo · MIT</Copyright>

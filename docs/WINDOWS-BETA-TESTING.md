@@ -41,7 +41,7 @@ Marca lo que funcione y lo que no:
    .\Cheddar.exe --print | Out-Host
    ```
 
-3. Abre un issue con la plantilla **"Prueba de la beta de Windows"**: <https://github.com/Wachitugo/cheddar/issues/new?template=windows_beta.md> y pega ahí todo, junto con la marca y el modelo exactos de tu mouse y tu versión de Windows.
+3. Abre un issue con la plantilla **"Prueba de la beta de Windows"**: <https://github.com/Wachitugo/cheddar/issues/new?template=windows_beta.yml> y pega ahí todo, junto con la marca y el modelo exactos de tu mouse y tu versión de Windows.
 
 Si no tienes cuenta de GitHub, mándale el texto a quien te pidió la prueba.
 

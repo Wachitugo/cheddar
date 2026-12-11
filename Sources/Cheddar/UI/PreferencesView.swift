@@ -175,6 +175,6 @@ private struct DeviceRow: View {
 enum AppLinks {
     static let repository = URL(string: "https://github.com/Wachitugo/cheddar")!
     static let addingDriver = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/docs/ADDING_A_DRIVER.md")!
-    static let newDevice = URL(string: "https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md")!
+    static let newDevice = URL(string: "https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml")!
     static let captureProtocol = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/CONTRIBUTING.md#capturar-protocolo")!
 }

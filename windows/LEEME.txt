@@ -22,6 +22,6 @@ ESTA ES UNA BETA SIN PROBAR EN HARDWARE
       Cheddar.exe --list | more
       Cheddar.exe --print | more
   y pega el resultado en un issue:
-  https://github.com/Wachitugo/cheddar/issues/new?template=windows_beta.md
+  https://github.com/Wachitugo/cheddar/issues/new?template=windows_beta.yml
 
 ¡Gracias por ayudar! 🧀

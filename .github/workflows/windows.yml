@@ -2,7 +2,7 @@ name: Windows (beta)
 
 on:
   push:
-    branches: [main, windows-beta]
+    branches: [main, windows-beta, "release/**"]
     tags: ["v*"]
     paths-ignore: ["Sources/**", "Tests/**", "Resources/**"]
   pull_request:
@@ -65,9 +65,17 @@ jobs:
             dist/Cheddar-Windows-arm64.zip
 
       - name: Publicar en el release
+        # El job de macOS (build.yml) crea el release con las notas del CHANGELOG.
+        # Aquí solo se suben los zips cuando ese release ya existe, para no crear dos.
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/Cheddar-Windows.zip
-            dist/Cheddar-Windows-arm64.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          for ($i = 0; $i -lt 60; $i++) {
+            gh release view $tag --repo "${{ github.repository }}" *> $null
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Host "Esperando a que exista el release $tag… ($i)"; Start-Sleep -Seconds 20
+          }
+          if ($LASTEXITCODE -ne 0) { throw "El release $tag no apareció en 20 minutos" }
+          gh release upload $tag dist/Cheddar-Windows.zip dist/Cheddar-Windows-arm64.zip --clobber --repo "${{ github.repository }}"

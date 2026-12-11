@@ -167,7 +167,7 @@ public sealed class TrayApp : ApplicationContext
         {
             _menu.Items.Add(new ToolStripMenuItem("No se encontró ningún mouse compatible") { Enabled = false });
             var help = new ToolStripMenuItem("¿Tu mouse no aparece? Repórtalo…");
-            help.Click += (_, _) => Open($"{RepositoryUrl}/issues/new?template=windows_beta.md");
+            help.Click += (_, _) => Open($"{RepositoryUrl}/issues/new?template=windows_beta.yml");
             _menu.Items.Add(help);
         }
         var primaryId = _devices.PrimaryMouse(_settings.PrimaryMouseId)?.Id;

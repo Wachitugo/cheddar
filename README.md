@@ -155,7 +155,7 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 
 ### Ayuda a verificar tu mouse
 
-¿Tienes uno de los mouses 🧪? Ejecuta `--print` (ver [Uso por terminal](#uso-por-terminal)) y abre un [issue de dispositivo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md) con el resultado. Si la lectura coincide con la del software oficial, el driver pasa a ✅.
+¿Tienes uno de los mouses 🧪? Ejecuta `--print` (ver [Uso por terminal](#uso-por-terminal)) y abre un [issue de dispositivo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml) con el resultado. Si la lectura coincide con la del software oficial, el driver pasa a ✅.
 
 ## Plataformas
 
@@ -350,7 +350,7 @@ En [docs/PROTOCOL.md](docs/PROTOCOL.md) está el protocolo de cada familia de re
 <summary><b>La barra muestra <code>--</code></b></summary>
 
 - Comprueba que el receptor esté conectado y el mouse encendido. Mueve el mouse para despertarlo y pulsa **Actualizar ahora**.
-- Ejecuta `--list`. Si tu receptor aparece pero sin driver (`-`), tu mouse todavía no es compatible: [repórtalo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md).
+- Ejecuta `--list`. Si tu receptor aparece pero sin driver (`-`), tu mouse todavía no es compatible: [repórtalo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml).
 - Si es un driver 🧪, revisa que **Usar drivers experimentales** esté activado.
 </details>
 
@@ -375,7 +375,7 @@ Mueve la app a `/Applications` antes de activarlo. Si la mueves después, desact
 <details>
 <summary><b>El porcentaje no coincide con el del software oficial</b></summary>
 
-Algunos receptores informan la carga en pasos (de 10 % o 25 %) o la congelan mientras el mouse está cargando. Si la diferencia es grande, abre un [bug](https://github.com/Wachitugo/cheddar/issues/new?template=bug_report.md) con la salida de `--print`.
+Algunos receptores informan la carga en pasos (de 10 % o 25 %) o la congelan mientras el mouse está cargando. Si la diferencia es grande, abre un [bug](https://github.com/Wachitugo/cheddar/issues/new?template=bug_report.yml) con la salida de `--print`.
 </details>
 
 ## Estructura del proyecto

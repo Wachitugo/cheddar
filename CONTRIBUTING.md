@@ -25,7 +25,7 @@ Aunque tu mouse todavía no sea compatible, tu reporte es el primer paso para ag
 /Applications/Cheddar.app/Contents/MacOS/Cheddar --print
 ```
 
-Abre un issue con la plantilla [**Mi mouse no aparece**](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md) y pega ambas salidas. Indica también la marca, el modelo exacto y si existe software oficial (Windows o web).
+Abre un issue con la plantilla [**Mi mouse no aparece**](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml) y pega ambas salidas. Indica también la marca, el modelo exacto y si existe software oficial (Windows o web).
 
 ### 🧪 Verificar un driver experimental
 
@@ -135,7 +135,7 @@ Los ajustes de hardware (DPI por etapas, polling rate, LOD, debounce, angle snap
    ```
 2. **Driver de Windows:** instala [Wireshark](https://www.wireshark.org/) con **USBPcap**, inicia la captura en el bus del receptor y abre el software oficial.
 3. **Haz un solo cambio a la vez** y anótalo: por ejemplo, DPI 800 → 1600, después polling 1000 → 500 Hz y después vuelve a los valores originales. Haz también una **lectura** (abrir el programa sin cambiar nada), porque así se ve cómo se lee la configuración actual.
-4. Abre un [issue de dispositivo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md) con el VID:PID (`--list`), el modelo, el firmware, la lista de cambios en orden y el archivo `.pcapng` o el registro de la consola.
+4. Abre un [issue de dispositivo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml) con el VID:PID (`--list`), el modelo, el firmware, la lista de cambios en orden y el archivo `.pcapng` o el registro de la consola.
 
 Con eso se puede implementar el ajuste cumpliendo la [regla de seguridad](#regla-de-seguridad-escritura-de-configuración).
 
