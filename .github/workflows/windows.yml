@@ -251,7 +251,11 @@ jobs:
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           Remove-Item Env:CHEDDAR_DEMO, Env:CHEDDAR_DEMO_PERCENT, Env:CHEDDAR_DEMO_PIN_GUIDE, Env:CHEDDAR_DEBUG_TASKBAR
           Write-Host "== Detección del ícono (Shell_NotifyIconGetRect):"
-          if (Test-Path $debugLog) { Get-Content $debugLog; Copy-Item $debugLog screenshots/taskbar/ } else { Write-Host "(sin registro)" }
+          if (-not (Test-Path $debugLog)) { throw "Sin registro de diagnóstico de la barra de tareas" }
+          Get-Content $debugLog; Copy-Item $debugLog screenshots/taskbar/
+          if (Select-String $debugLog -Pattern "unavailable|failed|fields not found" -Quiet) { throw "Fallo en ITaskbarList3 o en la detección del ícono (ver registro)" }
+          if (-not (Select-String $debugLog -Pattern "badge=True hr=0x00000000/0x00000000/0x00000000" -Quiet)) { throw "El botón de la barra de tareas nunca recibió la barra y la insignia" }
+          if (-not (Select-String $debugLog -Pattern "identity=True" -Quiet)) { throw "No se pudo ubicar el ícono de la bandeja" }
           Remove-Item (Join-Path $settingsDir "settings.json") -ErrorAction SilentlyContinue
           Set-ItemProperty $personalize SystemUsesLightTheme 0 -Type DWord
           Set-ItemProperty $personalize AppsUseLightTheme 1 -Type DWord

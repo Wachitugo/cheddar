@@ -108,7 +108,7 @@ internal static class Shell
     public static (bool Known, bool Found, Rectangle Bounds) NotifyIconRect(NotifyIcon icon)
     {
         if (!TryIdentity(icon, out var hwnd, out var id)) return (false, false, Rectangle.Empty);
-        var identifier = new NOTIFYICONIDENTIFIER { cbSize = Marshal.SizeOf<NOTIFYICONIDENTIFIER>(), hWnd = hwnd, uID = (uint)id };
+        var identifier = new NOTIFYICONIDENTIFIER { cbSize = Marshal.SizeOf<NOTIFYICONIDENTIFIER>(), hWnd = hwnd, uID = id };
         try
         {
             var hr = Shell_NotifyIconGetRect(ref identifier, out var rect);
@@ -120,17 +120,24 @@ internal static class Shell
         }
     }
 
-    private static bool TryIdentity(NotifyIcon icon, out IntPtr hwnd, out int id)
+    private static bool TryIdentity(NotifyIcon icon, out IntPtr hwnd, out uint id)
     {
         hwnd = IntPtr.Zero;
         id = 0;
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var fields = typeof(NotifyIcon).GetFields(flags);
-        var idField = fields.FirstOrDefault(f => f.FieldType == typeof(int) && f.Name.TrimStart('_').Equals("id", StringComparison.OrdinalIgnoreCase));
+        // .NET 8: "uint _id" and "NotifyIconNativeWindow _window".
+        var idField = fields.FirstOrDefault(f => f.Name.TrimStart('_').Equals("id", StringComparison.OrdinalIgnoreCase)
+            && (f.FieldType == typeof(int) || f.FieldType == typeof(uint)));
         var windowField = fields.FirstOrDefault(f => typeof(NativeWindow).IsAssignableFrom(f.FieldType));
-        if (idField?.GetValue(icon) is not int value || windowField?.GetValue(icon) is not NativeWindow window) return false;
+        var value = idField?.GetValue(icon);
+        if (value is null || windowField?.GetValue(icon) is not NativeWindow window)
+        {
+            Debug($"NotifyIcon fields not found: {string.Join(", ", fields.Select(f => $"{f.FieldType.Name} {f.Name}"))}");
+            return false;
+        }
         hwnd = window.Handle;
-        id = value;
+        id = Convert.ToUInt32(value, System.Globalization.CultureInfo.InvariantCulture);
         return hwnd != IntPtr.Zero;
     }
 
