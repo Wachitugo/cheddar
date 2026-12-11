@@ -1,9 +1,10 @@
 APP      := build/Cheddar.app
 VERSION  := $(shell /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Resources/Info.plist)
-ZIP      := dist/Cheddar-$(VERSION).zip
+ZIP      := dist/Cheddar-macOS.zip
+DMG      := dist/Cheddar.dmg
 INSTALL  := /Applications/Cheddar.app
 
-.PHONY: build test run install uninstall clean dist icon previews
+.PHONY: build test run install uninstall clean dist dmg release icon previews
 
 build: ## Compila build/Cheddar.app (universal arm64 + x86_64)
 	@./scripts/build.sh
@@ -28,9 +29,15 @@ uninstall: ## Quita la app de /Applications y sus preferencias
 	@defaults delete io.github.wachitugo.cheddar 2>/dev/null || true
 	@echo "✓ Desinstalada"
 
-dist: build ## Genera el zip para publicar en Releases
+dmg: build ## Genera dist/Cheddar.dmg (arrastrar a Aplicaciones)
+	@./scripts/make-dmg.sh
+
+release: dist dmg ## Genera el zip y el DMG con nombres estables para Releases
+
+dist: build ## Genera dist/Cheddar-macOS.zip para publicar en Releases
 	@mkdir -p dist
 	@rm -f $(ZIP)
+	@codesign --force --deep --sign - $(APP) >/dev/null 2>&1
 	@ditto -c -k --sequesterRsrc --keepParent $(APP) $(ZIP)
 	@echo "✓ $(ZIP)"
 

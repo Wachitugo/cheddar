@@ -14,6 +14,16 @@ Multimarca, nativa y sin drivers del fabricante.
 [![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)](#cómo-funciona)
 [![Build](https://github.com/Wachitugo/cheddar/actions/workflows/build.yml/badge.svg)](https://github.com/Wachitugo/cheddar/actions/workflows/build.yml)
 
+### Descargar
+
+<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg"><img src="https://img.shields.io/badge/Descargar_para_macOS-.dmg-FFB020?style=for-the-badge&logo=apple&logoColor=white" alt="Descargar para macOS (.dmg)"></a>
+<img src="https://img.shields.io/badge/Windows_(beta)-pr%C3%B3ximamente-9E9E9E?style=for-the-badge&logo=windows&logoColor=white" alt="Windows (beta): próximamente">
+<!-- Cuando exista la versión de Windows, reemplaza la imagen anterior por:
+<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip"><img src="https://img.shields.io/badge/Descargar_para_Windows_(beta)-.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows (beta)"></a>
+-->
+
+<sub>macOS 13 o posterior · Apple Silicon e Intel · <a href="#instalación">Cómo instalar</a> · <a href="https://github.com/Wachitugo/cheddar/releases">Todas las versiones</a></sub>
+
 <img src="docs/images/menu-preview.png" width="420" alt="Menú de Cheddar con varios mouses">
 
 <sub>Vista generada con <code>make previews</code> usando datos de ejemplo.</sub>
@@ -111,19 +121,25 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 - macOS 13 Ventura o posterior
 - Mac con Apple Silicon o Intel
 
-### Opción 1: descargar la app
+### Instalar la app (recomendado)
 
-1. Descarga `Cheddar-x.y.z.zip` desde [Releases](https://github.com/Wachitugo/cheddar/releases).
-2. Descomprímelo y mueve **Cheddar.app** a **Aplicaciones**.
-3. La app está firmada ad-hoc (no por un desarrollador registrado en Apple), así que la primera vez Gatekeeper la bloqueará. Para permitirla:
+1. **Descarga [Cheddar.dmg](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg)**: siempre es la última versión.
+2. Ábrelo y **arrastra Cheddar a la carpeta Aplicaciones**.
+3. **La primera vez**, macOS la bloqueará porque Cheddar no está notarizada por Apple (es un proyecto gratuito, firmado ad-hoc). Para abrirla, elige una de estas opciones:
+   - **Clic derecho** (o Control + clic) en Cheddar, en Aplicaciones → **Abrir** → **Abrir**.
+   - O ve a **Ajustes del Sistema → Privacidad y seguridad** y pulsa **Abrir igualmente** junto al aviso de Cheddar.
+   - O, en la Terminal:
 
-   ```sh
-   xattr -dr com.apple.quarantine /Applications/Cheddar.app
-   ```
+     ```sh
+     xattr -dr com.apple.quarantine /Applications/Cheddar.app
+     ```
 
-   O haz clic derecho en la app → **Abrir** → **Abrir**.
+Después aparece el ícono del mouse en la barra de menú. Para que se abra sola, activa **Preferencias → Abrir al iniciar sesión**.
 
-### Opción 2: compilar desde el código
+> [!TIP]
+> ¿Prefieres un zip? Descarga [Cheddar-macOS.zip](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-macOS.zip), descomprímelo y mueve la app a Aplicaciones. Los pasos para abrirla la primera vez son los mismos.
+
+### Para desarrolladores: compilar desde el código
 
 Necesitas las Xcode Command Line Tools (`xcode-select --install`). No hace falta Xcode completo.
 
@@ -139,7 +155,9 @@ make install      # compila, copia a /Applications y la abre
 | `make run` | Compila y abre la app |
 | `make test` | Ejecuta las pruebas de los drivers |
 | `make install` / `make uninstall` | Instala en `/Applications` o la quita junto con sus preferencias |
-| `make dist` | Genera el zip para publicar en Releases |
+| `make dmg` | Genera `dist/Cheddar.dmg` (con fondo y acceso directo a Aplicaciones) |
+| `make dist` | Genera `dist/Cheddar-macOS.zip` |
+| `make release` | Genera los dos, con los nombres estables que usan los enlaces de descarga |
 | `make icon` / `make previews` | Regenera el ícono y las imágenes del README |
 
 ## Uso

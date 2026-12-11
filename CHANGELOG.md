@@ -25,10 +25,14 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
   - **Botones 3, 4 y 5**: Atrás, Adelante, Mission Control, Mostrar escritorio, Launchpad, Cambiar de app, atajo personalizado o Desactivar (requiere Accesibilidad).
   - **Scroll**: invertir solo en el mouse, velocidad y scroll lineal (requiere Accesibilidad).
 - Guía [Capturar protocolo](CONTRIBUTING.md#capturar-protocolo).
+- **Instalador DMG** (`make dmg`): `Cheddar.dmg` con fondo, flecha y acceso directo a Aplicaciones. Botón **Descargar para macOS** en el README.
+- Los releases publican `Cheddar.dmg` y `Cheddar-macOS.zip` con **nombres estables**, así el enlace `releases/latest/download/…` siempre apunta a la última versión.
 
 ### Cambiado
 - *Configurar…*: los ajustes de hardware ya no dicen solo "Próximamente". Ahora indican si el protocolo está documentado o falta, enlazan a cómo ayudar y muestran el DPI y el polling medidos con un botón **Medir**.
 - Preferencias organizadas en pestañas (*General* y *Mouse*).
+- El zip del release pasa a llamarse `Cheddar-macOS.zip` (antes `Cheddar-x.y.z.zip`).
+- La sección de instalación del README ahora prioriza el DMG; compilar desde el código queda como opción para desarrolladores.
 
 ## [1.0.0] - 2026-12-10
 
