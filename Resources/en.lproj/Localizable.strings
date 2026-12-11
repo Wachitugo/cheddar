@@ -196,3 +196,9 @@
 "Mouse not listed?" = "Mouse not listed?";
 "On" = "On";
 "Off" = "Off";
+
+/* Launch animation */
+"Your mouse battery, always in sight" = "Your mouse battery, always in sight";
+"Looking for your mouse…" = "Looking for your mouse…";
+"Show launch animation" = "Show launch animation";
+"Plays when you open Cheddar yourself, never when it starts at login." = "Plays when you open Cheddar yourself, never when it starts at login.";

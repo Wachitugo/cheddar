@@ -9,3 +9,4 @@ swiftc -parse-as-library -module-name CheddarPreviews \
   -framework SwiftUI -framework UserNotifications -framework Combine \
   "${SOURCES[@]}" scripts/previews/RenderPreviews.swift -o build/RenderPreviews
 ./build/RenderPreviews docs/images
+./scripts/render-splash.sh

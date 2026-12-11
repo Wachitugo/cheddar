@@ -196,3 +196,9 @@
 "Mouse not listed?" = "¿Tu mouse no aparece?";
 "On" = "Sí";
 "Off" = "No";
+
+/* Launch animation */
+"Your mouse battery, always in sight" = "La batería de tu mouse, siempre a la vista";
+"Looking for your mouse…" = "Buscando tu mouse…";
+"Show launch animation" = "Mostrar animación de inicio";
+"Plays when you open Cheddar yourself, never when it starts at login." = "Se muestra cuando abres Cheddar tú mismo, nunca al iniciar sesión.";

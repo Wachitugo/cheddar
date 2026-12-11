@@ -57,6 +57,8 @@ struct PreferencesView: View {
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
+                Toggle(L("Show launch animation"), isOn: $settings.showLaunchAnimation)
+                    .help(L("Plays when you open Cheddar yourself, never when it starts at login."))
                 Picker(L("Refresh every"), selection: $settings.refreshInterval) {
                     ForEach(Settings.refreshOptions, id: \.seconds) { Text($0.title).tag($0.seconds) }
                 }

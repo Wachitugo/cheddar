@@ -196,3 +196,9 @@
 "Mouse not listed?" = "鼠标未列出？";
 "On" = "开";
 "Off" = "关";
+
+/* Launch animation */
+"Your mouse battery, always in sight" = "鼠标电量，一目了然";
+"Looking for your mouse…" = "正在查找鼠标…";
+"Show launch animation" = "显示启动动画";
+"Plays when you open Cheddar yourself, never when it starts at login." = "仅在你手动打开 Cheddar 时播放，登录时自动启动不会播放。";
