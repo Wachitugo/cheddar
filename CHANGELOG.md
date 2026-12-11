@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+- `make release-local`: plan B to build, verify and publish the macOS files of a release from a Mac when GitHub has no macOS runner available. CI workflows can be run by hand and have a 30-minute limit.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added

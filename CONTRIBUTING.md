@@ -179,6 +179,19 @@ To avoid that, Cheddar can be signed with a stable **self-signed** certificate, 
 
 It doesn't replace an Apple Developer ID: Gatekeeper still asks you to **Open** the app the first time. It only keeps the app's identity stable across versions.
 
+### Publishing a release
+
+1. Bump the version (`Resources/Info.plist`, `windows/Directory.Build.props`, `windows/installer/Cheddar.iss`) and move *Unreleased* in `CHANGELOG.md` to the new version.
+2. Push a `vX.Y.Z` tag. The **Build** (macOS) and **Windows (beta)** workflows publish their files to the same release.
+3. **Plan B** — if the macOS job is cancelled because GitHub has no macOS runner available (*"The job was not acquired by Runner"*), publish the macOS files from a Mac that has the "Cheddar Self-Signed" certificate:
+
+   ```bash
+   make release-local TAG=vX.Y.Z ARGS=--dry-run   # build and verify only
+   make release-local TAG=vX.Y.Z                  # build, verify and upload Cheddar.dmg + Cheddar-macOS.zip
+   ```
+
+   It builds the tag's exact source in a temporary worktree, runs the same checks as CI, refuses to publish an *ad-hoc* build and asks before uploading. Both workflows can also be re-run by hand (*Actions → Run workflow*).
+
 ---
 
 Questions? Open a [discussion](https://github.com/Wachitugo/cheddar/discussions). Thanks for contributing! 🧀

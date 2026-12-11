@@ -4,7 +4,7 @@ ZIP      := dist/Cheddar-macOS.zip
 DMG      := dist/Cheddar.dmg
 INSTALL  := /Applications/Cheddar.app
 
-.PHONY: build test run install uninstall clean dist dmg release icon previews
+.PHONY: build test run install uninstall clean dist dmg release release-local icon previews
 
 build: ## Compila build/Cheddar.app (universal arm64 + x86_64)
 	@./scripts/build.sh
@@ -35,6 +35,9 @@ dmg: build ## Genera dist/Cheddar.dmg (arrastrar a Aplicaciones)
 	@./scripts/make-dmg.sh
 
 release: dist dmg ## Genera el zip y el DMG con nombres estables para Releases
+
+release-local: ## Plan B: compila el tag en este Mac y sube el DMG y el zip a su release (TAG=vX.Y.Z, ARGS=--dry-run)
+	@./scripts/release-local.sh $(TAG) $(ARGS)
 
 dist: build ## Genera dist/Cheddar-macOS.zip para publicar en Releases
 	@mkdir -p dist
