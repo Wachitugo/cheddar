@@ -64,6 +64,7 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 ## Features
 
 - 🖱️ **Multi-brand**: one driver per receiver family (AJAZZ, SteelSeries, HyperX, Glorious, Pulsar, VXE/ATK, LAMZU, Attack Shark, Logitech, Razer, Ninjutso, Darmoshark and Bluetooth mice).
+- ⌨️ **Keyboards too**: Bluetooth keyboards (Keychron, MX Keys, Magic Keyboard, NuPhy, Lofree…) and keyboards that report their battery with the standard HID usages, grouped apart from mice, with their own low battery threshold if you want. Read-only, like everything else ([details](#keyboards)).
 - 📊 **Several mice at once**: one card per device with level, charging state and time of the last reading.
 - 🎯 **Its own menu bar icon**: a mouse that fills up with the charge, so it isn't confused with your Mac's battery. It turns red when the battery is low.
 - 🔔 **Low battery alert** with a configurable threshold (one notification per mouse, no spam).
@@ -146,7 +147,9 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 | **CHERRY** | MX 3.0S Wireless (receiver / wired) | `046A:00EA`, `00E3` | 🧪 | BatteryWatch via HaloBattery |
 | **Machenike** | L7 Arctic / L7 Mix (receiver / wired) | `248A:FF4C`, `FF4E` | 🧪 | official L7 Mix app via HaloBattery |
 | **MSI** | VERSA PRO Wireless, VERSA 300 Elite Wireless, Clutch GM31 Lightweight Wireless | `0DB0:1FC6`, `9E22`, `0D3C`, `0D3B` | 🧪 | HaloBattery |
-| **Bluetooth** | Magic Mouse and mice macOS already recognizes (`BatteryPercent`) | — | ✅ native macOS mechanism | — |
+| **Bluetooth** | Mice **and keyboards** the system already recognizes: Magic Mouse/Keyboard, Keychron, MX Keys, NuPhy, Lofree… (macOS `BatteryPercent`, Windows `DEVPKEY_Bluetooth_Battery`) | — | ✅ native macOS mechanism · 🧪 Windows | — |
+| **Standard HID battery** | Any mouse or keyboard that reports Battery Strength (`0x06:0x20`) or Battery System (`0x85`) | any | 🧪 generic, read-only (`GET_REPORT` only) | USB HID Usage Tables |
+| Keychron | **Link** receiver (keyboards) — recognized, battery not supported yet: [help in #2](https://github.com/Wachitugo/cheddar/issues/2) | `3434:D031` | 🔜 | — |
 | Corsair | Dark Core RGB Pro SE, M65 RGB Ultra Wireless, M75 Wireless ("bragi" protocol) | `1B1C:1B7F`, `1BA6`, `1BB5`, `1BDC` | 🔜 | ckb-next / OpenLinkHub via HaloBattery |
 | **MCHOSE** | L7 / M7 / A7 / K7 (inverted bytes), G7 | `5253:*`, `A8A5:2255` | 🔜 | mchose-linux via HaloBattery |
 | **Rapoo** | VT7, VT9 Pro (passive reports) | `24AE:1413`, `4613`, `185A` | 🔜 | RAPOO HUB via HaloBattery |
@@ -160,6 +163,16 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 
 > [!NOTE]
 > Experimental drivers are on by default. If one gives you trouble, you can turn them off in **Preferences → Devices**.
+
+### Keyboards
+
+Cheddar shows keyboards next to mice (since 1.4.0), with a keyboard icon and a **Keyboards** group in **Devices**. It reads:
+
+- **Bluetooth keyboards**: the battery macOS or Windows already knows (the one in the Bluetooth menu), without sending anything to the keyboard.
+- **Keyboards with the standard HID battery** (Battery Strength / Battery System), only with `GET_REPORT`.
+- **Keychron 2.4 GHz** (Link receiver `3434:D031`): recognized, but its battery uses Keychron's own protocol and isn't supported yet. If you have one, share `Cheddar --list --verbose` in [#2](https://github.com/Wachitugo/cheddar/issues/2).
+
+Each device can have its own low battery threshold (*Configure… → Battery* on macOS, *Mouse configuration → Low battery alert per device* on Windows). Cheddar never changes a keyboard's settings.
 
 ### Help verify your mouse
 
