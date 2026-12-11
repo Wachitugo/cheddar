@@ -31,6 +31,7 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 - [Instalación](#instalación)
 - [Uso](#uso)
 - [Preferencias](#preferencias)
+- [Medir DPI](#medir-dpi)
 - [Uso por terminal](#uso-por-terminal)
 - [Configuración del mouse (en desarrollo)](#configuración-del-mouse-en-desarrollo)
 - [Cómo funciona](#cómo-funciona)
@@ -44,13 +45,14 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 
 ## Características
 
-- 🖱️ **Multimarca**: un driver por familia de receptor (AJAZZ, Attack Shark, Logitech, Razer y mouses Bluetooth).
+- 🖱️ **Multimarca**: un driver por familia de receptor (AJAZZ, SteelSeries, HyperX, Glorious, Pulsar, VXE/ATK, LAMZU, Attack Shark, Logitech, Razer, Ninjutso, Darmoshark y mouses Bluetooth).
 - 📊 **Varios mouses a la vez**: una tarjeta por dispositivo con nivel, estado de carga y hora de la última lectura.
 - 🎯 **Ícono propio en la barra**: un mouse que se llena según la carga, para que no se confunda con la batería de tu Mac. Se pone rojo cuando queda poca.
 - 🔔 **Aviso de batería baja** con umbral configurable (una notificación por mouse, sin spam).
 - 🔌 **Conexión en caliente**: detecta al instante cuando conectas o desconectas un receptor.
 - 😴 **Mouse en reposo**: conserva la última lectura y la muestra atenuada.
-- 🔒 **Solo lectura y sin permisos especiales**: no pide *Monitoreo de entrada* ni contraseña de administrador, y no se conecta a internet.
+- 📏 **Medir DPI**: calcula el DPI real de tu sensor con una regla, sin drivers del fabricante ([cómo funciona](#medir-dpi)).
+- 🔒 **Solo lectura y sin permisos especiales**: leer la batería no pide *Monitoreo de entrada* ni contraseña de administrador, y la app no se conecta a internet. Solo la herramienta *Medir DPI* pide permiso, y únicamente cuando la usas.
 - 🪶 **Liviana**: Swift nativo (AppKit + SwiftUI), binario universal (Apple Silicon + Intel) y cero dependencias.
 - ⌨️ **Modo terminal** (`--print`, `--list`) para diagnosticar y reportar mouses nuevos.
 - ⚙️ **Lista para configurar mouses**: la arquitectura para DPI, polling rate y botones ya está, y se irá habilitando por modelo a medida que se verifiquen los protocolos.
@@ -157,6 +159,20 @@ La batería se lee al abrir la app, al abrir el menú, al despertar la Mac y cad
 | **Barra de menú** | Estilo del ícono (mouse con nivel, símbolo del sistema o solo texto) y mostrar u ocultar el porcentaje |
 | **Batería baja** | Umbral (5–50 %) y notificación. Se usa rojo por debajo del umbral y naranja por debajo del doble |
 
+## Medir DPI
+
+¿Tu mouse no tiene software para Mac y no sabes en qué DPI está? Abre **Medir DPI…** desde el menú (⌘D) o desde **Configurar… → Rendimiento**:
+
+1. Elige el mouse (o "Todos los mouses") y la distancia: 5, 10 o 15 cm, o 2, 4 o 6 pulgadas.
+2. Pon una regla junto al mouse, pulsa **Empezar** y deslízalo en línea recta esa distancia.
+3. Pulsa **Terminar** (o Enter / Espacio). Cheddar muestra el DPI redondeado a pasos de 50 y el valor exacto.
+
+Haz **3 mediciones**: Cheddar muestra el promedio y te avisa si difieren más de un 5 %.
+
+**Cómo funciona.** Cheddar suma las cuentas crudas que envía el sensor (ejes X/Y del report HID) y las divide por las pulgadas recorridas. Estas cuentas no pasan por la aceleración del puntero de macOS, así que el resultado es el DPI real del mouse. La herramienta **solo mide: no cambia el DPI**. Los mouses con *angle snapping* o *motion sync* pueden variar ±3 %.
+
+**Permiso.** Para leer ese movimiento crudo, macOS pide el permiso **Monitoreo de entrada** (*Ajustes del Sistema → Privacidad y seguridad → Monitoreo de entrada*). Cheddar lo pide solo al usar la herramienta, abre el mouse únicamente mientras mides, no lo "captura" (el puntero se sigue moviendo con normalidad) y no lee el teclado ni guarda nada, salvo el último DPI medido de cada mouse.
+
 ## Uso por terminal
 
 ```sh
@@ -168,7 +184,13 @@ $APP --print   # lee la batería de todos los mouses compatibles
 $APP --list    # lista todas las colecciones HID (para reportar mouses nuevos)
 # VID:PID    Página:Uso  Transporte  Driver                 Producto
 # 3151:402D  FFFF:0002   USB         ajazz-sonix-8k         AJAZZ 2.4G 8K
+
+$APP --measure-dpi 10   # mide el DPI moviendo el mouse 10 cm (Enter para empezar y terminar)
+# DPI ≈ 800 (exacto: 803)
 ```
+
+> [!NOTE]
+> `--measure-dpi` necesita que tu app de terminal (Terminal, iTerm…) tenga el permiso *Monitoreo de entrada*.
 
 ## Configuración del mouse (en desarrollo)
 

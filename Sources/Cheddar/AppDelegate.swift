@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var timer: Timer?
     private var preferencesWindow: NSWindow?
     private var configurationWindows: [String: NSWindow] = [:]
+    private var measureWindow: NSWindow?
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -56,6 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
         menu.addItem(item("Actualizar ahora", symbol: "arrow.clockwise", key: "r", action: #selector(refresh)))
+        menu.addItem(item("Medir DPI…", symbol: "ruler", key: "d", action: #selector(showMeasureDPI)))
         menu.addItem(item("Preferencias…", symbol: "gearshape", key: ",", action: #selector(showPreferences)))
         menu.addItem(.separator())
         let quit = NSMenuItem(title: "Salir", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -129,7 +131,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showConfiguration(for mouse: DetectedMouse) {
         let window = configurationWindows[mouse.id] ?? {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: ConfigurationView(mouse: mouse)))
+            let view = ConfigurationView(mouse: mouse, settings: settings) { [weak self] in
+                self?.openMeasureDPI(vidPid: mouse.info.vidPid)
+            }
+            let window = NSWindow(contentViewController: NSHostingController(rootView: view))
             window.title = "Configurar \(mouse.name)"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
@@ -137,6 +142,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             configurationWindows[mouse.id] = window
             return window
         }()
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    // MARK: - Medir DPI
+
+    @objc private func showMeasureDPI() { openMeasureDPI(vidPid: nil) }
+
+    /// Crea la ventana cada vez: al cerrarla, la vista se destruye y el monitor HID se cierra.
+    private func openMeasureDPI(vidPid: String?) {
+        measureWindow?.close()
+        let view = MeasureDPIView(settings: settings, preselectedVidPid: vidPid)
+        let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+        window.title = "Medir DPI"
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.center()
+        measureWindow = window
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }

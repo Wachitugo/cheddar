@@ -6,6 +6,10 @@ enum CheddarMain {
         let args = CommandLine.arguments
         if args.contains("--list") { CLI.list() }
         if args.contains("--print") { CLI.printReadings() }
+        if let index = args.firstIndex(of: "--measure-dpi") {
+            let next = args.dropFirst(index + 1).first.flatMap(Double.init)
+            CLI.measureDPI(centimeters: next ?? 10)
+        }
         if args.contains("--help") || args.contains("-h") { CLI.help() }
 
         let app = NSApplication.shared
@@ -26,6 +30,10 @@ enum CLI {
           (sin opción)  Abre la app en la barra de menú
           --print       Lee la batería de todos los mouses compatibles y sale
           --list        Lista todas las colecciones HID conectadas (para reportar mouses nuevos)
+          --measure-dpi [cm]
+                        Mide el DPI: Enter para empezar, mueve el mouse [cm] (10 por defecto)
+                        en línea recta y Enter para terminar. Requiere «Monitoreo de entrada»
+                        para la app de terminal.
           --help        Muestra esta ayuda
         """)
         exit(0)
@@ -43,6 +51,36 @@ enum CLI {
                 + "\(info.transport.padding(toLength: 11, withPad: " ", startingAt: 0)) "
                 + "\((driver?.id ?? "-").padding(toLength: 22, withPad: " ", startingAt: 0)) \(name)")
         }
+        exit(0)
+    }
+
+    static func measureDPI(centimeters: Double) -> Never {
+        guard centimeters > 0 else { print("La distancia debe ser mayor que 0."); exit(2) }
+        let mice = RawMouseMonitor.availableMice()
+        print("Mouses: " + (mice.isEmpty ? "(ninguno externo; se usará cualquier mouse)" : mice.map { "\($0.name) [\($0.vidPid)]" }.joined(separator: ", ")))
+        print("Pon una regla junto al mouse. Pulsa Enter para empezar…", terminator: "")
+        _ = readLine()
+        let monitor = RawMouseMonitor()
+        guard monitor.start(targets: []) else {
+            print("\nNo se pudo leer el mouse. Da el permiso «Monitoreo de entrada» a tu app de terminal en")
+            print("Ajustes del Sistema → Privacidad y seguridad → Monitoreo de entrada, y vuelve a intentarlo.")
+            InputMonitoringAccess.request()
+            exit(1)
+        }
+        print("Midiendo: desliza el mouse \(centimeters.formatted()) cm en línea recta y pulsa Enter…", terminator: "")
+        DispatchQueue.global().async {
+            _ = readLine()
+            DispatchQueue.main.async { CFRunLoopStop(CFRunLoopGetMain()) }
+        }
+        CFRunLoopRun()
+        monitor.stop()
+        let counts = DPIMath.dominantCounts(x: monitor.sumX, y: monitor.sumY)
+        print("Cuentas: X = \(monitor.sumX), Y = \(monitor.sumY)")
+        guard let dpi = DPIMath.dpi(counts: counts, distance: centimeters, unit: .centimeters) else {
+            print("No se registró movimiento.")
+            exit(1)
+        }
+        print(String(format: "DPI ≈ %d (exacto: %.0f)", DPIMath.rounded(dpi), dpi))
         exit(0)
     }
 

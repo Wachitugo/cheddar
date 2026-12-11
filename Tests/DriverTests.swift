@@ -104,6 +104,17 @@ enum DriverTests {
         dms[6] = 0x15; dms[7] = 0x19; dms[11] = 63
         check(DarmosharkDriver.parse(dms)?.percent == 63, "formato v2: nivel en byte 11")
 
+        print("Medir DPI")
+        let dpi = DPIMath.dpi(counts: 3150, distance: 10, unit: .centimeters)
+        check(dpi.map { abs($0 - 800.1) < 0.1 } == true && dpi.map { DPIMath.rounded($0) } == 800, "3150 cuentas en 10 cm → 800 DPI")
+        check(DPIMath.dpi(counts: 6400, distance: 4, unit: .inches) == 1600, "6400 cuentas en 4 in → 1600 DPI")
+        check(DPIMath.rounded(1624) == 1600 && DPIMath.rounded(1626) == 1650, "redondeo a pasos de 50")
+        check(DPIMath.dominantCounts(x: -3150, y: 120) == 3150, "eje dominante (dirección negativa)")
+        check(DPIMath.dpi(counts: 0, distance: 10, unit: .centimeters) == nil, "sin movimiento = sin resultado")
+        check(DPIMath.dpi(counts: 100, distance: 0, unit: .centimeters) == nil, "distancia 0 rechazada")
+        check(DPIMath.average([790, 800, 810]) == 800, "promedio de 3 mediciones")
+        check((DPIMath.spread([780, 800, 820]) ?? 0) > 0.049, "dispersión relativa")
+
         print("Sin dispositivos / timeouts")
         let manager = DeviceManager(includeExperimental: true)
         let start = Date()

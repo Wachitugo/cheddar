@@ -4,6 +4,9 @@ import SwiftUI
 /// deshabilitadas ("Próximamente") hasta que su protocolo esté verificado.
 struct ConfigurationView: View {
     let mouse: DetectedMouse
+    @ObservedObject var settings: Settings
+    /// Abre la herramienta "Medir DPI" con este mouse preseleccionado.
+    var onMeasureDPI: () -> Void = {}
     @State private var config: MouseConfig?
 
     private var capabilities: Set<MouseCapability> { mouse.capabilities }
@@ -45,6 +48,21 @@ struct ConfigurationView: View {
     private func tab(_ title: String, symbol: String, _ items: [MouseCapability]) -> some View {
         let supported = items.filter(capabilities.contains)
         return Form {
+            if items.contains(.dpiStages) {
+                Section("Herramientas") {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("DPI medido")
+                            Text("Mide el DPI real del sensor con una regla (solo lectura).")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(settings.measuredDPI[mouse.info.vidPid].map { "\($0) DPI" } ?? "—")
+                            .monospacedDigit().foregroundStyle(.secondary)
+                        Button("Medir DPI…", action: onMeasureDPI)
+                    }
+                }
+            }
             if supported.isEmpty {
                 Section {
                     Label("Próximamente para este modelo", systemImage: "clock.badge.checkmark")
