@@ -34,7 +34,7 @@ extension BatteryDriver {
 /// Lista de drivers en orden de prioridad (el primero que coincide gana).
 enum DriverRegistry {
     static let all: [any BatteryDriver] = [
-        AjazzSonix8KDriver(),
+        RongyuanDriver.verified,
         AjazzCompxDriver(),
         AjazzXctechDriver(),
         AttackSharkDriver(),
@@ -46,6 +46,7 @@ enum DriverRegistry {
         SinowealthDriver.lamzuMayaX,
         NinjutsoDriver(),
         DarmosharkDriver(),
+        RongyuanDriver.others,
     ] + CompxDriver.all.map { $0 as any BatteryDriver } + [
         GenericHIDBatteryDriver(),
     ]

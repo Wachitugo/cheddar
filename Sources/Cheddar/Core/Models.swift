@@ -36,7 +36,8 @@ struct HIDDeviceInfo {
     let maxOutputReportSize: Int
     let maxFeatureReportSize: Int
 
-    init(_ device: IOHIDDevice) {
+    /// Colección principal del dispositivo, o la colección `(usagePage, usage)` indicada.
+    init(_ device: IOHIDDevice, collection: (usagePage: Int, usage: Int)? = nil) {
         func int(_ key: String) -> Int { (IOHIDDeviceGetProperty(device, key as CFString) as? Int) ?? 0 }
         func str(_ key: String) -> String {
             ((IOHIDDeviceGetProperty(device, key as CFString) as? String) ?? "")
@@ -45,8 +46,8 @@ struct HIDDeviceInfo {
         self.device = device
         vendorID = int(kIOHIDVendorIDKey)
         productID = int(kIOHIDProductIDKey)
-        usagePage = int(kIOHIDPrimaryUsagePageKey)
-        usage = int(kIOHIDPrimaryUsageKey)
+        usagePage = collection?.usagePage ?? int(kIOHIDPrimaryUsagePageKey)
+        usage = collection?.usage ?? int(kIOHIDPrimaryUsageKey)
         product = str(kIOHIDProductKey)
         manufacturer = str(kIOHIDManufacturerKey)
         transport = str(kIOHIDTransportKey)
@@ -54,6 +55,25 @@ struct HIDDeviceInfo {
         maxInputReportSize = int(kIOHIDMaxInputReportSizeKey)
         maxOutputReportSize = int(kIOHIDMaxOutputReportSizeKey)
         maxFeatureReportSize = int(kIOHIDMaxFeatureReportSizeKey)
+    }
+
+    /// Una entrada por cada colección de nivel superior del dispositivo.
+    ///
+    /// macOS crea un `IOHIDDevice` por interfaz USB, no por colección: si una interfaz declara
+    /// varias colecciones (p. ej. HID++ de Logitech, `FF00:0001` corta + `FF00:0002` larga),
+    /// `PrimaryUsage` solo informa la primera. Los drivers comparan `usagePage`/`usage`, así que
+    /// se expone cada par de `DeviceUsagePairs` como su propia entrada (mismo `IOHIDDevice`).
+    static func collections(of device: IOHIDDevice) -> [HIDDeviceInfo] {
+        let primary = HIDDeviceInfo(device)
+        let pairs = (IOHIDDeviceGetProperty(device, kIOHIDDeviceUsagePairsKey as CFString) as? [[String: Any]]) ?? []
+        var seen: Set<Int> = [primary.usagePage << 16 | primary.usage]
+        var result = [primary]
+        for pair in pairs {
+            guard let page = pair[kIOHIDDeviceUsagePageKey] as? Int, let usage = pair[kIOHIDDeviceUsageKey] as? Int,
+                  seen.insert(page << 16 | usage).inserted else { continue }
+            result.append(HIDDeviceInfo(device, collection: (page, usage)))
+        }
+        return result
     }
 
     var service: io_service_t { IOHIDDeviceGetService(device) }

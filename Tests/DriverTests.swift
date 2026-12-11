@@ -12,10 +12,17 @@ enum DriverTests {
     }
 
     static func main() {
-        print("AJAZZ SONiX 8K")
-        check(AjazzSonix8KDriver.parse([0, 0, 0x64, 1, 1, 1, 2])?.percent == 100, "frame real 00 00 64 → 100 %")
-        check(AjazzSonix8KDriver.parse([0, 0, 0, 0, 0, 0, 0]) == nil, "0 % = sin dato")
-        check(AjazzSonix8KDriver.parse([0x05, 0xAD, 0x04, 0, 0, 0, 0]) == nil, "frame transitorio rechazado")
+        print("Rongyuan (AJAZZ 2.4G 8K / Attack Shark R3)")
+        check(RongyuanDriver.parse([0, 0, 0x64, 1, 1, 1, 2])?.percent == 100, "frame real 00 00 64 01 01 → mouse 100 % (dormido)")
+        check(RongyuanDriver.parse([0, 0, 0x64, 1, 0, 1, 2])?.percent == 100, "frame real con mouse despierto")
+        check(RongyuanDriver.parse([1, 80, 55, 0, 0, 1])?.percent == 55, "teclado 80 % + mouse 55 %: se lee el slot del mouse")
+        check(RongyuanDriver.parse([0, 0, 0, 0, 0, 0, 0]) == nil, "0 % = sin dato")
+        check(RongyuanDriver.parse([0x05, 0xAD, 0x04, 0, 0, 0, 0]) == nil, "frame transitorio rechazado")
+        check(RongyuanDriver.modelName(vendorID: 0x3151, productID: 0x402D, product: "AJAZZ 2.4G 8K") == "AJAZZ AJ159 Pro",
+              "402D \"AJAZZ 2.4G 8K\" → AJAZZ AJ159 Pro")
+        check(RongyuanDriver.modelName(vendorID: 0x3151, productID: 0x402D, product: "2.4G Wireless Mouse") == "Attack Shark R3",
+              "402D \"2.4G Wireless Mouse\" → Attack Shark R3")
+        check(RongyuanDriver.brand(of: "Akko 2.4G Wireless Receiver") == "Akko", "marca desde el nombre del receptor")
 
         print("AJAZZ Compx")
         var compx = [UInt8](repeating: 0, count: 33)
