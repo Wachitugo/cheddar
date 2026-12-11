@@ -248,7 +248,7 @@ Abre la app: se abre la [ventana principal](#ventana-principal), Cheddar aparece
 - **Actualizar ahora** (⌘R).
 - **Medir DPI…** (⌘D) y **Preferencias…** (⌘,), que abren esas secciones de la ventana principal.
 - **Buscar actualizaciones…**
-- **Salir de Cheddar** (⌘Q).
+- **Salir de Cheddar** (⌥⌘Q), la única forma de salir de verdad (ver abajo).
 
 La batería se lee al abrir la app, al abrir el menú, al despertar la Mac y cada intervalo que elijas.
 
@@ -263,7 +263,7 @@ Desde la 1.3.0, Cheddar en macOS también tiene una ventana, igual que la versi�
 - **Configuración del mouse**: los [ajustes por software](#ajustes-por-software) y los ajustes de hardware de cada mouse.
 - **Preferencias** y **Acerca de** (versión, actualizaciones, Ko-fi y testers de la comunidad).
 
-La ventana recuerda su tamaño y posición y sigue el modo claro/oscuro. **Cerrarla nunca cierra Cheddar**: sigue leyendo la batería desde la barra de menú. Para cerrarlo, usa **Salir de Cheddar** (⌘Q).
+La ventana recuerda su tamaño y posición y sigue el modo claro/oscuro. **Cerrarla nunca cierra Cheddar**: sigue leyendo la batería desde la barra de menú. Además, **⌘Q** (y **Salir** en el Dock) solo cierra la ventana y deja a Cheddar en la barra de menú; la primera vez, un globo bajo el ícono de la barra te lo recuerda. Para salir de verdad, usa **Salir de Cheddar** en el menú de la barra de menú. Cerrar sesión, reiniciar o apagar, y los instaladores, siguen cerrando Cheddar con normalidad. ¿Prefieres el comportamiento clásico? Desactiva **⌘Q mantiene Cheddar en la barra de menú** en *Preferencias → General*.
 
 **Ícono en el Dock** (*Preferencias → General → Dock*):
 

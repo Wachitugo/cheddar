@@ -64,7 +64,7 @@ struct MenuMock: View {
             row("gearshape", L("Preferences…"), "⌘,")
             row("arrow.down.circle", L("Check for Updates…"), "")
             divider
-            row("xmark.square", L("Quit Cheddar"), "⌘Q")
+            row("xmark.square", L("Quit Cheddar"), "⌥⌘Q")
         }
         .padding(.vertical, 5)
         .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color(white: 0.17)))

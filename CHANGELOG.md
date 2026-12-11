@@ -20,7 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 - Opening Cheddar by hand opens the main window after the launch animation. When it starts at login or with `--background` it doesn't open the window (it appears in the menu bar and, with **Always**, in the Dock). Opening Cheddar again from Finder or Spotlight brings the window to the front.
-- Closing the window never quits Cheddar: it keeps reading the battery from the menu bar. Use **Quit Cheddar** (⌘Q) to close it.
+- Closing the window never quits Cheddar: it keeps reading the battery from the menu bar.
+- **⌘Q keeps Cheddar in the menu bar**: ⌘Q (Cheddar → Quit Cheddar) and Dock → Quit close the window instead of quitting, so the battery stays in the menu bar; the first time, a bubble under the menu bar icon explains it. **Quit Cheddar** in the menu bar menu (⌥⌘Q) really quits, and so do log out, restart, shut down and installers. A new **⌘Q keeps Cheddar in the menu bar** switch in *Preferences → General* (on by default) brings back the classic behavior.
 - The menu bar menu is shorter: mouse cards, **Open Cheddar** (⌘O), **Refresh now** (⌘R), **Measure DPI…** (⌘D), **Preferences…** (⌘,), **Check for Updates…** and **Quit Cheddar**. Configure…, Measure DPI… and Preferences… open the matching section of the main window instead of separate windows.
 - The **About** section replaces the About block in Preferences.
 

@@ -247,7 +247,7 @@ Abra o app: a [janela principal](#janela-principal) se abre, o Cheddar aparece n
 - **Atualizar agora** (⌘R).
 - **Medir DPI…** (⌘D) e **Preferências…** (⌘,), que abrem essas seções da janela principal.
 - **Verificar atualizações…**
-- **Sair do Cheddar** (⌘Q).
+- **Sair do Cheddar** (⌥⌘Q), a única forma de encerrar de verdade (veja abaixo).
 
 A bateria é lida ao abrir o app, ao abrir o menu, quando o Mac desperta e no intervalo que você escolher.
 
@@ -262,7 +262,7 @@ Desde a 1.3.0, o Cheddar no macOS também tem uma janela, como a versão para Wi
 - **Configuração do mouse**: os [ajustes por software](#ajustes-por-software) e os ajustes de hardware de cada mouse.
 - **Preferências** e **Sobre** (versão, atualizações, Ko-fi e testadores da comunidade).
 
-A janela lembra o tamanho e a posição e segue a aparência clara/escura. **Fechá-la nunca encerra o Cheddar**: ele continua lendo a bateria pela barra de menus. Para fechá-lo, use **Encerrar o Cheddar** (⌘Q).
+A janela lembra o tamanho e a posição e segue a aparência clara/escura. **Fechá-la nunca encerra o Cheddar**: ele continua lendo a bateria pela barra de menus. Além disso, **⌘Q** (e **Encerrar** no Dock) só fecha a janela e mantém o Cheddar na barra de menus; na primeira vez, um balão sob o ícone da barra lembra você disso. Para encerrar de verdade, use **Sair do Cheddar** no menu da barra de menus. Encerrar a sessão, reiniciar ou desligar, e os instaladores, continuam fechando o Cheddar normalmente. Prefere o comportamento clássico? Desative **⌘Q mantém o Cheddar na barra de menus** em *Preferências → Geral*.
 
 **Ícone no Dock** (*Preferências → Geral → Dock*):
 

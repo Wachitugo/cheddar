@@ -24,6 +24,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     /// Silent launches (login item, `--background`) ignore the "reopen" event LaunchServices may
     /// send right after launching, so the window doesn't pop up at login.
     private var ignoreReopenUntil = Date.distantPast
+    /// Set by "Quit Cheddar" in the menu bar menu: that one always really quits.
+    private var reallyQuit = false
+    /// Log out, restart or shut down in progress.
+    private var poweringOff = false
+    private var quitHint: NSPopover?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Read before anything else: the launch Apple Event is only available during this call.
@@ -46,6 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(refresh), name: NSWorkspace.didWakeNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(willPowerOff), name: NSWorkspace.willPowerOffNotification, object: nil)
 
         settings.$refreshInterval.dropFirst().receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.scheduleTimer() }.store(in: &cancellables)
@@ -79,6 +86,66 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if splash == nil, Date() >= ignoreReopenUntil { showMainWindow() }
         return false
+    }
+
+    // MARK: - Salir
+
+    @objc private func willPowerOff() { poweringOff = true }
+
+    /// "Quit Cheddar" in the menu bar menu (⌥⌘Q): quits for real.
+    @objc private func quitForReal() {
+        reallyQuit = true
+        NSApp.terminate(nil)
+    }
+
+    /// ⌘Q and Dock → Quit close the window and keep Cheddar in the menu bar (Preferences → General);
+    /// log out / shut down, other apps and installers, and the menu bar's "Quit Cheddar" really quit.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if reallyQuit { return .terminateNow }
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let isQuitEvent = event?.eventClass == AEEventClass(kCoreEventClass) && event?.eventID == AEEventID(kAEQuitApplication)
+        let hasReason = isQuitEvent && event?.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil
+            || isQuitEvent && event?.paramDescriptor(forKeyword: AEKeyword(kAEQuitReason)) != nil
+        var senderID: String?
+        if isQuitEvent, let pid = event?.attributeDescriptor(forKeyword: AEKeyword(keySenderPIDAttr))?.int32Value {
+            senderID = NSRunningApplication(processIdentifier: pid_t(pid))?.bundleIdentifier
+        }
+        let source = QuitPolicy.source(isQuitEvent: isQuitEvent, hasQuitReason: hasReason,
+                                       senderBundleID: senderID, poweringOff: poweringOff)
+        guard !QuitPolicy.shouldTerminate(source, keepInMenuBar: settings.quitKeepsInMenuBar) else { return .terminateNow }
+        mainWindow?.performClose(nil)
+        NSApp.windows.filter { $0.isVisible && $0 !== mainWindow && $0.styleMask.contains(.titled) }.forEach { $0.close() }
+        showQuitHintIfNeeded()
+        return .terminateCancel
+    }
+
+    /// The first time ⌘Q hides instead of quitting, a small bubble under the menu bar icon explains it.
+    private func showQuitHintIfNeeded() {
+        guard !settings.quitHintShown, let button = statusItem.button else { return }
+        settings.quitHintShown = true
+        let text = NSTextField(wrappingLabelWithString: L("Cheddar is still in the menu bar. To quit, use Quit in its menu."))
+        text.font = .systemFont(ofSize: 12)
+        text.preferredMaxLayoutWidth = 240
+        let controller = NSViewController()
+        let container = NSView()
+        text.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(text)
+        NSLayoutConstraint.activate([
+            text.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 12),
+            text.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -12),
+            text.topAnchor.constraint(equalTo: container.topAnchor, constant: 10),
+            text.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -10),
+            text.widthAnchor.constraint(equalToConstant: 240),
+        ])
+        controller.view = container
+        let popover = NSPopover()
+        popover.contentViewController = controller
+        popover.behavior = .transient
+        quitHint = popover
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { popover.close(); self?.quitHint = nil }
+        }
     }
 
     /// Closing the window keeps Cheddar running in the menu bar (and in the Dock, depending on the setting).
@@ -145,7 +212,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.addItem(item(L("Preferences…"), symbol: "gearshape", key: ",", action: #selector(showPreferences)))
         menu.addItem(item(L("Check for Updates…"), symbol: "arrow.down.circle", key: "", action: #selector(checkForUpdatesManually)))
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: L("Quit Cheddar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L("Quit Cheddar"), action: #selector(quitForReal), keyEquivalent: "q")
+        quit.keyEquivalentModifierMask = [.command, .option]
+        quit.target = self
         quit.image = NSImage(systemSymbolName: "xmark.square", accessibilityDescription: nil)
         menu.addItem(quit)
     }

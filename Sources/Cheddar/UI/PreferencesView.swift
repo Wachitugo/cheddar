@@ -58,6 +58,8 @@ struct PreferencesView: View {
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
+                Toggle(L("⌘Q keeps Cheddar in the menu bar"), isOn: $settings.quitKeepsInMenuBar)
+                    .help(L("⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu."))
                 Toggle(L("Show launch animation"), isOn: $settings.showLaunchAnimation)
                     .help(L("Plays when you open Cheddar yourself, never when it starts at login."))
                 Picker(L("Refresh every"), selection: $settings.refreshInterval) {

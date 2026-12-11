@@ -38,6 +38,10 @@ final class Settings: ObservableObject {
     @Published var dockIconMode: DockIconMode { didSet { defaults.set(dockIconMode.rawValue, forKey: Keys.dockIconMode) } }
     /// Badge the Dock icon with the primary mouse's percentage when it's low.
     @Published var showLowBatteryInDock: Bool { didSet { defaults.set(showLowBatteryInDock, forKey: Keys.showLowBatteryInDock) } }
+    /// ⌘Q (app menu or Dock) closes the window and keeps Cheddar in the menu bar.
+    @Published var quitKeepsInMenuBar: Bool { didSet { defaults.set(quitKeepsInMenuBar, forKey: Keys.quitKeepsInMenuBar) } }
+    /// The one-time "Cheddar is still in the menu bar" hint was already shown.
+    @Published var quitHintShown: Bool { didSet { defaults.set(quitHintShown, forKey: Keys.quitHintShown) } }
     /// The one-time "Keep Cheddar in the Dock?" banner was already offered.
     @Published var dockPinPromptShown: Bool { didSet { defaults.set(dockPinPromptShown, forKey: Keys.dockPinPromptShown) } }
     /// Último DPI medido por mouse (clave `VID:PID`).
@@ -102,6 +106,7 @@ final class Settings: ObservableObject {
             Keys.showLaunchAnimation: true,
             Keys.dockIconMode: DockIconMode.always.rawValue,
             Keys.showLowBatteryInDock: true,
+            Keys.quitKeepsInMenuBar: true,
         ])
         refreshInterval = defaults.integer(forKey: Keys.refreshInterval)
         showPercentage = defaults.bool(forKey: Keys.showPercentage)
@@ -114,6 +119,8 @@ final class Settings: ObservableObject {
         showLaunchAnimation = defaults.bool(forKey: Keys.showLaunchAnimation)
         dockIconMode = DockIconMode(rawValue: defaults.string(forKey: Keys.dockIconMode) ?? "") ?? .always
         showLowBatteryInDock = defaults.bool(forKey: Keys.showLowBatteryInDock)
+        quitKeepsInMenuBar = defaults.bool(forKey: Keys.quitKeepsInMenuBar)
+        quitHintShown = defaults.bool(forKey: Keys.quitHintShown)
         dockPinPromptShown = defaults.bool(forKey: Keys.dockPinPromptShown)
         measuredDPI = (defaults.dictionary(forKey: Keys.measuredDPI) as? [String: Int]) ?? [:]
         measuredPollingHz = (defaults.dictionary(forKey: Keys.measuredPollingHz) as? [String: Int]) ?? [:]
@@ -151,6 +158,8 @@ final class Settings: ObservableObject {
         static let dockIconMode = "dockIconMode"
         static let showLowBatteryInDock = "showLowBatteryInDock"
         static let dockPinPromptShown = "dockPinPromptShown"
+        static let quitKeepsInMenuBar = "quitKeepsInMenuBar"
+        static let quitHintShown = "quitHintShown"
         static let measuredDPI = "measuredDPI"
         static let measuredPollingHz = "measuredPollingHz"
         static let pointerOverride = "pointerOverride"

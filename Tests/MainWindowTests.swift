@@ -87,3 +87,28 @@ extension DriverTests {
         check(removed.count == 1 && !DockPin.isPinned(removed, bundleURL: app, bundleID: id), "quitar → elimina todas sus entradas y deja las demás")
     }
 }
+
+extension DriverTests {
+    static func quitTests() {
+        print("⌘Q mantiene Cheddar en la barra de menú")
+        check(Settings(defaults: UserDefaults(suiteName: "cheddar-tests-quit-\(UUID())")!).quitKeepsInMenuBar, "activado por defecto")
+        func src(_ quitEvent: Bool, reason: Bool = false, sender: String? = nil, off: Bool = false) -> QuitSource {
+            QuitPolicy.source(isQuitEvent: quitEvent, hasQuitReason: reason, senderBundleID: sender, poweringOff: off)
+        }
+        check(src(false) == .appMenu, "sin Apple Event → menú de la app / ⌘Q")
+        check(src(true, sender: "com.apple.dock") == .dock, "evento del Dock → Dock")
+        check(src(true, reason: true, sender: "com.apple.loginwindow") == .system, "con keyAEQuitReason → cierre de sesión/apagado")
+        check(src(true, sender: "com.apple.loginwindow") == .system, "enviado por loginwindow → sistema")
+        check(src(false, off: true) == .system, "durante willPowerOff → sistema")
+        check(src(true, sender: "com.apple.finder") == .otherApp, "otra app / instalador → otra app")
+        check(src(true) == .otherApp, "evento sin remitente conocido (script) → otra app")
+
+        check(!QuitPolicy.shouldTerminate(.appMenu, keepInMenuBar: true), "⌘Q con el ajuste → solo cierra la ventana")
+        check(!QuitPolicy.shouldTerminate(.dock, keepInMenuBar: true), "Dock → Salir con el ajuste → solo cierra la ventana")
+        check(QuitPolicy.shouldTerminate(.appMenu, keepInMenuBar: false), "⌘Q sin el ajuste → sale (clásico)")
+        check(QuitPolicy.shouldTerminate(.dock, keepInMenuBar: false), "Dock → Salir sin el ajuste → sale")
+        check(QuitPolicy.shouldTerminate(.menuBarMenu, keepInMenuBar: true), "Salir del menú de la barra → sale siempre")
+        check(QuitPolicy.shouldTerminate(.system, keepInMenuBar: true), "cerrar sesión / apagar → sale siempre")
+        check(QuitPolicy.shouldTerminate(.otherApp, keepInMenuBar: true), "instaladores y scripts → salen siempre")
+    }
+}

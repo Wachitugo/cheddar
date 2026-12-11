@@ -248,7 +248,7 @@ Open the app: the [main window](#main-window) opens, Cheddar appears in the Dock
 - **Refresh now** (⌘R).
 - **Measure DPI…** (⌘D) and **Preferences…** (⌘,), which open those sections of the main window.
 - **Check for Updates…**
-- **Quit Cheddar** (⌘Q).
+- **Quit Cheddar** (⌥⌘Q), the only way to really quit (see below).
 
 The battery is read when the app opens, when you open the menu, when the Mac wakes up and at the interval you choose.
 
@@ -263,7 +263,7 @@ Since 1.3.0 Cheddar on macOS also has a window, like the Windows version. Its si
 - **Mouse configuration**: the [software settings](#software-settings) and the [hardware settings](#hardware-mouse-settings-in-development) of each mouse.
 - **Preferences** and **About** (version, updates, Ko-fi and community testers).
 
-The window remembers its size and position and follows the light/dark appearance. **Closing it never quits Cheddar**: it keeps reading the battery from the menu bar. Use **Quit Cheddar** (⌘Q) to close it.
+The window remembers its size and position and follows the light/dark appearance. **Closing it never quits Cheddar**: it keeps reading the battery from the menu bar. Also **⌘Q** (and **Quit** in the Dock) only closes the window and keeps Cheddar in the menu bar; the first time, a bubble under the menu bar icon reminds you. To quit for real, use **Quit Cheddar** in the menu bar menu. Logging out, restarting or shutting down, and installers, still quit Cheddar normally. Prefer the classic behavior? Turn off **⌘Q keeps Cheddar in the menu bar** in *Preferences → General*.
 
 **Dock icon** (*Preferences → General → Dock*):
 

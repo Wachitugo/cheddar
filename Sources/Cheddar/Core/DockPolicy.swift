@@ -87,3 +87,42 @@ enum DockPolicy {
         return "\(percent)%"
     }
 }
+
+/// Where a quit request came from.
+enum QuitSource: Equatable {
+    /// Cheddar → Quit Cheddar or ⌘Q (no Apple Event).
+    case appMenu
+    /// Dock → Quit.
+    case dock
+    /// "Quit Cheddar" in the menu bar menu: always really quits.
+    case menuBarMenu
+    /// Log out, restart or shut down.
+    case system
+    /// Another app or script (installers, `osascript … quit`): always really quits.
+    case otherApp
+}
+
+/// Pure rules for ⌘Q (unit-tested in `Tests/MainWindowTests.swift`).
+enum QuitPolicy {
+    /// `false` → close the windows and keep running in the menu bar.
+    static func shouldTerminate(_ source: QuitSource, keepInMenuBar: Bool) -> Bool {
+        switch source {
+        case .appMenu, .dock: return !keepInMenuBar
+        case .menuBarMenu, .system, .otherApp: return true
+        }
+    }
+
+    /// Classifies a quit Apple Event (`nil` = no event: the app menu or ⌘Q).
+    /// - Parameters:
+    ///   - hasQuitReason: the event carries `keyAEQuitReason` (log out, restart, shut down).
+    ///   - senderBundleID: bundle identifier of the process that sent it.
+    static func source(isQuitEvent: Bool, hasQuitReason: Bool, senderBundleID: String?, poweringOff: Bool) -> QuitSource {
+        if poweringOff || hasQuitReason { return .system }
+        guard isQuitEvent else { return .appMenu }
+        switch senderBundleID {
+        case "com.apple.dock": return .dock
+        case "com.apple.loginwindow": return .system
+        default: return .otherApp
+        }
+    }
+}
