@@ -169,7 +169,6 @@
   <data name="Start of the taskbar" xml:space="preserve"><value>Start of the taskbar</value></data>
   <data name="Taskbar" xml:space="preserve"><value>Taskbar</value></data>
   <data name="Widget position" xml:space="preserve"><value>Widget position</value></data>
-  <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps and may overlap other icons." xml:space="preserve"><value>Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps and may overlap other icons.</value></data>
   <data name="Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar." xml:space="preserve"><value>Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar.</value></data>
   <data name="Windows hides new tray icons behind the ^ arrow." xml:space="preserve"><value>Windows hides new tray icons behind the ^ arrow.</value></data>
   <data name="Windows hides new tray icons behind the ^ arrow. To always see the battery:&#10;&#10;• Drag Cheddar's icon from the ^ menu onto the taskbar, or&#10;• Windows 11: Settings › Personalization › Taskbar › Other system tray icons › turn on Cheddar.&#10;• Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.&#10;&#10;Open the taskbar settings now?" xml:space="preserve"><value>Windows hides new tray icons behind the ^ arrow. To always see the battery:
@@ -179,4 +178,7 @@
 • Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.
 
 Open the taskbar settings now?</value></data>
+  <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps." xml:space="preserve"><value>Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps.</value></data>
+  <data name="If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>If there's no free space, the widget hides instead of covering other buttons.</value></data>
+  <data name="“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons.</value></data>
 </root>

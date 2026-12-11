@@ -55,6 +55,7 @@ internal sealed class TaskbarWidget : NativeWindow, IDisposable
     public void Invalidate()
     {
         _lastKey = "";
+        _layoutRead = DateTime.MinValue;
         Update();
     }
 
@@ -72,13 +73,31 @@ internal sealed class TaskbarWidget : NativeWindow, IDisposable
             return;
         }
 
-        var size = TaskbarLogic.WidgetSize(bar.Edge, bar.Bounds, bar.Dpi);
-        var bounds = TaskbarLogic.WidgetBounds(bar.Edge, bar.Bounds, bar.Tray, size, _position, (int)Math.Round(8 * bar.Dpi / 96f));
+        var layout = Layout(bar);
+        var position = TaskbarLogic.EffectivePosition(_position, Shell.StartPositionAvailable());
+        // Start of the bar without knowing what is there could cover Start or apps: use the tray side then.
+        if (position == WidgetPosition.StartOfTaskbar && layout.IsUnknown) position = WidgetPosition.NextToTray;
+        var text = TrayIconRenderer.WidgetText(_percent);
+        var size = TaskbarLogic.WidgetSize(bar.Edge, bar.Bounds, bar.Dpi, TrayIconRenderer.MeasureWidgetText(text, bar.Dpi));
+        var tray = layout.Tray.IsEmpty ? bar.Tray
+            : bar.Tray.IsEmpty ? layout.Tray
+            : TaskbarLogic.IsHorizontal(bar.Edge) ? (layout.Tray.Left < bar.Tray.Left ? layout.Tray : bar.Tray)
+            : (layout.Tray.Top < bar.Tray.Top ? layout.Tray : bar.Tray);
+        var placed = TaskbarLogic.PlaceWidget(bar.Edge, bar.Bounds, tray, layout.Obstacles, size, position,
+            layout.LeadingButton, TaskbarLogic.Scale(8, bar.Dpi));
+        if (placed is not { } bounds)
+        {
+            // No free space: hide rather than cover a button (the tray icon and taskbar button still show the battery).
+            if (_shown) ShowWindow(Handle, SW_HIDE);
+            _shown = false;
+            _lastKey = "";
+            return;
+        }
         var dark = Shell.IsTaskbarDark();
-        var key = $"{bounds}|{_percent}|{_charging}|{_threshold}|{dark}";
+        var key = $"{bounds}|{_percent}|{_charging}|{_threshold}|{dark}|{bar.Dpi}";
         if (key != _lastKey)
         {
-            using var bitmap = TrayIconRenderer.RenderWidget(bounds.Size, _percent, _charging, _threshold, dark, TaskbarLogic.IsHorizontal(bar.Edge));
+            using var bitmap = TrayIconRenderer.RenderWidget(bounds.Size, _percent, _charging, _threshold, dark, TaskbarLogic.IsHorizontal(bar.Edge), bar.Dpi);
             Paint(bitmap, bounds.Location);
             _lastKey = key;
             _lastBounds = bounds;
@@ -87,6 +106,38 @@ internal sealed class TaskbarWidget : NativeWindow, IDisposable
         SetWindowPos(Handle, HWND_TOPMOST, _lastBounds.X, _lastBounds.Y, _lastBounds.Width, _lastBounds.Height,
             SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_NOSIZE | SWP_NOMOVE);
         _shown = true;
+    }
+
+    private TaskbarLayout _layout = TaskbarLayout.Unknown;
+    private DateTime _layoutRead = DateTime.MinValue;
+    private int _readingLayout;
+
+    /// <summary>
+    /// Taskbar buttons from UI Automation, refreshed in the background every 2 s (it is a cross-process query,
+    /// too slow for the UI thread). The last result is used meanwhile.
+    /// </summary>
+    private TaskbarLayout Layout(Shell.TaskbarInfo bar)
+    {
+        if (DateTime.UtcNow - _layoutRead > TimeSpan.FromSeconds(2) && Interlocked.Exchange(ref _readingLayout, 1) == 0)
+        {
+            _layoutRead = DateTime.UtcNow;
+            var handle = bar.Handle;
+            var bounds = bar.Bounds;
+            Task.Run(() =>
+            {
+                try
+                {
+                    var layout = TaskbarLayout.Read(handle, bounds);
+                    _layout = layout;
+                    Shell.Debug($"widget layout: {layout.Obstacles.Count} buttons, tray {layout.Tray}, leading {layout.LeadingButton}");
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref _readingLayout, 0);
+                }
+            });
+        }
+        return _layout;
     }
 
     private void Paint(Bitmap bitmap, Point location)

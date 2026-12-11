@@ -74,42 +74,67 @@ public static class TrayIconRenderer
         return ToIcon(bitmap);
     }
 
+    /// <summary>Widget text: "82%" (or "--" without a reading).</summary>
+    public static string WidgetText(int? percent) => percent is { } p ? TaskbarLogic.IconText(p) + "%" : "--";
+
+    private static FontFamily? _widgetFamily;
+
+    /// <summary>The taskbar clock's font: Segoe UI Variable Text on Windows 11, Segoe UI otherwise.</summary>
+    private static FontFamily WidgetFamily()
+    {
+        if (_widgetFamily is not null) return _widgetFamily;
+        try { _widgetFamily = new FontFamily("Segoe UI Variable Text"); }
+        catch (ArgumentException) { _widgetFamily = new FontFamily("Segoe UI"); }
+        return _widgetFamily;
+    }
+
+    private static Font WidgetFont(int dpi) => new(WidgetFamily(), TaskbarLogic.WidgetFontPixels(dpi), FontStyle.Regular, GraphicsUnit.Pixel);
+
+    /// <summary>Size of the widget text in physical pixels for the taskbar's DPI.</summary>
+    public static Size MeasureWidgetText(string text, int dpi)
+    {
+        using var bitmap = new Bitmap(1, 1);
+        using var g = Graphics.FromImage(bitmap);
+        using var font = WidgetFont(dpi);
+        var size = g.MeasureString(text, font, PointF.Empty, StringFormat.GenericTypographic);
+        return new Size((int)Math.Ceiling(size.Width) + 1, (int)Math.Ceiling(font.GetHeight(g)));
+    }
+
     /// <summary>
-    /// Widget for the taskbar: a battery glyph and "82 %". Fully transparent pixels let clicks through,
-    /// so the background is painted with alpha 1 to keep the whole widget clickable.
+    /// Widget for the taskbar: the Cheddar mouse (16 px) and "82%" in the clock's font (9 pt) at the taskbar's DPI.
+    /// Fully transparent pixels let clicks through, so the background is painted with alpha 1 to keep it clickable.
     /// </summary>
-    public static Bitmap RenderWidget(Size size, int? percent, bool? charging, int threshold, bool darkTaskbar, bool horizontal)
+    public static Bitmap RenderWidget(Size size, int? percent, bool? charging, int threshold, bool darkTaskbar, bool horizontal, int dpi)
     {
         var bitmap = new Bitmap(Math.Max(1, size.Width), Math.Max(1, size.Height), System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using var g = Graphics.FromImage(bitmap);
         Prepare(g);
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         using (var hit = new SolidBrush(Color.FromArgb(1, 0, 0, 0))) g.FillRectangle(hit, 0, 0, bitmap.Width, bitmap.Height);
         var ink = Ink(darkTaskbar);
-        var text = percent is { } p ? TaskbarLogic.IconText(p) + " %" : "--";
-        var w = bitmap.Width;
-        var h = bitmap.Height;
-
-        // Same mouse glyph as the tray icon, filled with the level color.
-        float iconSize;
-        PointF iconAt;
-        RectangleF label;
+        var text = WidgetText(percent);
+        var textSize = MeasureWidgetText(text, dpi);
+        var pad = TaskbarLogic.Scale(6, dpi);
+        var gap = TaskbarLogic.Scale(4, dpi);
+        var icon = TaskbarLogic.WidgetIconPixels(dpi);
+        PointF iconAt, textAt;
         if (horizontal)
         {
-            iconSize = h * 0.62f;
-            iconAt = new PointF(h * 0.12f, (h - iconSize) / 2);
-            label = new RectangleF(iconAt.X + iconSize + h * 0.1f, h * 0.2f, w - iconAt.X - iconSize - h * 0.2f, h * 0.6f);
+            iconAt = new PointF(pad, (bitmap.Height - icon) / 2f);
+            textAt = new PointF(pad + icon + gap, (bitmap.Height - textSize.Height) / 2f);
         }
         else
         {
-            iconSize = Math.Min(w * 0.5f, h * 0.42f);
-            iconAt = new PointF((w - iconSize) / 2, h * 0.06f);
-            label = new RectangleF(w * 0.08f, iconAt.Y + iconSize + h * 0.06f, w * 0.84f, h - iconAt.Y - iconSize - h * 0.14f);
+            iconAt = new PointF((bitmap.Width - icon) / 2f, pad);
+            textAt = new PointF((bitmap.Width - textSize.Width) / 2f, pad + icon + gap);
         }
         var saved = g.Save();
         g.TranslateTransform(iconAt.X, iconAt.Y);
-        DrawMouse(g, (int)Math.Round(iconSize), percent, threshold, Color.FromArgb(220, ink), stale: false, darkTaskbar);
+        DrawMouse(g, icon, percent, threshold, Color.FromArgb(230, ink), stale: false, darkTaskbar);
         g.Restore(saved);
-        FillDigits(g, text, label, percent is null ? Color.FromArgb(160, ink) : ink, alignLeft: horizontal);
+        using var font = WidgetFont(dpi);
+        using var brush = new SolidBrush(percent is null ? Color.FromArgb(160, ink) : ink);
+        g.DrawString(text, font, brush, textAt, StringFormat.GenericTypographic);
         return bitmap;
     }
 
