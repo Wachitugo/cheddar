@@ -14,7 +14,7 @@ namespace Cheddar.Core.Drivers;
 public sealed class AjazzSonix8KDriver : IBatteryDriver
 {
     public string Id => "ajazz-sonix-8k";
-    public string DisplayName => "AJAZZ (receptor 2.4G 8K)";
+    public string DisplayName => "AJAZZ (2.4G 8K receiver)";
     public string Brand => "AJAZZ";
     public DriverStatus Status => DriverStatus.Verified;
 
@@ -54,7 +54,7 @@ public sealed class AjazzSonix8KDriver : IBatteryDriver
 public sealed class AjazzCompxDriver : IBatteryDriver
 {
     public string Id => "ajazz-compx";
-    public string DisplayName => "AJAZZ AJ159 (receptor Compx)";
+    public string DisplayName => "AJAZZ AJ159 (Compx receiver)";
     public string Brand => "AJAZZ";
     public DriverStatus Status => DriverStatus.Experimental;
 
@@ -95,7 +95,7 @@ public sealed class AjazzCompxDriver : IBatteryDriver
 public sealed class AjazzXctechDriver : IBatteryDriver
 {
     public string Id => "ajazz-xctech";
-    public string DisplayName => "AJAZZ AJ159P (receptor XCTECH)";
+    public string DisplayName => "AJAZZ AJ159P (XCTECH receiver)";
     public string Brand => "AJAZZ";
     public DriverStatus Status => DriverStatus.Experimental;
 
@@ -134,7 +134,7 @@ public sealed class AjazzXctechDriver : IBatteryDriver
 public sealed class AttackSharkDriver : IBatteryDriver
 {
     public string Id => "attack-shark-xenta";
-    public string DisplayName => "Attack Shark (receptor Xenta)";
+    public string DisplayName => "Attack Shark (Xenta receiver)";
     public string Brand => "Attack Shark";
     public DriverStatus Status => DriverStatus.Experimental;
 

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cheddar for Windows — es. Keys are the English source text; see Localization.cs. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Cheddar is already running: look for it in the system tray, next to the clock (it may be under the ^ arrow)." xml:space="preserve"><value>Cheddar ya está abierto: búscalo en la bandeja del sistema, junto al reloj (puede estar en la flecha ^).</value></data>
+  <data name="Low battery" xml:space="preserve"><value>Batería baja</value></data>
+  <data name="{0}: {1} % left. Plug it in to charge." xml:space="preserve"><value>{0}: queda {1} %. Conéctalo para cargarlo.</value></data>
+  <data name="Cheddar · no supported mouse found" xml:space="preserve"><value>Cheddar · no se encontró ningún mouse compatible</value></data>
+  <data name="🎉 Update available: v{0}" xml:space="preserve"><value>🎉 Actualización disponible: v{0}</value></data>
+  <data name="No supported mouse found" xml:space="preserve"><value>No se encontró ningún mouse compatible</value></data>
+  <data name="Mouse not listed? Report it…" xml:space="preserve"><value>¿Tu mouse no aparece? Repórtalo…</value></data>
+  <data name="charging ⚡" xml:space="preserve"><value>cargando ⚡</value></data>
+  <data name="asleep" xml:space="preserve"><value>en reposo</value></data>
+  <data name="Experimental" xml:space="preserve"><value>Experimental</value></data>
+  <data name="Verified" xml:space="preserve"><value>Verificado</value></data>
+  <data name="Last reading: {0}" xml:space="preserve"><value>Última lectura: {0}</value></data>
+  <data name="Refresh now" xml:space="preserve"><value>Actualizar ahora</value></data>
+  <data name="Measure DPI…" xml:space="preserve"><value>Medir DPI…</value></data>
+  <data name="Measure polling rate…" xml:space="preserve"><value>Medir polling rate…</value></data>
+  <data name="Preferences…" xml:space="preserve"><value>Preferencias…</value></data>
+  <data name="Check for updates…" xml:space="preserve"><value>Buscar actualizaciones…</value></data>
+  <data name="About Cheddar (beta)" xml:space="preserve"><value>Acerca de Cheddar (beta)</value></data>
+  <data name="Quit" xml:space="preserve"><value>Salir</value></data>
+  <data name="Couldn't check for updates.&#10;&#10;{0}" xml:space="preserve"><value>No se pudo comprobar si hay actualizaciones.
+
+{0}</value></data>
+  <data name="You have the latest version (v{0})." xml:space="preserve"><value>Tienes la versión más reciente (v{0}).</value></data>
+  <data name="Update available" xml:space="preserve"><value>Actualización disponible</value></data>
+  <data name="Cheddar v{0} is available. Click to see what's new." xml:space="preserve"><value>Cheddar v{0} ya está disponible. Haz clic para ver las novedades.</value></data>
+  <data name="Measure DPI — Cheddar" xml:space="preserve"><value>Medir DPI — Cheddar</value></data>
+  <data name="Measure DPI" xml:space="preserve"><value>Medir DPI</value></data>
+  <data name="1. Place a ruler next to the mouse.  2. Press Start.  3. Slide the mouse in a straight line for the chosen distance.  4. Press Finish (or Enter). Take 3 measurements for a reliable average." xml:space="preserve"><value>1. Pon una regla junto al mouse.  2. Pulsa Empezar.  3. Desliza el mouse en línea recta la distancia elegida.  4. Pulsa Terminar (o Enter). Haz 3 mediciones para un promedio fiable.</value></data>
+  <data name="Whichever mouse moves" xml:space="preserve"><value>El mouse que se mueva</value></data>
+  <data name="Mouse" xml:space="preserve"><value>Mouse</value></data>
+  <data name="Mouse:" xml:space="preserve"><value>Mouse:</value></data>
+  <data name="Distance:" xml:space="preserve"><value>Distancia:</value></data>
+  <data name="Start" xml:space="preserve"><value>Empezar</value></data>
+  <data name="Clear measurements" xml:space="preserve"><value>Borrar mediciones</value></data>
+  <data name="Only measures: it doesn't change the mouse's DPI. Keep the mouse straight; angle snapping or motion sync can vary the result by ±3 %." xml:space="preserve"><value>Solo mide: no cambia el DPI del mouse. Mantén el mouse recto; el angle snapping o el motion sync pueden variar ±3 %.</value></data>
+  <data name="Finish" xml:space="preserve"><value>Terminar</value></data>
+  <data name="Measuring… slide the mouse and press Finish." xml:space="preserve"><value>Midiendo… desliza el mouse y pulsa Terminar.</value></data>
+  <data name="Counts: X = {0}, Y = {1}" xml:space="preserve"><value>Cuentas: X = {0}, Y = {1}</value></data>
+  <data name="Measuring…  X = {0}   Y = {1}" xml:space="preserve"><value>Midiendo…  X = {0}   Y = {1}</value></data>
+  <data name="No movement" xml:space="preserve"><value>Sin movimiento</value></data>
+  <data name="Last: {0} DPI · Measurements: {1} · Exact average: {2}" xml:space="preserve"><value>Última: {0} DPI · Mediciones: {1} · Promedio exacto: {2}</value></data>
+  <data name="⚠ Measurements differ by more than 5 %: repeat with a straighter movement." xml:space="preserve"><value>⚠ Las mediciones difieren más de 5 %: repite con un movimiento más recto.</value></data>
+  <data name="Measure polling rate — Cheddar" xml:space="preserve"><value>Medir polling rate — Cheddar</value></data>
+  <data name="Measure polling rate" xml:space="preserve"><value>Medir polling rate</value></data>
+  <data name="How many times per second the mouse reports its position to the PC. Press Start and move the mouse in fast circles for 3 seconds." xml:space="preserve"><value>Cuántas veces por segundo el mouse le informa su posición al PC. Pulsa Empezar y mueve el mouse en círculos rápidos durante 3 segundos.</value></data>
+  <data name="It's an estimate: Windows delivers reports with some delay. Many wireless mice are limited to 1000 Hz. Only measures; it changes nothing." xml:space="preserve"><value>Es una estimación: Windows entrega los reports con algo de retraso. En inalámbrico muchos mouses se limitan a 1000 Hz. Solo mide, no cambia nada.</value></data>
+  <data name="Move the mouse in circles…  {0}" xml:space="preserve"><value>Mueve el mouse en círculos…  {0}</value></data>
+  <data name="Repeat" xml:space="preserve"><value>Repetir</value></data>
+  <data name="Not enough movement was received. Repeat while moving the mouse continuously." xml:space="preserve"><value>No se recibió suficiente movimiento. Repite moviendo el mouse sin parar.</value></data>
+  <data name="Done." xml:space="preserve"><value>Listo.</value></data>
+  <data name="Average {0} Hz · peak {1} Hz · {2} reports" xml:space="preserve"><value>Promedio {0} Hz · pico {1} Hz · {2} reports</value></data>
+  <data name="Update available — Cheddar" xml:space="preserve"><value>Actualización disponible — Cheddar</value></data>
+  <data name="🎉 Cheddar v{0} is available" xml:space="preserve"><value>🎉 Cheddar v{0} está disponible</value></data>
+  <data name="You have v{0}. What's new:" xml:space="preserve"><value>Tienes la v{0}. Novedades:</value></data>
+  <data name="(This release has no notes.)" xml:space="preserve"><value>(Este release no incluye notas.)</value></data>
+  <data name="This release doesn't include the Windows zip yet: the release page will open." xml:space="preserve"><value>Este release aún no trae el zip de Windows: se abrirá la página del release.</value></data>
+  <data name="Open release page" xml:space="preserve"><value>Abrir página del release</value></data>
+  <data name="Download" xml:space="preserve"><value>Descargar</value></data>
+  <data name="Later" xml:space="preserve"><value>Más tarde</value></data>
+  <data name="Skip this version" xml:space="preserve"><value>Omitir esta versión</value></data>
+  <data name="Cheddar Preferences" xml:space="preserve"><value>Preferencias de Cheddar</value></data>
+  <data name="Preferences" xml:space="preserve"><value>Preferencias</value></data>
+  <data name="Cheddar for Windows v{0} (beta)" xml:space="preserve"><value>Cheddar para Windows v{0} (beta)</value></data>
+  <data name="General" xml:space="preserve"><value>General</value></data>
+  <data name="Read the battery every" xml:space="preserve"><value>Leer la batería cada</value></data>
+  <data name="Show the percentage in the icon (instead of the filling mouse)" xml:space="preserve"><value>Mostrar el porcentaje en el ícono (en vez del mouse que se llena)</value></data>
+  <data name="Open Cheddar when Windows starts" xml:space="preserve"><value>Abrir Cheddar al iniciar Windows</value></data>
+  <data name="Language:" xml:space="preserve"><value>Idioma:</value></data>
+  <data name="Automatic (Windows)" xml:space="preserve"><value>Automático (Windows)</value></data>
+  <data name="Restart Cheddar" xml:space="preserve"><value>Reiniciar Cheddar</value></data>
+  <data name="Restart Cheddar to apply the new language." xml:space="preserve"><value>Reinicia Cheddar para aplicar el nuevo idioma.</value></data>
+  <data name="Warn and turn the icon red at" xml:space="preserve"><value>Avisar y poner el ícono en rojo con</value></data>
+  <data name="% or less" xml:space="preserve"><value>% o menos</value></data>
+  <data name="Show a Windows notification" xml:space="preserve"><value>Mostrar una notificación de Windows</value></data>
+  <data name="Devices" xml:space="preserve"><value>Dispositivos</value></data>
+  <data name="Brand" xml:space="preserve"><value>Marca</value></data>
+  <data name="Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Show in the icon:" xml:space="preserve"><value>Mostrar en el ícono:</value></data>
+  <data name="Use experimental drivers (not tested on hardware)" xml:space="preserve"><value>Usar drivers experimentales (sin probar en hardware)</value></data>
+  <data name="Drivers only read the battery: they never change the mouse's settings." xml:space="preserve"><value>Los drivers solo leen la batería: nunca cambian la configuración del mouse.</value></data>
+  <data name="Updates" xml:space="preserve"><value>Actualizaciones</value></data>
+  <data name="Check for updates automatically (once a day)" xml:space="preserve"><value>Buscar actualizaciones automáticamente (una vez al día)</value></data>
+  <data name="Check now" xml:space="preserve"><value>Buscar ahora</value></data>
+  <data name="GitHub repository" xml:space="preserve"><value>Repositorio en GitHub</value></data>
+  <data name="Support the project ☕" xml:space="preserve"><value>Apoyar el proyecto ☕</value></data>
+  <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="(no supported mouse)" xml:space="preserve"><value>(ningún mouse compatible)</value></data>
+  <data name="Automatic (lowest battery)" xml:space="preserve"><value>Automático (el de menor batería)</value></data>
+  <data name="Last checked: {0}" xml:space="preserve"><value>Última comprobación: {0}</value></data>
+  <data name="Not checked yet" xml:space="preserve"><value>Aún no se ha comprobado</value></data>
+</root>

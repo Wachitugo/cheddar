@@ -17,6 +17,8 @@ public sealed class AppSettings
     public DateTime? LastUpdateCheck { get; set; }
     public string SkippedVersion { get; set; } = "";
     public string NotifiedVersion { get; set; } = "";
+    /// <summary>UI language ("en", "es", "pt-BR", "zh-Hans"); empty = follow Windows.</summary>
+    public string Language { get; set; } = "";
 
     public static readonly int[] RefreshOptions = [30, 60, 120, 300];
 

@@ -146,7 +146,7 @@ public static partial class HidEnumerator
         if (p.Contains("{00001812-0000-1000-8000-00805f9b34fb}") || p.Contains("bthledevice")) return "Bluetooth LE";
         if (p.Contains("bth") || p.Contains("00001124-0000-1000-8000-00805f9b34fb")) return "Bluetooth";
         if (p.Contains("vid_")) return "USB";
-        return "Otro";
+        return "Other";
     }
 
     /// <summary>

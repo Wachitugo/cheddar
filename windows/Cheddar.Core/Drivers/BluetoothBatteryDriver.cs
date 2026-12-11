@@ -11,7 +11,7 @@ namespace Cheddar.Core.Drivers;
 public sealed class BluetoothBatteryDriver : IBatteryDriver
 {
     public string Id => "bluetooth-battery";
-    public string DisplayName => "Batería Bluetooth de Windows";
+    public string DisplayName => "Windows Bluetooth battery";
     public string Brand => "Bluetooth";
     public DriverStatus Status => DriverStatus.Experimental;
 

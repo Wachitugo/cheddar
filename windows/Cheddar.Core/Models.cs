@@ -11,7 +11,7 @@ public enum DriverStatus
 
 public static class DriverStatusExtensions
 {
-    public static string Title(this DriverStatus status) => status == DriverStatus.Verified ? "Verificado" : "Experimental";
+    public static string Title(this DriverStatus status) => status == DriverStatus.Verified ? "Verified" : "Experimental";
 }
 
 /// <summary>Resultado de una consulta de batería.</summary>
@@ -37,7 +37,7 @@ public sealed record HidDeviceInfo
     public required int Usage { get; init; }
     public string Product { get; init; } = "";
     public string Manufacturer { get; init; } = "";
-    /// <summary>"USB", "Bluetooth", "Bluetooth LE" u "Otro".</summary>
+    /// <summary>"USB", "Bluetooth", "Bluetooth LE" u "Other".</summary>
     public string Transport { get; init; } = "";
     /// <summary>Clave del dispositivo físico (instancia USB/BT padre), para agrupar sus colecciones.</summary>
     public string ContainerKey { get; init; } = "";

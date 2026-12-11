@@ -9,6 +9,7 @@ internal sealed class MeasureDpiForm : Form
     private readonly RawMouseMonitor _monitor = new();
     private readonly ComboBox _mouse = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
     private readonly ComboBox _distance = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110 };
+    private bool _hasCounts;
     private readonly Label _live = new() { AutoSize = true, Font = new Font("Segoe UI", 11f), Margin = new Padding(0, 8, 0, 4) };
     private readonly Label _result = new() { AutoSize = true, Font = new Font("Segoe UI Semibold", 22f), Margin = new Padding(0, 4, 0, 0) };
     private readonly Label _detail = new() { AutoSize = true, ForeColor = SystemColors.GrayText, MaximumSize = new Size(W, 0) };
@@ -25,31 +26,30 @@ internal sealed class MeasureDpiForm : Form
 
     public MeasureDpiForm()
     {
-        FormKit.Setup(this, "Medir DPI — Cheddar", W + 40);
+        FormKit.Setup(this, L.T("Measure DPI — Cheddar"), W + 40);
         KeyPreview = true;
         var column = FormKit.Column(W);
-        column.Controls.Add(FormKit.Title("Medir DPI"));
+        column.Controls.Add(FormKit.Title(L.T("Measure DPI")));
         column.Controls.Add(FormKit.Text(
-            "1. Pon una regla junto al mouse.  2. Pulsa Empezar.  3. Desliza el mouse en línea recta la distancia elegida.  " +
-            "4. Pulsa Terminar (o Enter). Haz 3 mediciones para un promedio fiable.", W));
+            L.T("1. Place a ruler next to the mouse.  2. Press Start.  3. Slide the mouse in a straight line for the chosen distance.  4. Press Finish (or Enter). Take 3 measurements for a reliable average."), W));
 
         _mice = RawMouseMonitor.AvailableMice();
-        _mouse.Items.Add("El mouse que se mueva");
-        foreach (var m in _mice) _mouse.Items.Add($"{(m.VendorId == 0 ? "Mouse" : m.VidPid)}  ·  {Shorten(m.Name)}");
+        _mouse.Items.Add(L.T("Whichever mouse moves"));
+        foreach (var m in _mice) _mouse.Items.Add($"{(m.VendorId == 0 ? L.T("Mouse") : m.VidPid)}  ·  {Shorten(m.Name)}");
         _mouse.SelectedIndex = 0;
-        column.Controls.Add(FormKit.Row(FormKit.Inline("Mouse:"), _mouse));
+        column.Controls.Add(FormKit.Row(FormKit.Inline(L.T("Mouse:")), _mouse));
 
         foreach (var d in Distances) _distance.Items.Add(d.Text);
         _distance.SelectedIndex = 1;
-        column.Controls.Add(FormKit.Row(FormKit.Inline("Distancia:"), _distance));
+        column.Controls.Add(FormKit.Row(FormKit.Inline(L.T("Distance:")), _distance));
 
-        _start = FormKit.Button("Empezar", (_, _) => Toggle());
-        column.Controls.Add(FormKit.Row(_start, FormKit.Button("Borrar mediciones", (_, _) => { _measurements.Clear(); ShowResult(null); })));
+        _start = FormKit.Button(L.T("Start"), (_, _) => Toggle());
+        column.Controls.Add(FormKit.Row(_start, FormKit.Button(L.T("Clear measurements"), (_, _) => { _measurements.Clear(); ShowResult(null); })));
         column.Controls.Add(_live);
         column.Controls.Add(_result);
         column.Controls.Add(_detail);
         column.Controls.Add(FormKit.Text(
-            "Solo mide: no cambia el DPI del mouse. Mantén el mouse recto; el angle snapping o el motion sync pueden variar ±3 %.", W, muted: true));
+            L.T("Only measures: it doesn't change the mouse's DPI. Keep the mouse straight; angle snapping or motion sync can vary the result by ±3 %."), W, muted: true));
         Controls.Add(column);
 
         _tick.Tick += (_, _) => UpdateLive();
@@ -71,19 +71,20 @@ internal sealed class MeasureDpiForm : Form
         {
             _monitor.Start();
             _tick.Start();
-            _start.Text = "Terminar";
+            _start.Text = L.T("Finish");
             _mouse.Enabled = _distance.Enabled = false;
-            _live.Text = "Midiendo… desliza el mouse y pulsa Terminar.";
+            _live.Text = L.T("Measuring… slide the mouse and press Finish.");
             return;
         }
         _tick.Stop();
         var (x, y) = _monitor.Sums(SelectedDevice);
         _monitor.Stop();
-        _start.Text = "Empezar";
+        _start.Text = L.T("Start");
         _mouse.Enabled = _distance.Enabled = true;
         var d = Distances[_distance.SelectedIndex];
         var dpi = DpiMath.Dpi(DpiMath.DominantCounts(x, y), d.Value, d.Unit);
-        _live.Text = $"Cuentas: X = {x}, Y = {y}";
+        _live.Text = L.T("Counts: X = {0}, Y = {1}", x, y);
+        _hasCounts = true;
         if (dpi is { } value) _measurements.Add(value);
         ShowResult(dpi);
     }
@@ -91,21 +92,21 @@ internal sealed class MeasureDpiForm : Form
     private void UpdateLive()
     {
         var (x, y) = _monitor.Sums(SelectedDevice);
-        _live.Text = $"Midiendo…  X = {x}   Y = {y}";
+        _live.Text = L.T("Measuring…  X = {0}   Y = {1}", x, y);
     }
 
     private void ShowResult(double? last)
     {
         if (_measurements.Count == 0)
         {
-            _result.Text = last is null && _live.Text.StartsWith("Cuentas") ? "Sin movimiento" : "— DPI";
+            _result.Text = last is null && _hasCounts ? L.T("No movement") : "— DPI";
             _detail.Text = "";
             return;
         }
         var avg = DpiMath.Average(_measurements) ?? 0;
         _result.Text = $"≈ {DpiMath.Rounded(avg)} DPI";
-        var detail = $"Última: {last ?? _measurements[^1]:0} DPI · Mediciones: {_measurements.Count} · Promedio exacto: {avg:0}";
-        if (DpiMath.Spread(_measurements) is > 0.05) detail += "\n⚠ Las mediciones difieren más de 5 %: repite con un movimiento más recto.";
+        var detail = L.T("Last: {0} DPI · Measurements: {1} · Exact average: {2}", (last ?? _measurements[^1]).ToString("0"), _measurements.Count, avg.ToString("0"));
+        if (DpiMath.Spread(_measurements) is > 0.05) detail += "\n" + L.T("⚠ Measurements differ by more than 5 %: repeat with a straighter movement.");
         _detail.Text = detail;
     }
 }
@@ -125,17 +126,17 @@ internal sealed class MeasurePollingForm : Form
 
     public MeasurePollingForm()
     {
-        FormKit.Setup(this, "Medir polling rate — Cheddar", W + 40);
+        FormKit.Setup(this, L.T("Measure polling rate — Cheddar"), W + 40);
         var column = FormKit.Column(W);
-        column.Controls.Add(FormKit.Title("Medir polling rate"));
-        column.Controls.Add(FormKit.Text("Cuántas veces por segundo el mouse le informa su posición al PC. Pulsa Empezar y mueve el mouse en círculos rápidos durante 3 segundos.", W));
-        _start = FormKit.Button("Empezar", (_, _) => Begin());
+        column.Controls.Add(FormKit.Title(L.T("Measure polling rate")));
+        column.Controls.Add(FormKit.Text(L.T("How many times per second the mouse reports its position to the PC. Press Start and move the mouse in fast circles for 3 seconds."), W));
+        _start = FormKit.Button(L.T("Start"), (_, _) => Begin());
         column.Controls.Add(_start);
         column.Controls.Add(_status);
         column.Controls.Add(_result);
         column.Controls.Add(_detail);
         column.Controls.Add(FormKit.Text(
-            "Es una estimación: Windows entrega los reports con algo de retraso. En inalámbrico muchos mouses se limitan a 1000 Hz. Solo mide, no cambia nada.", W, muted: true));
+            L.T("It's an estimate: Windows delivers reports with some delay. Many wireless mice are limited to 1000 Hz. Only measures; it changes nothing."), W, muted: true));
         Controls.Add(column);
         _tick.Tick += (_, _) => Tick();
         FormClosed += (_, _) => { _tick.Dispose(); _monitor.Dispose(); };
@@ -147,7 +148,7 @@ internal sealed class MeasurePollingForm : Form
         _monitor.Start();
         _remaining = Seconds;
         _start.Enabled = false;
-        _status.Text = $"Mueve el mouse en círculos…  {_remaining}";
+        _status.Text = L.T("Move the mouse in circles…  {0}", _remaining);
         _tick.Start();
     }
 
@@ -156,24 +157,24 @@ internal sealed class MeasurePollingForm : Form
         _remaining--;
         if (_remaining > 0)
         {
-            _status.Text = $"Mueve el mouse en círculos…  {_remaining}";
+            _status.Text = L.T("Move the mouse in circles…  {0}", _remaining);
             return;
         }
         _tick.Stop();
         var times = _monitor.Timestamps();
         _monitor.Stop();
         _start.Enabled = true;
-        _start.Text = "Repetir";
+        _start.Text = L.T("Repeat");
         var result = PollingMath.Analyze(times);
         if (result is null)
         {
-            _status.Text = "No se recibió suficiente movimiento. Repite moviendo el mouse sin parar.";
+            _status.Text = L.T("Not enough movement was received. Repeat while moving the mouse continuously.");
             _result.Text = "— Hz";
             _detail.Text = "";
             return;
         }
-        _status.Text = "Listo.";
+        _status.Text = L.T("Done.");
         _result.Text = $"≈ {result.Nearest} Hz";
-        _detail.Text = $"Promedio {result.Average:0} Hz · pico {result.Peak:0} Hz · {result.Samples} reports";
+        _detail.Text = L.T("Average {0} Hz · peak {1} Hz · {2} reports", result.Average.ToString("0"), result.Peak.ToString("0"), result.Samples);
     }
 }

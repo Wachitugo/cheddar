@@ -10,7 +10,7 @@ namespace Cheddar.Core.Drivers;
 public sealed class CompxDriver : IBatteryDriver
 {
     public string Id => $"compx-{Brand.ToLowerInvariant().Replace(" ", "-").Replace("/", "")}";
-    public string DisplayName => $"{Brand} (receptor Compx)";
+    public string DisplayName => $"{Brand} (Compx receiver)";
     public string Brand { get; }
     public DriverStatus Status => DriverStatus.Experimental;
 
@@ -87,7 +87,7 @@ public sealed class CompxDriver : IBatteryDriver
     }
 
     public string? ModelName(HidDeviceInfo info) =>
-        Models.GetValueOrDefault(Key(info.VendorId, info.ProductId)) ?? (Models.Count == 0 ? "Mouse con receptor Compx" : null);
+        Models.GetValueOrDefault(Key(info.VendorId, info.ProductId)) ?? (Models.Count == 0 ? "Mouse with Compx receiver" : null);
 
     public BatteryReading? Read(HidDeviceInfo info)
     {

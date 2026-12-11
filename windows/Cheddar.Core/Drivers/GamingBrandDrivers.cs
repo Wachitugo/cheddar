@@ -263,7 +263,7 @@ public sealed class NinjutsoDriver : IBatteryDriver
 public sealed class DarmosharkDriver : IBatteryDriver
 {
     public string Id => "darmoshark-nordic";
-    public string DisplayName => "Darmoshark (receptor Nordic)";
+    public string DisplayName => "Darmoshark (Nordic receiver)";
     public string Brand => "Darmoshark";
     public DriverStatus Status => DriverStatus.Experimental;
 

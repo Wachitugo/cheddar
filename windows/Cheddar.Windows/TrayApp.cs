@@ -27,8 +27,12 @@ public sealed class TrayApp : ApplicationContext
     private MeasureDpiForm? _dpiForm;
     private MeasurePollingForm? _pollingForm;
 
+    /// <summary>The running tray context, so <see cref="Program.Restart"/> can close it cleanly.</summary>
+    public static TrayApp? Current { get; private set; }
+
     public TrayApp()
     {
+        Current = this;
         _ui.CreateControl();
         _devices = new DeviceManager(_settings.IncludeExperimental);
         _devices.Changed += () => OnUi(RenderAll);
@@ -97,7 +101,7 @@ public sealed class TrayApp : ApplicationContext
         }
         if (!_settings.LowBatteryNotification || reading.Charging == true || !_lowNotified.Add(mouse.Id)) return;
         _lastBalloonIsUpdate = false;
-        _tray.ShowBalloonTip(8000, "Batería baja", $"{mouse.Name}: queda {reading.Percent} %. Conéctalo para cargarlo.", ToolTipIcon.Warning);
+        _tray.ShowBalloonTip(8000, L.T("Low battery"), L.T("{0}: {1} % left. Plug it in to charge.", mouse.Name, reading.Percent), ToolTipIcon.Warning);
     }
 
     // ---- Interfaz ----
@@ -131,7 +135,7 @@ public sealed class TrayApp : ApplicationContext
     private string Tooltip()
     {
         var mice = _devices.Mice;
-        if (mice.Count == 0) return "Cheddar · no se encontró ningún mouse compatible";
+        if (mice.Count == 0) return L.T("Cheddar · no supported mouse found");
         var lines = mice.Select(m =>
         {
             var s = _devices.State(m.Id);
@@ -156,7 +160,7 @@ public sealed class TrayApp : ApplicationContext
         _menu.Items.Clear();
         if (_availableUpdate is { } update)
         {
-            var item = new ToolStripMenuItem($"🎉 Actualización disponible: v{update.Version}") { Font = new Font(_menu.Font, FontStyle.Bold) };
+            var item = new ToolStripMenuItem(L.T("🎉 Update available: v{0}", update.Version)) { Font = new Font(_menu.Font, FontStyle.Bold) };
             item.Click += (_, _) => ShowUpdateWindow(update);
             _menu.Items.Add(item);
             _menu.Items.Add(new ToolStripSeparator());
@@ -165,8 +169,8 @@ public sealed class TrayApp : ApplicationContext
         var mice = _devices.Mice;
         if (mice.Count == 0)
         {
-            _menu.Items.Add(new ToolStripMenuItem("No se encontró ningún mouse compatible") { Enabled = false });
-            var help = new ToolStripMenuItem("¿Tu mouse no aparece? Repórtalo…");
+            _menu.Items.Add(new ToolStripMenuItem(L.T("No supported mouse found")) { Enabled = false });
+            var help = new ToolStripMenuItem(L.T("Mouse not listed? Report it…"));
             help.Click += (_, _) => Open($"{RepositoryUrl}/issues/new?template=windows_beta.yml");
             _menu.Items.Add(help);
         }
@@ -176,15 +180,15 @@ public sealed class TrayApp : ApplicationContext
             var state = _devices.State(mouse.Id);
             var pct = state?.Percent is { } p ? $"{p} %" : "--";
             var extra = new List<string>();
-            if (state?.Charging == true) extra.Add("cargando ⚡");
-            if (state?.Stale == true) extra.Add("en reposo");
-            if (mouse.Status == DriverStatus.Experimental) extra.Add("Experimental");
+            if (state?.Charging == true) extra.Add(L.T("charging ⚡"));
+            if (state?.Stale == true) extra.Add(L.T("asleep"));
+            if (mouse.Status == DriverStatus.Experimental) extra.Add(L.T("Experimental"));
             var suffix = extra.Count > 0 ? $"   ({string.Join(" · ", extra)})" : "";
             var item = new ToolStripMenuItem($"{state?.ModelName ?? mouse.Name}  —  {pct}{suffix}")
             {
                 Checked = mouse.Id == primaryId && mice.Count > 1,
                 ToolTipText = $"{mouse.Brand} · {mouse.Identifier} · driver {mouse.DriverId}"
-                    + (state?.Updated is { } u ? $"\nÚltima lectura: {u:HH:mm}" : ""),
+                    + (state?.Updated is { } u ? "\n" + L.T("Last reading: {0}", u.ToString("HH:mm")) : ""),
             };
             item.Click += (_, _) =>
             {
@@ -196,15 +200,15 @@ public sealed class TrayApp : ApplicationContext
         }
 
         _menu.Items.Add(new ToolStripSeparator());
-        Add("Actualizar ahora", () => RefreshInBackground(redetect: true));
-        Add("Medir DPI…", ShowDpiWindow);
-        Add("Medir polling rate…", ShowPollingWindow);
+        Add(L.T("Refresh now"), () => RefreshInBackground(redetect: true));
+        Add(L.T("Measure DPI…"), ShowDpiWindow);
+        Add(L.T("Measure polling rate…"), ShowPollingWindow);
         _menu.Items.Add(new ToolStripSeparator());
-        Add("Preferencias…", ShowPreferences);
-        Add("Buscar actualizaciones…", () => _ = CheckForUpdatesAsync(manual: true));
-        Add("Acerca de Cheddar (beta)", () => Open(RepositoryUrl));
+        Add(L.T("Preferences…"), ShowPreferences);
+        Add(L.T("Check for updates…"), () => _ = CheckForUpdatesAsync(manual: true));
+        Add(L.T("About Cheddar (beta)"), () => Open(RepositoryUrl));
         _menu.Items.Add(new ToolStripSeparator());
-        Add("Salir", ExitThread);
+        Add(L.T("Quit"), ExitThread);
 
         void Add(string text, Action action)
         {
@@ -273,14 +277,14 @@ public sealed class TrayApp : ApplicationContext
             _preferences?.RefreshUpdateStatus();
             if (error is not null)
             {
-                if (manual) MessageBox.Show($"No se pudo comprobar si hay actualizaciones.\n\n{error}", "Cheddar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (manual) MessageBox.Show(L.T("Couldn't check for updates.\n\n{0}", error), "Cheddar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (update is null || (!manual && update.Version.ToString() == _settings.SkippedVersion))
             {
                 _availableUpdate = update is not null && update.Version.ToString() != _settings.SkippedVersion ? update : null;
                 if (manual)
-                    MessageBox.Show($"Tienes la versión más reciente (v{UpdateChecker.CurrentVersion}).", "Cheddar", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(L.T("You have the latest version (v{0}).", UpdateChecker.CurrentVersion), "Cheddar", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             _availableUpdate = update;
@@ -290,8 +294,8 @@ public sealed class TrayApp : ApplicationContext
                 _settings.NotifiedVersion = update.Version.ToString();
                 _settings.Save();
                 _lastBalloonIsUpdate = true;
-                _tray.ShowBalloonTip(10000, "Actualización disponible",
-                    $"Cheddar v{update.Version} ya está disponible. Haz clic para ver las novedades.", ToolTipIcon.Info);
+                _tray.ShowBalloonTip(10000, L.T("Update available"),
+                    L.T("Cheddar v{0} is available. Click to see what's new.", update.Version), ToolTipIcon.Info);
             }
         });
     }

@@ -14,6 +14,7 @@
     <Product>Cheddar</Product>
     <Copyright>© 2026 Wachitugo · MIT</Copyright>
     <InvariantGlobalization>false</InvariantGlobalization>
-    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+    <!-- Idiomas de la UI (Strings.*.resx) y de los textos propios de WinForms incluidos en el exe. -->
+    <SatelliteResourceLanguages>es;pt-BR;zh-Hans</SatelliteResourceLanguages>
   </PropertyGroup>
 </Project>

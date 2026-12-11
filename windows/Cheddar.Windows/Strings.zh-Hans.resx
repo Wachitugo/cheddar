@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cheddar for Windows — zh-Hans. Keys are the English source text; see Localization.cs. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Cheddar is already running: look for it in the system tray, next to the clock (it may be under the ^ arrow)." xml:space="preserve"><value>Cheddar 已在运行：请在任务栏通知区域（时钟旁边，可能在 ^ 箭头里）查找。</value></data>
+  <data name="Low battery" xml:space="preserve"><value>电量低</value></data>
+  <data name="{0}: {1} % left. Plug it in to charge." xml:space="preserve"><value>{0}：剩余 {1}%。请连接充电。</value></data>
+  <data name="Cheddar · no supported mouse found" xml:space="preserve"><value>Cheddar · 未找到支持的鼠标</value></data>
+  <data name="🎉 Update available: v{0}" xml:space="preserve"><value>🎉 有可用更新：v{0}</value></data>
+  <data name="No supported mouse found" xml:space="preserve"><value>未找到支持的鼠标</value></data>
+  <data name="Mouse not listed? Report it…" xml:space="preserve"><value>鼠标未列出？报告给我们…</value></data>
+  <data name="charging ⚡" xml:space="preserve"><value>充电中 ⚡</value></data>
+  <data name="asleep" xml:space="preserve"><value>休眠中</value></data>
+  <data name="Experimental" xml:space="preserve"><value>实验性</value></data>
+  <data name="Verified" xml:space="preserve"><value>已验证</value></data>
+  <data name="Last reading: {0}" xml:space="preserve"><value>上次读数：{0}</value></data>
+  <data name="Refresh now" xml:space="preserve"><value>立即刷新</value></data>
+  <data name="Measure DPI…" xml:space="preserve"><value>测量 DPI…</value></data>
+  <data name="Measure polling rate…" xml:space="preserve"><value>测量回报率…</value></data>
+  <data name="Preferences…" xml:space="preserve"><value>偏好设置…</value></data>
+  <data name="Check for updates…" xml:space="preserve"><value>检查更新…</value></data>
+  <data name="About Cheddar (beta)" xml:space="preserve"><value>关于 Cheddar（测试版）</value></data>
+  <data name="Quit" xml:space="preserve"><value>退出</value></data>
+  <data name="Couldn't check for updates.&#10;&#10;{0}" xml:space="preserve"><value>无法检查更新。
+
+{0}</value></data>
+  <data name="You have the latest version (v{0})." xml:space="preserve"><value>你使用的是最新版本（v{0}）。</value></data>
+  <data name="Update available" xml:space="preserve"><value>有可用更新</value></data>
+  <data name="Cheddar v{0} is available. Click to see what's new." xml:space="preserve"><value>Cheddar v{0} 已发布，点击查看新功能。</value></data>
+  <data name="Measure DPI — Cheddar" xml:space="preserve"><value>测量 DPI — Cheddar</value></data>
+  <data name="Measure DPI" xml:space="preserve"><value>测量 DPI</value></data>
+  <data name="1. Place a ruler next to the mouse.  2. Press Start.  3. Slide the mouse in a straight line for the chosen distance.  4. Press Finish (or Enter). Take 3 measurements for a reliable average." xml:space="preserve"><value>1. 在鼠标旁放一把尺子。 2. 点击“开始”。 3. 沿直线将鼠标滑动所选距离。 4. 点击“完成”（或按 Enter）。测量 3 次可得到可靠的平均值。</value></data>
+  <data name="Whichever mouse moves" xml:space="preserve"><value>任意移动的鼠标</value></data>
+  <data name="Mouse" xml:space="preserve"><value>鼠标</value></data>
+  <data name="Mouse:" xml:space="preserve"><value>鼠标：</value></data>
+  <data name="Distance:" xml:space="preserve"><value>距离：</value></data>
+  <data name="Start" xml:space="preserve"><value>开始</value></data>
+  <data name="Clear measurements" xml:space="preserve"><value>清除测量结果</value></data>
+  <data name="Only measures: it doesn't change the mouse's DPI. Keep the mouse straight; angle snapping or motion sync can vary the result by ±3 %." xml:space="preserve"><value>仅测量，不会更改鼠标 DPI。请保持鼠标走直线；直线修正或 Motion Sync 可能导致 ±3% 的误差。</value></data>
+  <data name="Finish" xml:space="preserve"><value>完成</value></data>
+  <data name="Measuring… slide the mouse and press Finish." xml:space="preserve"><value>正在测量…滑动鼠标后点击“完成”。</value></data>
+  <data name="Counts: X = {0}, Y = {1}" xml:space="preserve"><value>计数：X = {0}，Y = {1}</value></data>
+  <data name="Measuring…  X = {0}   Y = {1}" xml:space="preserve"><value>正在测量…  X = {0}   Y = {1}</value></data>
+  <data name="No movement" xml:space="preserve"><value>无移动</value></data>
+  <data name="Last: {0} DPI · Measurements: {1} · Exact average: {2}" xml:space="preserve"><value>上次：{0} DPI · 测量次数：{1} · 精确平均值：{2}</value></data>
+  <data name="⚠ Measurements differ by more than 5 %: repeat with a straighter movement." xml:space="preserve"><value>⚠ 测量结果相差超过 5%：请以更直的轨迹重新测量。</value></data>
+  <data name="Measure polling rate — Cheddar" xml:space="preserve"><value>测量回报率 — Cheddar</value></data>
+  <data name="Measure polling rate" xml:space="preserve"><value>测量回报率</value></data>
+  <data name="How many times per second the mouse reports its position to the PC. Press Start and move the mouse in fast circles for 3 seconds." xml:space="preserve"><value>鼠标每秒向电脑报告位置的次数。点击“开始”，然后快速画圈移动鼠标 3 秒。</value></data>
+  <data name="It's an estimate: Windows delivers reports with some delay. Many wireless mice are limited to 1000 Hz. Only measures; it changes nothing." xml:space="preserve"><value>这是估计值：Windows 传递报告会有一定延迟。许多无线鼠标限制在 1000 Hz。仅测量，不会更改任何设置。</value></data>
+  <data name="Move the mouse in circles…  {0}" xml:space="preserve"><value>画圈移动鼠标…  {0}</value></data>
+  <data name="Repeat" xml:space="preserve"><value>重复</value></data>
+  <data name="Not enough movement was received. Repeat while moving the mouse continuously." xml:space="preserve"><value>接收到的移动不足。请持续移动鼠标后重试。</value></data>
+  <data name="Done." xml:space="preserve"><value>完成。</value></data>
+  <data name="Average {0} Hz · peak {1} Hz · {2} reports" xml:space="preserve"><value>平均 {0} Hz · 峰值 {1} Hz · {2} 个报告</value></data>
+  <data name="Update available — Cheddar" xml:space="preserve"><value>有可用更新 — Cheddar</value></data>
+  <data name="🎉 Cheddar v{0} is available" xml:space="preserve"><value>🎉 Cheddar v{0} 已发布</value></data>
+  <data name="You have v{0}. What's new:" xml:space="preserve"><value>你当前的版本是 v{0}。新功能：</value></data>
+  <data name="(This release has no notes.)" xml:space="preserve"><value>（此版本没有说明。）</value></data>
+  <data name="This release doesn't include the Windows zip yet: the release page will open." xml:space="preserve"><value>此版本尚未包含 Windows 压缩包，将打开发布页面。</value></data>
+  <data name="Open release page" xml:space="preserve"><value>打开发布页面</value></data>
+  <data name="Download" xml:space="preserve"><value>下载</value></data>
+  <data name="Later" xml:space="preserve"><value>稍后</value></data>
+  <data name="Skip this version" xml:space="preserve"><value>跳过此版本</value></data>
+  <data name="Cheddar Preferences" xml:space="preserve"><value>Cheddar 偏好设置</value></data>
+  <data name="Preferences" xml:space="preserve"><value>偏好设置</value></data>
+  <data name="Cheddar for Windows v{0} (beta)" xml:space="preserve"><value>Cheddar for Windows v{0}（测试版）</value></data>
+  <data name="General" xml:space="preserve"><value>通用</value></data>
+  <data name="Read the battery every" xml:space="preserve"><value>电量读取间隔</value></data>
+  <data name="Show the percentage in the icon (instead of the filling mouse)" xml:space="preserve"><value>在图标中显示百分比（而不是填充的鼠标）</value></data>
+  <data name="Open Cheddar when Windows starts" xml:space="preserve"><value>Windows 启动时打开 Cheddar</value></data>
+  <data name="Language:" xml:space="preserve"><value>语言：</value></data>
+  <data name="Automatic (Windows)" xml:space="preserve"><value>自动（跟随 Windows）</value></data>
+  <data name="Restart Cheddar" xml:space="preserve"><value>重新启动 Cheddar</value></data>
+  <data name="Restart Cheddar to apply the new language." xml:space="preserve"><value>重新启动 Cheddar 以应用新语言。</value></data>
+  <data name="Warn and turn the icon red at" xml:space="preserve"><value>电量低于</value></data>
+  <data name="% or less" xml:space="preserve"><value>% 时提醒并将图标变红</value></data>
+  <data name="Show a Windows notification" xml:space="preserve"><value>显示 Windows 通知</value></data>
+  <data name="Devices" xml:space="preserve"><value>设备</value></data>
+  <data name="Brand" xml:space="preserve"><value>品牌</value></data>
+  <data name="Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Show in the icon:" xml:space="preserve"><value>图标显示：</value></data>
+  <data name="Use experimental drivers (not tested on hardware)" xml:space="preserve"><value>使用实验性驱动（未经硬件测试）</value></data>
+  <data name="Drivers only read the battery: they never change the mouse's settings." xml:space="preserve"><value>驱动只读取电量，绝不会更改鼠标设置。</value></data>
+  <data name="Updates" xml:space="preserve"><value>更新</value></data>
+  <data name="Check for updates automatically (once a day)" xml:space="preserve"><value>自动检查更新（每天一次）</value></data>
+  <data name="Check now" xml:space="preserve"><value>立即检查</value></data>
+  <data name="GitHub repository" xml:space="preserve"><value>GitHub 仓库</value></data>
+  <data name="Support the project ☕" xml:space="preserve"><value>支持本项目 ☕</value></data>
+  <data name="Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="(no supported mouse)" xml:space="preserve"><value>（没有支持的鼠标）</value></data>
+  <data name="Automatic (lowest battery)" xml:space="preserve"><value>自动（电量最低的）</value></data>
+  <data name="Last checked: {0}" xml:space="preserve"><value>上次检查：{0}</value></data>
+  <data name="Not checked yet" xml:space="preserve"><value>尚未检查</value></data>
+</root>

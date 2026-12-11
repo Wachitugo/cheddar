@@ -46,7 +46,7 @@ internal static class CommandLine
             RestoreConsole();
             if (_ownConsole)
             {
-                Console.Write("\nPulsa Enter para cerrar…");
+                Console.Write("\nPress Enter to close…");
                 Console.ReadLine();
             }
         }
@@ -55,7 +55,7 @@ internal static class CommandLine
     private static int Dispatch(string[] args, List<string> arguments)
     {
         if (arguments.Contains("--help") || arguments.Contains("-h") || arguments.Contains("/?")) return Help();
-        if (arguments.Contains("--version")) { Console.WriteLine($"Cheddar para Windows v{UpdateChecker.CurrentVersion}"); return 0; }
+        if (arguments.Contains("--version")) { Console.WriteLine($"Cheddar for Windows v{UpdateChecker.CurrentVersion}"); return 0; }
         if (arguments.Contains("--list")) return List();
         if (arguments.Contains("--print")) return Print();
         var dpiIndex = arguments.IndexOf("--measure-dpi");
@@ -66,7 +66,7 @@ internal static class CommandLine
             return MeasureDpi(cm);
         }
         if (arguments.Contains("--measure-polling")) return MeasurePolling();
-        Console.Error.WriteLine($"Opción desconocida: {string.Join(' ', args)}");
+        Console.Error.WriteLine($"Unknown option: {string.Join(' ', args)}");
         Help();
         return 2;
     }
@@ -74,40 +74,40 @@ internal static class CommandLine
     private static int Help()
     {
         Console.WriteLine($"""
-            Cheddar para Windows v{UpdateChecker.CurrentVersion} (beta) - modo terminal
+            Cheddar for Windows v{UpdateChecker.CurrentVersion} (beta) - terminal mode
 
-            Uso: Cheddar.exe [opción]
-              (sin opción)         Abre la app en la bandeja del sistema
-              --print              Lee la batería de todos los mouses compatibles
-              --list               Lista todas las colecciones HID conectadas (para reportar mouses nuevos)
-              --measure-dpi [cm]   Mide el DPI deslizando el mouse [cm] (10 por defecto); abre su propia ventana
-              --measure-polling    Mide el polling rate (mueve el mouse en círculos 3 s); abre su propia ventana
-              --version            Muestra la versión
-              --help               Muestra esta ayuda
+            Usage: Cheddar.exe [option]
+              (no option)          Open the app in the system tray
+              --print              Read the battery of every supported mouse
+              --list               List every connected HID collection (to report new mice)
+              --measure-dpi [cm]   Measure DPI by sliding the mouse [cm] (default 10); opens its own window
+              --measure-polling    Measure the polling rate (move the mouse in circles for 3 s); opens its own window
+              --version            Show the version
+              --help               Show this help
 
-            Consejo: para que la terminal espere la salida usa
+            Tip: to make the terminal wait for the output use
               cmd:         Cheddar.exe --print | more
               PowerShell:  .\Cheddar.exe --print | Out-Host
 
-            Más información: https://github.com/Wachitugo/cheddar
+            More information: https://github.com/Wachitugo/cheddar
             """);
         return 0;
     }
 
     private static int List()
     {
-        Console.WriteLine($"{"VID:PID",-10} {"Página:Uso",-11} {"In/Out/Feat",-12} {"IDs",-5} {"Transporte",-13} {"Driver",-24} Producto");
+        Console.WriteLine($"{"VID:PID",-10} {"Page:Usage",-11} {"In/Out/Feat",-12} {"IDs",-5} {"Transport",-13} {"Driver",-24} Product");
         foreach (var info in DeviceManager.AllDevices())
         {
             var driver = DriverRegistry.DriverFor(info, includeExperimental: true);
             var page = $"{info.UsagePage:X4}:{info.Usage:X4}";
             var sizes = $"{info.MaxInputReportSize}/{info.MaxOutputReportSize}/{info.MaxFeatureReportSize}";
             var ids = $"{(info.InputUsesReportIds ? "I" : "-")}{(info.OutputUsesReportIds ? "O" : "-")}{(info.FeatureUsesReportIds ? "F" : "-")}";
-            var name = string.IsNullOrEmpty(info.Product) ? "(sin nombre)" : info.Product;
+            var name = string.IsNullOrEmpty(info.Product) ? "(unnamed)" : info.Product;
             Console.WriteLine($"{info.VidPid,-10} {page,-11} {sizes,-12} {ids,-5} {info.Transport,-13} {driver?.Id ?? "-",-24} {name}");
         }
         Console.WriteLine();
-        Console.WriteLine("Tamaños en bytes incluyendo el byte de report ID de Windows. IDs: I/O/F = el report usa IDs.");
+        Console.WriteLine("Sizes in bytes, including the Windows report ID byte. IDs: I/O/F = the report uses IDs.");
         return 0;
     }
 
@@ -117,7 +117,7 @@ internal static class CommandLine
         var mice = manager.Detect();
         if (mice.Count == 0)
         {
-            Console.WriteLine("No se encontró ningún mouse compatible. Ejecuta --list y repórtalo en GitHub.");
+            Console.WriteLine("No supported mouse found. Run --list and report it on GitHub.");
             return 1;
         }
         foreach (var mouse in mice)
@@ -128,8 +128,8 @@ internal static class CommandLine
             catch (Exception e) { Console.WriteLine($"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}): error {e.Message}"); continue; }
             var elapsed = (DateTime.Now - started).TotalSeconds;
             var text = reading is null
-                ? "sin lectura (¿mouse dormido o apagado?)"
-                : $"{reading.Percent}%{(reading.Charging == true ? " (cargando)" : "")}{(reading.DeviceName is { } n ? $" - {n}" : "")}";
+                ? "no reading (mouse asleep or off?)"
+                : $"{reading.Percent}%{(reading.Charging == true ? " (charging)" : "")}{(reading.DeviceName is { } n ? $" - {n}" : "")}";
             Console.WriteLine($"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}, driver {mouse.DriverId}): {text}  [{elapsed:0.00} s]");
         }
         return 0;
@@ -137,28 +137,28 @@ internal static class CommandLine
 
     private static int MeasureDpi(double centimeters)
     {
-        if (centimeters <= 0) { Console.WriteLine("La distancia debe ser mayor que 0."); return 2; }
-        Console.Write("Pon una regla junto al mouse. Pulsa Enter para empezar...");
+        if (centimeters <= 0) { Console.WriteLine("The distance must be greater than 0."); return 2; }
+        Console.Write("Place a ruler next to the mouse. Press Enter to start...");
         Console.ReadLine();
         using var monitor = new RawMouseMonitor();
         monitor.Start();
-        Console.Write($"Midiendo: desliza el mouse {centimeters} cm en línea recta y pulsa Enter...");
+        Console.Write($"Measuring: slide the mouse {centimeters.ToString(System.Globalization.CultureInfo.InvariantCulture)} cm in a straight line and press Enter...");
         Console.ReadLine();
         var (x, y) = monitor.Sums();
         monitor.Stop();
-        Console.WriteLine($"Cuentas: X = {x}, Y = {y}");
+        Console.WriteLine($"Counts: X = {x}, Y = {y}");
         if (DpiMath.Dpi(DpiMath.DominantCounts(x, y), centimeters, DistanceUnit.Centimeters) is not { } dpi)
         {
-            Console.WriteLine("No se registró movimiento.");
+            Console.WriteLine("No movement was recorded.");
             return 1;
         }
-        Console.WriteLine($"DPI ~ {DpiMath.Rounded(dpi)} (exacto: {dpi:0.0})");
+        Console.WriteLine($"DPI ~ {DpiMath.Rounded(dpi)} (exact: {dpi.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)})");
         return 0;
     }
 
     private static int MeasurePolling()
     {
-        Console.Write("Pulsa Enter y mueve el mouse en círculos durante 3 segundos...");
+        Console.Write("Press Enter and move the mouse in circles for 3 seconds...");
         Console.ReadLine();
         using var monitor = new RawMouseMonitor();
         monitor.Start();
@@ -167,10 +167,10 @@ internal static class CommandLine
         monitor.Stop();
         if (PollingMath.Analyze(times) is not { } result)
         {
-            Console.WriteLine("No se recibió suficiente movimiento.");
+            Console.WriteLine("Not enough movement was received.");
             return 1;
         }
-        Console.WriteLine($"Polling ~ {result.Nearest} Hz (promedio {result.Average:0} Hz, pico {result.Peak:0} Hz, {result.Samples} reports)");
+        Console.WriteLine($"Polling ~ {result.Nearest} Hz (average {result.Average:0} Hz, peak {result.Peak:0} Hz, {result.Samples} reports)");
         return 0;
     }
 

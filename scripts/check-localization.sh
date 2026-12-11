@@ -56,5 +56,20 @@ suspects+=$(grep -rnE '\b(Text|Button|Toggle|Label|Section|Picker|LabeledContent
     | grep -vE '\("(\\\(|≈ \\\()' || true)
 if [ -n "$suspects" ]; then echo "✗ Possibly unlocalized UI literals:"; echo "$suspects" | sed 's/^/    /'; fail=1; fi
 
+# Windows: every L.T("…") key must exist in Strings.resx and its three translations.
+WIN=windows/Cheddar.Windows
+grep -rhv '^\s*//' --include='*.cs' "$WIN" \
+    | perl -ne 'while (/\bL\.T\("((?:[^"\\]|\\.)*)"/g) { print "$1\n" }' | sort -u > "$tmp/win.used"
+for suffix in "" .es .pt-BR .zh-Hans; do
+    resx="$WIN/Strings$suffix.resx"
+    if [ ! -f "$resx" ]; then echo "✗ Missing $resx"; fail=1; continue; fi
+    perl -ne 'if (/<data name="((?:[^"])*)"/) { my $k = $1; $k =~ s/&#10;/\\n/g; $k =~ s/&quot;/\\"/g; $k =~ s/&lt;/</g; $k =~ s/&gt;/>/g; $k =~ s/&amp;/&/g; print "$k\n" }' "$resx" | sort -u > "$tmp/win$suffix.keys"
+    missing=$(comm -23 "$tmp/win.used" "$tmp/win$suffix.keys")
+    if [ -n "$missing" ]; then echo "✗ Windows$suffix: keys missing from $resx:"; echo "$missing" | sed 's/^/    /'; fail=1; fi
+done
+# Status titles come from Cheddar.Core (English) and are translated with L.T(status.Title()).
+win_suspects=$(grep -rnE '"[^"]*[áéíóúñ¿¡][^"]*"' --include='*.cs' windows | grep -v '///' | grep -vE ':[0-9]+:\s*//' | grep -v 'Español' || true)
+if [ -n "$win_suspects" ]; then echo "✗ Windows: Spanish literals outside resources:"; echo "$win_suspects" | sed 's/^/    /'; fail=1; fi
+
 if [ "$fail" -ne 0 ]; then exit 1; fi
-echo "✓ Localization OK: $(wc -l < "$tmp/used" | tr -d ' ') keys × ${#LANGS[@]} languages"
+echo "✓ Localization OK: macOS $(wc -l < "$tmp/used" | tr -d ' ') keys, Windows $(wc -l < "$tmp/win.used" | tr -d ' ') keys × ${#LANGS[@]} languages"
