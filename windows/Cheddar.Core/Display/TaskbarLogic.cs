@@ -1,0 +1,126 @@
+using System.Drawing;
+
+namespace Cheddar.Core.Display;
+
+/// <summary>Battery level bands shared by the tray icon, the taskbar button and the taskbar widget.</summary>
+public enum BatteryBand { Unknown, Low, Medium, High }
+
+/// <summary>Taskbar edge of the screen (values match <c>ABE_*</c> from <c>SHAppBarMessage</c>).</summary>
+public enum TaskbarEdge { Left = 0, Top = 1, Right = 2, Bottom = 3 }
+
+/// <summary>Taskbar button progress state (values match <c>TBPFLAG</c> of <c>ITaskbarList3</c>).</summary>
+public enum TaskbarProgressState { None = 0, Indeterminate = 1, Normal = 2, Error = 4, Paused = 8 }
+
+/// <summary>Where the experimental widget sits on the taskbar.</summary>
+public enum WidgetPosition { NextToTray = 0, StartOfTaskbar = 1 }
+
+/// <summary>Pure decisions behind the taskbar features (no Win32 calls, so they are unit-tested).</summary>
+public static class TaskbarLogic
+{
+    /// <summary>Low at or below the threshold, medium up to twice the threshold, high above.</summary>
+    public static BatteryBand Band(int? percent, int threshold)
+    {
+        if (percent is not { } p) return BatteryBand.Unknown;
+        if (p <= threshold) return BatteryBand.Low;
+        if (p <= threshold * 2) return BatteryBand.Medium;
+        return BatteryBand.High;
+    }
+
+    /// <summary>Taskbar button progress: green (normal), yellow (paused) or red (error), filled to the percentage.</summary>
+    public static (TaskbarProgressState State, int Value) Progress(int? percent, int threshold)
+    {
+        if (percent is not { } p) return (TaskbarProgressState.None, 0);
+        var value = Math.Clamp(p, 0, 100);
+        // A 0 % bar is invisible: keep a sliver so the red state can be seen.
+        var shown = Math.Max(value, 3);
+        return Band(p, threshold) switch
+        {
+            BatteryBand.Low => (TaskbarProgressState.Error, shown),
+            BatteryBand.Medium => (TaskbarProgressState.Paused, shown),
+            _ => (TaskbarProgressState.Normal, shown),
+        };
+    }
+
+    /// <summary>Digits drawn in the tray icon and the overlay badge (0…100, never "99+").</summary>
+    public static string IconText(int percent) => Math.Clamp(percent, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Small icon size for a DPI (<c>SM_CXSMICON</c> is 16 px at 96 DPI).</summary>
+    public static int IconSizeForDpi(int dpi) => Math.Max(16, (int)Math.Round(16 * Math.Max(96, dpi) / 96.0));
+
+    /// <summary>Taskbar edge inferred from its rectangle when <c>ABM_GETTASKBARPOS</c> is not available.</summary>
+    public static TaskbarEdge InferEdge(Rectangle taskbar, Rectangle screen)
+    {
+        if (taskbar.Width >= taskbar.Height)
+            return taskbar.Top - screen.Top < screen.Bottom - taskbar.Bottom ? TaskbarEdge.Top : TaskbarEdge.Bottom;
+        return taskbar.Left - screen.Left < screen.Right - taskbar.Right ? TaskbarEdge.Left : TaskbarEdge.Right;
+    }
+
+    public static bool IsHorizontal(TaskbarEdge edge) => edge is TaskbarEdge.Top or TaskbarEdge.Bottom;
+
+    /// <summary>
+    /// Widget rectangle on the taskbar. On a horizontal taskbar it is vertically centered and placed just
+    /// before the notification area (or at the start of the bar); on a vertical one it is horizontally
+    /// centered and placed just above the notification area (or at the top). The result is clamped to the bar.
+    /// </summary>
+    /// <param name="tray">Notification area rectangle; empty when unknown (the end of the bar is used).</param>
+    public static Rectangle WidgetBounds(TaskbarEdge edge, Rectangle taskbar, Rectangle tray, Size widget, WidgetPosition position, int margin)
+    {
+        if (IsHorizontal(edge))
+        {
+            var trayLeft = tray.IsEmpty ? taskbar.Right : Math.Clamp(tray.Left, taskbar.Left, taskbar.Right);
+            var x = position == WidgetPosition.StartOfTaskbar ? taskbar.Left + margin : trayLeft - margin - widget.Width;
+            var y = taskbar.Top + (taskbar.Height - widget.Height) / 2;
+            x = Math.Clamp(x, taskbar.Left, Math.Max(taskbar.Left, taskbar.Right - widget.Width));
+            return new Rectangle(x, y, widget.Width, widget.Height);
+        }
+        var trayTop = tray.IsEmpty ? taskbar.Bottom : Math.Clamp(tray.Top, taskbar.Top, taskbar.Bottom);
+        var top = position == WidgetPosition.StartOfTaskbar ? taskbar.Top + margin : trayTop - margin - widget.Height;
+        var left = taskbar.Left + (taskbar.Width - widget.Width) / 2;
+        top = Math.Clamp(top, taskbar.Top, Math.Max(taskbar.Top, taskbar.Bottom - widget.Height));
+        return new Rectangle(left, top, widget.Width, widget.Height);
+    }
+
+    /// <summary>Widget size: wide and short on a horizontal taskbar, square-ish on a vertical one.</summary>
+    public static Size WidgetSize(TaskbarEdge edge, Rectangle taskbar, int dpi)
+    {
+        var scale = Math.Max(96, dpi) / 96f;
+        if (IsHorizontal(edge))
+        {
+            var height = Math.Min(taskbar.Height, (int)Math.Round(32 * scale));
+            return new Size((int)Math.Round(76 * scale), Math.Max(16, height));
+        }
+        var width = Math.Min(taskbar.Width, (int)Math.Round(56 * scale));
+        return new Size(Math.Max(24, width), (int)Math.Round(44 * scale));
+    }
+
+    /// <summary>An auto-hidden taskbar slid off screen: less than half of it is on the monitor.</summary>
+    public static bool IsTaskbarHidden(Rectangle taskbar, Rectangle monitor)
+    {
+        if (taskbar.Width <= 0 || taskbar.Height <= 0) return true;
+        var visible = Rectangle.Intersect(taskbar, monitor);
+        long area = (long)taskbar.Width * taskbar.Height;
+        long shown = (long)Math.Max(0, visible.Width) * Math.Max(0, visible.Height);
+        return shown * 2 < area;
+    }
+
+    /// <summary><c>SHQueryUserNotificationState</c>: busy (2), Direct3D full screen (3) and presentation mode (4) hide the widget.</summary>
+    public static bool IsFullscreenState(int quns) => quns is 2 or 3 or 4;
+
+    public static bool ShouldShowWidget(bool enabled, bool taskbarFound, bool taskbarHidden, bool fullscreen) =>
+        enabled && taskbarFound && !taskbarHidden && !fullscreen;
+
+    /// <summary>
+    /// The tray icon is in the overflow (behind "^") when <c>Shell_NotifyIconGetRect</c> fails or returns a
+    /// rectangle that is not on the taskbar.
+    /// </summary>
+    public static bool IsIconHidden(bool rectFound, Rectangle icon, Rectangle taskbar)
+    {
+        if (!rectFound || icon.Width <= 0 || icon.Height <= 0 || taskbar.IsEmpty) return true;
+        var overlap = Rectangle.Intersect(icon, taskbar);
+        return overlap.Width * 2 < icon.Width || overlap.Height * 2 < icon.Height;
+    }
+
+    /// <summary>Show the "pin the icon" guide only when the icon is enabled, hidden in the overflow and not dismissed.</summary>
+    public static bool ShouldShowPinGuide(bool trayIconEnabled, bool iconHidden, bool dismissed) =>
+        trayIconEnabled && iconHidden && !dismissed;
+}
