@@ -590,8 +590,11 @@ internal sealed class MainForm : Form
 
         // Taskbar
         page.Controls.Add(SectionTitle(L.T("Taskbar")));
+        var startAvailable = Shell.StartPositionAvailable();
         var widgetPosition = MakeCombo([L.T("Next to the notification area"), L.T("Start of the taskbar")],
-            Math.Clamp(s.TaskbarWidgetPosition, 0, 1), 240, i => Change(() => s.TaskbarWidgetPosition = i));
+            startAvailable ? Math.Clamp(s.TaskbarWidgetPosition, 0, 1) : 0, 240, i => Change(() => s.TaskbarWidgetPosition = i));
+        // Left-aligned icons (or Windows 10) leave no free space at the start of the bar.
+        widgetPosition.Enabled = startAvailable;
         page.Controls.Add(NewCard(
             new SettingRow(_theme, L.T("Pin the icon so it's always visible"),
                 L.T("Windows hides new tray icons behind the ^ arrow."),
@@ -600,9 +603,12 @@ internal sealed class MainForm : Form
                 L.T("A colored progress bar and a badge with the percentage, while the window is open or minimized."),
                 MakeToggle(s.ShowOnTaskbarButton, v => Change(() => s.ShowOnTaskbarButton = v))),
             new SettingRow(_theme, L.T("Battery widget on the taskbar (experimental)"),
-                L.T("Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps and may overlap other icons."),
+                L.T("Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps."),
                 MakeToggle(s.TaskbarWidget, v => Change(() => s.TaskbarWidget = v))),
-            new SettingRow(_theme, L.T("Widget position"), null, widgetPosition)));
+            new SettingRow(_theme, L.T("Widget position"),
+                startAvailable ? L.T("If there's no free space, the widget hides instead of covering other buttons.")
+                    : L.T("“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons."),
+                widgetPosition)));
 
         // Low battery
         page.Controls.Add(SectionTitle(L.T("Low battery")));

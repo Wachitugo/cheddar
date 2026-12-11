@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-11
+
+### Changed
+- 🧪 Windows: the taskbar widget's **Start of the taskbar** position is only offered when the taskbar icons are centered (Windows 11); with left-aligned icons (or on Windows 10) there is no free space there, so it uses **Next to the notification area**.
+
+### Fixed
+- 🧪 Windows: the taskbar widget's text was far bigger than the taskbar clock. It now uses the clock's font and size (9 pt, scaled once by the taskbar's DPI), a 16 px mouse and is only as wide as its content.
+- 🧪 Windows: the taskbar widget could be drawn over the Start button and app icons. It now reads the taskbar buttons (UI Automation) and hides instead of covering Start, search, app or tray buttons; the tray icon and the taskbar button keep showing the battery.
+
 ## [1.3.0] - 2026-12-11
 
 ### Added
@@ -132,7 +141,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Command-line mode: `--print`, `--list` and `--help`.
 - Parser and timeout tests (`make test`), generated previews (`make previews`), CI on GitHub Actions and protocol documentation.
 
-[Unreleased]: https://github.com/Wachitugo/cheddar/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/Wachitugo/cheddar/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/Wachitugo/cheddar/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/Wachitugo/cheddar/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Wachitugo/cheddar/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Wachitugo/cheddar/compare/v1.1.0...v1.2.0

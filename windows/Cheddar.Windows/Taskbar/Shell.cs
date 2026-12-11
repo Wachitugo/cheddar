@@ -141,6 +141,26 @@ internal static class Shell
         return hwnd != IntPtr.Zero;
     }
 
+    /// <summary>Windows 11 (build 22000+): the taskbar icons can be centered.</summary>
+    public static bool IsWindows11 => Environment.OSVersion.Version.Build >= 22000;
+
+    /// <summary><c>TaskbarAl</c>: 0 = left-aligned icons, 1 = centered (the Windows 11 default when missing).</summary>
+    public static int? TaskbarAlignment()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced");
+            return key?.GetValue("TaskbarAl") is int value ? value : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Whether the widget can sit at the start of the taskbar (free space only with centered icons).</summary>
+    public static bool StartPositionAvailable() => TaskbarLogic.StartPositionAvailable(IsWindows11, TaskbarAlignment());
+
     public static void OpenTaskbarSettings() => TrayApp.Open("ms-settings:taskbar");
 
     // ---- Win32 ----

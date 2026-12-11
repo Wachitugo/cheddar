@@ -79,30 +79,110 @@ public class TaskbarTests
         Assert.Equal(3, (int)TaskbarEdge.Bottom);
     }
 
-    [Fact]
-    public void WidgetSitsBeforeTheTrayOnABottomTaskbar()
+    private static readonly Rectangle Bar = new(0, 1032, 1920, 48);
+    private static readonly Size Small = new(60, 28);
+
+    [Theory]
+    [InlineData(96, 12f, 16)]
+    [InlineData(120, 15f, 20)]
+    [InlineData(144, 18f, 24)]
+    public void WidgetTextIsTheClockSizeAtEachScale(int dpi, float fontPixels, int icon)
     {
-        var bar = new Rectangle(0, 1032, 1920, 48);
-        var tray = new Rectangle(1700, 1032, 220, 48);
-        var r = TaskbarLogic.WidgetBounds(TaskbarEdge.Bottom, bar, tray, new Size(76, 32), WidgetPosition.NextToTray, 8);
-        Assert.Equal(new Rectangle(1700 - 8 - 76, 1032 + 8, 76, 32), r);
-        Assert.True(bar.Contains(r));
+        // 9 pt like the taskbar clock, scaled once by the taskbar's DPI (not by the system DPI again).
+        Assert.Equal(fontPixels, TaskbarLogic.WidgetFontPixels(dpi));
+        Assert.Equal(icon, TaskbarLogic.WidgetIconPixels(dpi));
+    }
+
+    [Theory]
+    [InlineData(96)]
+    [InlineData(120)]
+    [InlineData(144)]
+    public void WidgetSizeIsContentPlusPaddingAndFitsTheBar(int dpi)
+    {
+        var bar = new Rectangle(0, 1080 - TaskbarLogic.Scale(48, dpi), 1920, TaskbarLogic.Scale(48, dpi));
+        var text = new Size(TaskbarLogic.Scale(28, dpi), TaskbarLogic.Scale(16, dpi));
+        var size = TaskbarLogic.WidgetSize(TaskbarEdge.Bottom, bar, dpi, text);
+        Assert.Equal(TaskbarLogic.Scale(6, dpi) * 2 + TaskbarLogic.Scale(16, dpi) + TaskbarLogic.Scale(4, dpi) + text.Width, size.Width);
+        Assert.True(size.Height <= bar.Height);
+        // About as wide as "100%" next to a mouse: far smaller than the old 76 × 32 at 100 %.
+        Assert.True(size.Width <= TaskbarLogic.Scale(70, dpi));
     }
 
     [Fact]
-    public void WidgetAtTheStartOfATopTaskbar()
+    public void WidgetSizeNeverExceedsAThinBar()
     {
-        var bar = new Rectangle(0, 0, 1920, 40);
-        var r = TaskbarLogic.WidgetBounds(TaskbarEdge.Top, bar, Rectangle.Empty, new Size(76, 32), WidgetPosition.StartOfTaskbar, 8);
-        Assert.Equal(new Rectangle(8, 4, 76, 32), r);
+        var thin = new Rectangle(0, 1050, 1920, 20);
+        Assert.Equal(20, TaskbarLogic.WidgetSize(TaskbarEdge.Bottom, thin, 96, new Size(28, 16)).Height);
+    }
+
+    [Fact]
+    public void WidgetSitsJustBeforeTheTray()
+    {
+        var tray = new Rectangle(1700, 1032, 220, 48);
+        var r = TaskbarLogic.PlaceWidget(TaskbarEdge.Bottom, Bar, tray, [], Small, WidgetPosition.NextToTray, Rectangle.Empty, 8);
+        Assert.Equal(new Rectangle(1700 - 8 - 60, 1032 + 10, 60, 28), r!.Value);
     }
 
     [Fact]
     public void WidgetWithoutTrayUsesTheEndOfTheBar()
     {
-        var bar = new Rectangle(0, 1032, 1920, 48);
-        var r = TaskbarLogic.WidgetBounds(TaskbarEdge.Bottom, bar, Rectangle.Empty, new Size(76, 32), WidgetPosition.NextToTray, 8);
-        Assert.Equal(1920 - 8 - 76, r.X);
+        var r = TaskbarLogic.PlaceWidget(TaskbarEdge.Bottom, Bar, Rectangle.Empty, [], Small, WidgetPosition.NextToTray, Rectangle.Empty, 8);
+        Assert.Equal(1920 - 8 - 60, r!.Value.X);
+    }
+
+    [Fact]
+    public void WidgetHidesWhenAppButtonsReachTheTray()
+    {
+        // Left-aligned bar full of apps: the last app button ends right before the tray.
+        var tray = new Rectangle(1700, 1032, 220, 48);
+        var apps = Enumerable.Range(0, 40).Select(i => new Rectangle(i * 42, 1036, 40, 40)).ToList();
+        Assert.Null(TaskbarLogic.PlaceWidget(TaskbarEdge.Bottom, Bar, tray, apps, Small, WidgetPosition.NextToTray, Rectangle.Empty, 8));
+    }
+
+    [Fact]
+    public void WidgetFitsWhenAppsLeaveRoomBeforeTheTray()
+    {
+        var tray = new Rectangle(1700, 1032, 220, 48);
+        var apps = Enumerable.Range(0, 10).Select(i => new Rectangle(i * 42, 1036, 40, 40)).ToList();
+        Assert.NotNull(TaskbarLogic.PlaceWidget(TaskbarEdge.Bottom, Bar, tray, apps, Small, WidgetPosition.NextToTray, Rectangle.Empty, 8));
+    }
+
+    [Fact]
+    public void StartPositionOnALeftAlignedBarWouldCoverStartSoItHides()
+    {
+        // Windows 11 left-aligned: Start is the first button at the left edge (the user's report).
+        var start = new Rectangle(12, 1036, 40, 40);
+        Assert.Null(TaskbarLogic.PlaceWidget(TaskbarEdge.Bottom, Bar, Rectangle.Empty, [start], Small, WidgetPosition.StartOfTaskbar, Rectangle.Empty, 8));
+    }
+
+    [Fact]
+    public void StartPositionOnACenteredBarGoesAfterTheWidgetsButton()
+    {
+        var widgets = new Rectangle(0, 1032, 160, 48);
+        var start = new Rectangle(780, 1036, 40, 40);
+        var r = TaskbarLogic.PlaceWidget(TaskbarEdge.Bottom, Bar, Rectangle.Empty, [widgets, start], Small, WidgetPosition.StartOfTaskbar, widgets, 8);
+        Assert.Equal(160 + 8, r!.Value.X);
+        Assert.False(r.Value.IntersectsWith(start));
+    }
+
+    [Fact]
+    public void StartPositionHidesWhenCenteredAppsReachTheWidgetsButton()
+    {
+        var widgets = new Rectangle(0, 1032, 160, 48);
+        var apps = Enumerable.Range(0, 40).Select(i => new Rectangle(170 + i * 42, 1036, 40, 40)).ToList();
+        Assert.Null(TaskbarLogic.PlaceWidget(TaskbarEdge.Bottom, Bar, Rectangle.Empty, [widgets, .. apps], Small, WidgetPosition.StartOfTaskbar, widgets, 8));
+    }
+
+    [Theory]
+    [InlineData(true, null, true)]   // Windows 11 default: centered
+    [InlineData(true, 1, true)]
+    [InlineData(true, 0, false)]     // left-aligned
+    [InlineData(false, null, false)] // Windows 10
+    public void StartPositionNeedsCenteredIcons(bool windows11, int? alignment, bool expected)
+    {
+        Assert.Equal(expected, TaskbarLogic.StartPositionAvailable(windows11, alignment));
+        Assert.Equal(expected ? WidgetPosition.StartOfTaskbar : WidgetPosition.NextToTray,
+            TaskbarLogic.EffectivePosition(WidgetPosition.StartOfTaskbar, expected));
     }
 
     [Theory]
@@ -112,29 +192,18 @@ public class TaskbarTests
     {
         var bar = new Rectangle(x, 0, 62, 1080);
         var tray = new Rectangle(x, 900, 62, 180);
-        var size = TaskbarLogic.WidgetSize(edge, bar, 96);
-        var r = TaskbarLogic.WidgetBounds(edge, bar, tray, size, WidgetPosition.NextToTray, 8);
-        Assert.Equal(900 - 8 - size.Height, r.Y);
-        Assert.True(bar.Contains(r));
+        var size = TaskbarLogic.WidgetSize(edge, bar, 96, new Size(28, 16));
+        var r = TaskbarLogic.PlaceWidget(edge, bar, tray, [], size, WidgetPosition.NextToTray, Rectangle.Empty, 8);
+        Assert.Equal(900 - 8 - size.Height, r!.Value.Y);
+        Assert.True(bar.Contains(r.Value));
     }
 
     [Fact]
-    public void WidgetIsClampedToTheBar()
+    public void WidgetThatDoesNotFitTheBarHides()
     {
-        var bar = new Rectangle(0, 1032, 100, 48);
-        var tray = new Rectangle(10, 1032, 90, 48);
-        var r = TaskbarLogic.WidgetBounds(TaskbarEdge.Bottom, bar, tray, new Size(76, 32), WidgetPosition.NextToTray, 8);
-        Assert.True(r.X >= bar.Left && r.Right <= bar.Right);
-    }
-
-    [Fact]
-    public void WidgetSizeScalesWithDpiAndFitsTheBar()
-    {
-        var bar = new Rectangle(0, 1032, 1920, 48);
-        Assert.Equal(new Size(76, 32), TaskbarLogic.WidgetSize(TaskbarEdge.Bottom, bar, 96));
-        Assert.Equal(new Size(114, 48), TaskbarLogic.WidgetSize(TaskbarEdge.Bottom, bar, 144));
-        var thin = new Rectangle(0, 1050, 1920, 30);
-        Assert.Equal(30, TaskbarLogic.WidgetSize(TaskbarEdge.Bottom, thin, 96).Height);
+        var bar = new Rectangle(0, 1032, 50, 48);
+        var tray = new Rectangle(10, 1032, 40, 48);
+        Assert.Null(TaskbarLogic.PlaceWidget(TaskbarEdge.Bottom, bar, tray, [], Small, WidgetPosition.NextToTray, Rectangle.Empty, 8));
     }
 
     [Fact]

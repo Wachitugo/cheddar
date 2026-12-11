@@ -182,7 +182,7 @@ The window has a sidebar with **Devices** (one card per mouse with its battery, 
 
 **Always in sight:** the battery shows on Cheddar's taskbar button (colored bar + badge) and in the tray icon. If Windows hides the icon behind **^**, Cheddar shows how to pin it. There's also an experimental widget drawn on the taskbar (Preferences → Taskbar).
 
-<p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="Battery on the Windows taskbar: badge on the Cheddar button and the experimental widget"></p>
+<p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="The experimental battery widget next to the notification area, the same size as the taskbar clock"></p>
 
 1. Download the installer: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) or [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows on ARM).
 2. Open it. If **"Windows protected your PC"** (SmartScreen) appears, click **More info → Run anyway**: Cheddar doesn't have a paid Microsoft signature yet.

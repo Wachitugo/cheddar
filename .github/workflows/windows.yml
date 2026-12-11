@@ -170,6 +170,8 @@ jobs:
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
             public static Rectangle Taskbar() { RECT r; GetWindowRect(FindWindow("Shell_TrayWnd", null), out r); return Rectangle.FromLTRB(r.L, r.T, r.R, r.B); }
             public static bool Widget() { return FindWindow(null, "CheddarTaskbarWidget") != IntPtr.Zero; }
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            public static string WidgetState() { var h = FindWindow(null, "CheddarTaskbarWidget"); if (h == IntPtr.Zero) return "none"; RECT r; GetWindowRect(h, out r); return (IsWindowVisible(h) ? "visible " : "hidden ") + Rectangle.FromLTRB(r.L, r.T, r.R, r.B); }
             public static void Shot(Rectangle r, string path, int zoom) {
               using (var b = new Bitmap(r.Width, r.Height)) {
                 using (var g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, Point.Empty, r.Size);
@@ -239,6 +241,29 @@ jobs:
           if ($p.HasExited) { throw "Cheddar se cerró al reiniciar Explorer" }
           Shoot "after-explorer-restart"
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+
+          # Widget size and position with left-aligned and centered icons, at both positions (no overlap allowed).
+          $advanced = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
+          $env:CHEDDAR_DEMO_PERCENT = "37"
+          foreach ($align in 0, 1) {
+            Set-ItemProperty $advanced TaskbarAl $align -Type DWord
+            Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 4
+            if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+            Start-Sleep -Seconds 8
+            foreach ($pos in 0, 1) {
+              "{ ""TaskbarWidget"": true, ""TaskbarWidgetPosition"": $pos, ""ShowSplash"": false, ""CloseToTaskbar"": true, ""PinGuideNotified"": true }" | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8
+              $p = Start-Process $exe -PassThru
+              Start-Sleep -Seconds 8
+              $p.CloseMainWindow() | Out-Null
+              Start-Sleep -Seconds 4
+              Write-Host "TaskbarAl=$align posición=$pos widget: $([Bar]::WidgetState())"
+              Shoot "align$align-pos$pos"
+              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              Start-Sleep -Seconds 1
+            }
+          }
+          Remove-ItemProperty $advanced TaskbarAl -ErrorAction SilentlyContinue
 
           # Pin guide banner (forced) in the Devices section.
           '{ "ShowSplash": false }' | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8

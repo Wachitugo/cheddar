@@ -57,40 +57,86 @@ public static class TaskbarLogic
 
     public static bool IsHorizontal(TaskbarEdge edge) => edge is TaskbarEdge.Top or TaskbarEdge.Bottom;
 
+    /// <summary>Logical pixels → physical pixels for a DPI (96 = 100 %).</summary>
+    public static int Scale(int logical, int dpi) => (int)Math.Round(logical * Math.Max(96, dpi) / 96.0);
+
+    /// <summary>Font size of the widget text in pixels: 9 pt, like the taskbar clock (12 px at 100 %).</summary>
+    public static float WidgetFontPixels(int dpi) => 12f * Math.Max(96, dpi) / 96f;
+
+    /// <summary>Mouse glyph of the widget: 16 logical pixels.</summary>
+    public static int WidgetIconPixels(int dpi) => Scale(16, dpi);
+
     /// <summary>
-    /// Widget rectangle on the taskbar. On a horizontal taskbar it is vertically centered and placed just
-    /// before the notification area (or at the start of the bar); on a vertical one it is horizontally
-    /// centered and placed just above the notification area (or at the top). The result is clamped to the bar.
+    /// Widget size from its measured text (physical pixels): padding 6, a 16 px mouse, a 4 px gap and the text
+    /// on a horizontal taskbar; the mouse above the text on a vertical one. Never thicker than the bar.
     /// </summary>
-    /// <param name="tray">Notification area rectangle; empty when unknown (the end of the bar is used).</param>
-    public static Rectangle WidgetBounds(TaskbarEdge edge, Rectangle taskbar, Rectangle tray, Size widget, WidgetPosition position, int margin)
+    public static Size WidgetSize(TaskbarEdge edge, Rectangle taskbar, int dpi, Size text)
     {
+        var pad = Scale(6, dpi);
+        var icon = WidgetIconPixels(dpi);
+        var gap = Scale(4, dpi);
         if (IsHorizontal(edge))
         {
-            var trayLeft = tray.IsEmpty ? taskbar.Right : Math.Clamp(tray.Left, taskbar.Left, taskbar.Right);
-            var x = position == WidgetPosition.StartOfTaskbar ? taskbar.Left + margin : trayLeft - margin - widget.Width;
-            var y = taskbar.Top + (taskbar.Height - widget.Height) / 2;
-            x = Math.Clamp(x, taskbar.Left, Math.Max(taskbar.Left, taskbar.Right - widget.Width));
-            return new Rectangle(x, y, widget.Width, widget.Height);
+            var height = Math.Min(taskbar.Height, Math.Max(icon, text.Height) + 2 * Scale(4, dpi));
+            return new Size(pad + icon + gap + text.Width + pad, Math.Max(1, height));
         }
-        var trayTop = tray.IsEmpty ? taskbar.Bottom : Math.Clamp(tray.Top, taskbar.Top, taskbar.Bottom);
-        var top = position == WidgetPosition.StartOfTaskbar ? taskbar.Top + margin : trayTop - margin - widget.Height;
-        var left = taskbar.Left + (taskbar.Width - widget.Width) / 2;
-        top = Math.Clamp(top, taskbar.Top, Math.Max(taskbar.Top, taskbar.Bottom - widget.Height));
-        return new Rectangle(left, top, widget.Width, widget.Height);
+        var width = Math.Min(taskbar.Width, Math.Max(icon, text.Width) + 2 * pad);
+        return new Size(Math.Max(1, width), pad + icon + gap + text.Height + pad);
     }
 
-    /// <summary>Widget size: wide and short on a horizontal taskbar, square-ish on a vertical one.</summary>
-    public static Size WidgetSize(TaskbarEdge edge, Rectangle taskbar, int dpi)
+    /// <summary>
+    /// "Start of the taskbar" needs free space there: only Windows 11 with centered icons has it
+    /// (<c>TaskbarAl</c> = 1 or missing). Left-aligned icons (<c>TaskbarAl</c> = 0) and Windows 10 start at the edge.
+    /// </summary>
+    public static bool StartPositionAvailable(bool isWindows11, int? taskbarAlignment) => isWindows11 && taskbarAlignment != 0;
+
+    public static WidgetPosition EffectivePosition(WidgetPosition requested, bool startAvailable) =>
+        requested == WidgetPosition.StartOfTaskbar && !startAvailable ? WidgetPosition.NextToTray : requested;
+
+    /// <summary>
+    /// Widget rectangle on the taskbar, or <c>null</c> when it would cover something: it never overlaps a
+    /// taskbar button (Start, search, apps, tray) — Cheddar hides the widget instead and the tray icon and
+    /// taskbar button keep showing the battery.
+    /// </summary>
+    /// <param name="tray">Notification area; empty when unknown (the end of the bar is used).</param>
+    /// <param name="obstacles">Taskbar buttons and boxes (from UI Automation); empty when unknown.</param>
+    /// <param name="leadingButton">Last button before the free space at the start (the Widgets/weather button on
+    /// Windows 11); empty to use the start of the bar.</param>
+    public static Rectangle? PlaceWidget(TaskbarEdge edge, Rectangle taskbar, Rectangle tray, IReadOnlyList<Rectangle> obstacles,
+        Size widget, WidgetPosition position, Rectangle leadingButton, int margin)
     {
-        var scale = Math.Max(96, dpi) / 96f;
+        if (widget.Width <= 0 || widget.Height <= 0 || taskbar.IsEmpty) return null;
+        Rectangle r;
         if (IsHorizontal(edge))
         {
-            var height = Math.Min(taskbar.Height, (int)Math.Round(32 * scale));
-            return new Size((int)Math.Round(76 * scale), Math.Max(16, height));
+            var y = taskbar.Top + (taskbar.Height - widget.Height) / 2;
+            int x;
+            if (position == WidgetPosition.StartOfTaskbar)
+                x = leadingButton.IsEmpty ? taskbar.Left + margin : leadingButton.Right + margin;
+            else
+                x = (tray.IsEmpty ? taskbar.Right : Math.Clamp(tray.Left, taskbar.Left, taskbar.Right)) - margin - widget.Width;
+            r = new Rectangle(x, y, widget.Width, widget.Height);
         }
-        var width = Math.Min(taskbar.Width, (int)Math.Round(56 * scale));
-        return new Size(Math.Max(24, width), (int)Math.Round(44 * scale));
+        else
+        {
+            var x = taskbar.Left + (taskbar.Width - widget.Width) / 2;
+            int y;
+            if (position == WidgetPosition.StartOfTaskbar)
+                y = leadingButton.IsEmpty ? taskbar.Top + margin : leadingButton.Bottom + margin;
+            else
+                y = (tray.IsEmpty ? taskbar.Bottom : Math.Clamp(tray.Top, taskbar.Top, taskbar.Bottom)) - margin - widget.Height;
+            r = new Rectangle(x, y, widget.Width, widget.Height);
+        }
+        if (!taskbar.Contains(r)) return null;
+        // Keep a small gap around the buttons too.
+        var gap = Math.Max(0, margin / 2);
+        var area = IsHorizontal(edge) ? Rectangle.Inflate(r, gap, 0) : Rectangle.Inflate(r, 0, gap);
+        foreach (var o in obstacles)
+        {
+            if (o.IsEmpty || !o.IntersectsWith(taskbar)) continue;
+            if (o.IntersectsWith(area)) return null;
+        }
+        return r;
     }
 
     /// <summary>An auto-hidden taskbar slid off screen: less than half of it is on the monitor.</summary>

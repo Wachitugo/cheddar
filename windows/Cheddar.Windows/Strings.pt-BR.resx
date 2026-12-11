@@ -169,7 +169,6 @@
   <data name="Start of the taskbar" xml:space="preserve"><value>Início da barra de tarefas</value></data>
   <data name="Taskbar" xml:space="preserve"><value>Barra de tarefas</value></data>
   <data name="Widget position" xml:space="preserve"><value>Posição do widget</value></data>
-  <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps and may overlap other icons." xml:space="preserve"><value>O Windows não tem uma API oficial para isso: o Cheddar desenha uma janelinha sobre a barra de tarefas. Ela se oculta em apps em tela cheia e pode cobrir outros ícones.</value></data>
   <data name="Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar." xml:space="preserve"><value>O Windows ocultou o ícone do Cheddar atrás da seta ^. Clique aqui para abrir as configurações da barra de tarefas e ativar o Cheddar, ou arraste o ícone para a barra.</value></data>
   <data name="Windows hides new tray icons behind the ^ arrow." xml:space="preserve"><value>O Windows oculta os ícones novos atrás da seta ^.</value></data>
   <data name="Windows hides new tray icons behind the ^ arrow. To always see the battery:&#10;&#10;• Drag Cheddar's icon from the ^ menu onto the taskbar, or&#10;• Windows 11: Settings › Personalization › Taskbar › Other system tray icons › turn on Cheddar.&#10;• Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.&#10;&#10;Open the taskbar settings now?" xml:space="preserve"><value>O Windows oculta os ícones novos da bandeja atrás da seta ^. Para ver sempre a bateria:
@@ -179,4 +178,7 @@
 • Windows 10: Configurações › Personalização › Barra de Tarefas › Selecione quais ícones aparecerão na barra de tarefas › ative o Cheddar.
 
 Abrir agora as configurações da barra de tarefas?</value></data>
+  <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps." xml:space="preserve"><value>O Windows não tem uma API oficial para isso: o Cheddar desenha uma janelinha sobre a barra de tarefas. Ela se oculta em apps em tela cheia.</value></data>
+  <data name="If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>Se não houver espaço livre, o widget se oculta em vez de cobrir outros botões.</value></data>
+  <data name="“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>“Início da barra de tarefas” precisa dos ícones da barra centralizados (Windows 11). Se não houver espaço livre, o widget se oculta em vez de cobrir outros botões.</value></data>
 </root>

@@ -182,7 +182,7 @@ La ventana tiene una barra lateral con **Dispositivos** (una tarjeta por mouse c
 
 **Siempre a la vista:** la batería aparece en el botón de Cheddar en la barra de tareas (barra de color + globo con el número) y en el ícono de la bandeja. Si Windows esconde el ícono detrás de **^**, Cheddar te muestra cómo fijarlo. También hay un widget experimental dibujado sobre la barra de tareas (Preferencias → Barra de tareas).
 
-<p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="Batería en la barra de tareas de Windows: globo en el botón de Cheddar y el widget experimental"></p>
+<p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="El widget experimental de batería junto al área de notificaciones, del mismo tamaño que el reloj"></p>
 
 1. Descarga el instalador: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) o [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows en ARM).
 2. Ábrelo. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**: Cheddar todavía no tiene una firma de pago de Microsoft.
