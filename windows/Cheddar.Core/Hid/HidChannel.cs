@@ -55,6 +55,49 @@ public sealed unsafe class HidChannel : IDisposable
         return ReportCodec.FeatureFromWindows(reportId, buffer);
     }
 
+    /// <summary>
+    /// Lee un valor de uso (p. ej. la batería estándar) pidiendo el report con <c>HidD_GetFeature</c> o
+    /// <c>HidD_GetInputReport</c> (solo lectura) y extrayéndolo con <c>HidP_GetUsageValue</c>.
+    /// </summary>
+    public long? GetUsageValue(bool feature, byte reportId, int usagePage, int usage)
+    {
+        var length = feature ? _info.MaxFeatureReportSize : _info.MaxInputReportSize;
+        if (length <= 0) return null;
+        var buffer = new byte[length];
+        buffer[0] = reportId;
+        var ok = feature ? Native.HidD_GetFeature(_handle, buffer, length) : Native.HidD_GetInputReport(_handle, buffer, length);
+        return ok ? UsageValue(feature ? Native.HIDP_REPORT_TYPE.Feature : Native.HIDP_REPORT_TYPE.Input, buffer, usagePage, usage) : null;
+    }
+
+    /// <summary>Espera un input report con ese ID y extrae el valor de uso (dispositivos que solo envían la batería solos).</summary>
+    public long? ListenUsageValue(TimeSpan timeout, byte reportId, int usagePage, int usage)
+    {
+        if (_info.MaxInputReportSize <= 0) return null;
+        var clock = Stopwatch.StartNew();
+        while (true)
+        {
+            var remaining = timeout - clock.Elapsed;
+            if (remaining <= TimeSpan.Zero) return null;
+            var raw = Read((int)Math.Ceiling(remaining.TotalMilliseconds));
+            if (raw is null || raw.Length == 0 || raw[0] != reportId) continue;
+            if (UsageValue(Native.HIDP_REPORT_TYPE.Input, raw, usagePage, usage) is { } value) return value;
+        }
+    }
+
+    private long? UsageValue(Native.HIDP_REPORT_TYPE type, byte[] report, int usagePage, int usage)
+    {
+        if (!Native.HidD_GetPreparsedData(_handle, out var preparsed)) return null;
+        try
+        {
+            return Native.HidP_GetUsageValue(type, (ushort)usagePage, 0, (ushort)usage, out var value, preparsed, report, (uint)report.Length)
+                   == Native.HIDP_STATUS_SUCCESS ? value : null;
+        }
+        finally
+        {
+            Native.HidD_FreePreparsedData(preparsed);
+        }
+    }
+
     /// <summary>Envía un output report por el endpoint de interrupción (WriteFile); si falla, por control (HidD_SetOutputReport).</summary>
     public bool SetOutput(byte reportId, ReadOnlySpan<byte> data)
     {

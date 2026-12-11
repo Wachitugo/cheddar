@@ -117,18 +117,19 @@ internal static class CommandLine
         var mice = manager.Detect();
         if (mice.Count == 0)
         {
-            Console.WriteLine("No supported mouse found. Run --list and report it on GitHub.");
+            Console.WriteLine("No supported device found. Run --list and report it on GitHub.");
             return 1;
         }
         foreach (var mouse in mice)
         {
+            if (mouse.CliUnsupportedLine is { } unsupported) { Console.WriteLine(unsupported); continue; }
             var started = DateTime.Now;
             BatteryReading? reading;
             try { reading = mouse.Read(); }
             catch (Exception e) { Console.WriteLine($"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}): error {e.Message}"); continue; }
             var elapsed = (DateTime.Now - started).TotalSeconds;
             Console.WriteLine(reading is null
-                ? $"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}): no reading (mouse asleep or off?)  [{elapsed:0.00} s]"
+                ? $"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}): no reading (device asleep or off?)  [{elapsed:0.00} s]"
                 : $"{mouse.CliLine(reading)}  [{elapsed:0.00} s]");
         }
         return 0;

@@ -181,4 +181,17 @@ Abrir agora as configurações da barra de tarefas?</value></data>
   <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps." xml:space="preserve"><value>O Windows não tem uma API oficial para isso: o Cheddar desenha uma janelinha sobre a barra de tarefas. Ela se oculta em apps em tela cheia.</value></data>
   <data name="If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>Se não houver espaço livre, o widget se oculta em vez de cobrir outros botões.</value></data>
   <data name="“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>“Início da barra de tarefas” precisa dos ícones da barra centralizados (Windows 11). Se não houver espaço livre, o widget se oculta em vez de cobrir outros botões.</value></data>
+  <data name="Battery not supported yet" xml:space="preserve"><value>Bateria ainda não suportada</value></data>
+  <data name="Battery not supported yet: help us add it" xml:space="preserve"><value>Bateria ainda não suportada: ajude-nos a adicioná-la</value></data>
+  <data name="Battery of your mice and keyboards. Cheddar reads it every {0}." xml:space="preserve"><value>Bateria dos seus mouses e teclados. O Cheddar a lê a cada {0}.</value></data>
+  <data name="Cheddar · no supported device found" xml:space="preserve"><value>Cheddar · nenhum dispositivo compatível encontrado</value></data>
+  <data name="Connect your mouse or keyboard (or its receiver) and press Refresh. Cheddar only lists devices whose battery it knows how to read, and it only reads: it never changes them." xml:space="preserve"><value>Conecte seu mouse ou teclado (ou o receptor) e clique em Atualizar. O Cheddar só mostra dispositivos cuja bateria sabe ler, e só lê: nunca os altera.</value></data>
+  <data name="General ({0} %)" xml:space="preserve"><value>Geral ({0} %)</value></data>
+  <data name="Keyboards" xml:space="preserve"><value>Teclados</value></data>
+  <data name="Low battery alert per device" xml:space="preserve"><value>Aviso de bateria baixa por dispositivo</value></data>
+  <data name="Low battery · Keyboard" xml:space="preserve"><value>Bateria baixa · Teclado</value></data>
+  <data name="Mice" xml:space="preserve"><value>Mouses</value></data>
+  <data name="No supported device found" xml:space="preserve"><value>Nenhum dispositivo compatível encontrado</value></data>
+  <data name="Other devices" xml:space="preserve"><value>Outros dispositivos</value></data>
+  <data name="Used for the low battery notice and the red and orange colors. Keyboards: Cheddar only reads their battery." xml:space="preserve"><value>Usado para o aviso de bateria baixa e as cores vermelha e laranja. Teclados: o Cheddar só lê a bateria.</value></data>
 </root>

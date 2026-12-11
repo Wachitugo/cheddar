@@ -3,7 +3,7 @@ using Cheddar.Core.Hid;
 namespace Cheddar.Core.Drivers;
 
 /// <summary>
-/// Mouses Bluetooth que Windows ya conoce: el sistema publica la batería en la propiedad de dispositivo
+/// Mouses y teclados Bluetooth (clásico y LE) que Windows ya conoce: el sistema publica la batería en la propiedad de dispositivo
 /// <c>DEVPKEY_Bluetooth_Battery</c> (<c>{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2</c>, un byte 0…100), la misma que
 /// muestra Configuración → Bluetooth. Se lee en el nodo del mouse o en sus padres. No se envía nada al dispositivo.
 /// </summary>
@@ -19,7 +19,10 @@ public sealed class BluetoothBatteryDriver : IBatteryDriver
     private const uint DEVPROP_TYPE_BYTE = 0x03;
 
     public bool Matches(HidDeviceInfo info) =>
-        info.IsMouse && info.Transport.StartsWith("Bluetooth", StringComparison.Ordinal) && BatteryPercent(info.DevInst) is not null;
+        (info.IsMouse || info.IsKeyboard) && info.Transport.StartsWith("Bluetooth", StringComparison.Ordinal)
+        && BatteryPercent(info.DevInst) is not null;
+
+    public string BrandFor(HidDeviceInfo info) => string.IsNullOrEmpty(info.Manufacturer) ? Brand : info.Manufacturer;
 
     public BatteryReading? Read(HidDeviceInfo info) => BatteryPercent(info.DevInst) is { } p ? new BatteryReading(p) : null;
 

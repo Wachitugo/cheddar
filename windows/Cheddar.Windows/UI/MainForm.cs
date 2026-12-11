@@ -405,13 +405,14 @@ internal sealed class MainForm : Form
         return devices.Mice.Select(m =>
         {
             var s = devices.State(m.Id);
-            return new DeviceView(m.Id, m.DisplayName(s), m.Brand, m.Identifier, m.EffectiveStatus(s), s?.Percent, s?.Charging, s?.Stale == true, s?.Updated);
+            return new DeviceView(m.Id, m.DisplayName(s), m.Brand, m.Identifier, m.EffectiveStatus(s), s?.Percent, s?.Charging, s?.Stale == true, s?.Updated,
+                m.Kind, m.HelpUrl);
         }).ToList();
     }
 
     private void BuildDevices(Stack page)
     {
-        page.Controls.Add(Header(L.T("Devices"), L.T("Battery of your mice. Cheddar reads it every {0}.", IntervalText(_app.Settings.RefreshSeconds)),
+        page.Controls.Add(Header(L.T("Devices"), L.T("Battery of your mice and keyboards. Cheddar reads it every {0}.", IntervalText(_app.Settings.RefreshSeconds)),
             MakeButton(L.T("Refresh now"), _app.RefreshNow, back: _theme.Card)));
 
         if (_app.AvailableUpdate is { } update)
@@ -436,18 +437,32 @@ internal sealed class MainForm : Form
         if (mice.Count == 0)
         {
             var empty = NewCard(
-                new TextBlock(L.T("No supported mouse found"), Theme.Semibold(12f), _theme.Text, _theme.Card),
-                Muted(L.T("Connect your mouse or its receiver and press Refresh. Cheddar only lists mice whose battery protocol it knows, and it only reads: it never changes the mouse.")),
+                new TextBlock(L.T("No supported device found"), Theme.Semibold(12f), _theme.Text, _theme.Card),
+                Muted(L.T("Connect your mouse or keyboard (or its receiver) and press Refresh. Cheddar only lists devices whose battery it knows how to read, and it only reads: it never changes them.")),
                 MakeLink(L.T("Your mouse doesn't appear? Tell us which one it is"), IssueNewMouseUrl, _theme.Card));
             empty.Padding = new Padding(this.S(24), this.S(22), this.S(24), this.S(22));
             page.Controls.Add(empty);
             return;
         }
-        foreach (var view in mice)
+        var groups = mice.GroupBy(m => m.Kind).OrderBy(g => g.Key).ToList();
+        foreach (var group in groups)
         {
-            var card = new DeviceCard(_theme, view, () => _app.Settings.LowBatteryThreshold);
-            _cards[view.Id] = card;
-            page.Controls.Add(card);
+            if (groups.Count > 1)
+                page.Controls.Add(SectionTitle(group.Key switch
+                {
+                    DeviceKind.Keyboard => L.T("Keyboards"),
+                    DeviceKind.Other => L.T("Other devices"),
+                    _ => L.T("Mice"),
+                }));
+            foreach (var view in group)
+            {
+                var id = view.Id;
+                var card = new DeviceCard(_theme, view, () => _app.Settings.ThresholdFor(id));
+                _cards[view.Id] = card;
+                page.Controls.Add(card);
+                if (view.HelpUrl is { } help && view.Percent is null)
+                    page.Controls.Add(MakeLink(L.T("Battery not supported yet: help us add it"), help, _theme.Background));
+            }
         }
         var hint = new TextBlock(L.T("Experimental: the driver comes from third-party documentation and hasn't been verified on this hardware yet."),
             Theme.Ui(8.75f), _theme.Muted, _theme.Background);
@@ -503,6 +518,32 @@ internal sealed class MainForm : Form
         var mouse = mice.FirstOrDefault(m => m.Id == primaryId) ?? mice.FirstOrDefault();
         page.Controls.Add(Header(L.T("Mouse configuration"),
             mouse is null ? L.T("Connect a supported mouse to see its settings.") : $"{mouse.Name} · {mouse.Brand} · {mouse.Identifier}"));
+
+        // Aviso de batería baja: umbral general o propio de cada dispositivo.
+        var devices = _app.Devices.Mice;
+        if (devices.Count > 0)
+        {
+            var s = _app.Settings;
+            var alerts = NewCard(new TextBlock(L.T("Low battery alert per device"), Theme.Semibold(11f), _theme.Text, _theme.Card));
+            int[] levels = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+            foreach (var device in devices)
+            {
+                var id = device.Id;
+                var options = new List<string> { L.T("General ({0} %)", s.LowBatteryThreshold) };
+                options.AddRange(levels.Select(l => $"{l} %"));
+                var selected = s.LowBatteryThresholdOverrides.TryGetValue(id, out var own) ? Math.Max(0, Array.IndexOf(levels, own) + 1) : 0;
+                var combo = MakeCombo(options, selected, 160, i => Change(() =>
+                {
+                    if (i == 0) s.LowBatteryThresholdOverrides.Remove(id);
+                    else s.LowBatteryThresholdOverrides[id] = levels[i - 1];
+                }));
+                alerts.Controls.Add(new SettingRow(_theme, device.DisplayName(_app.Devices.State(id)),
+                    $"{device.Brand} · {device.Identifier}", combo));
+            }
+            page.Controls.Add(alerts);
+            page.Controls.Add(new TextBlock(L.T("Used for the low battery notice and the red and orange colors. Keyboards: Cheddar only reads their battery."),
+                Theme.Ui(9f), _theme.Muted, _theme.Background));
+        }
 
         var card = NewCard(new TextBlock(L.T("Mouse settings (hardware)"), Theme.Semibold(11f), _theme.Text, _theme.Card));
         foreach (var (title, measure) in new (string, Action?)[]

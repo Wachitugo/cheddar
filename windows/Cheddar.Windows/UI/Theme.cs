@@ -108,6 +108,7 @@ internal sealed class Theme
     public static Font Icons(float size) => new(IconFamily, size);
 
     // Segoe MDL2 / Fluent glyphs (same code points in both fonts).
+    public const string GlyphKeyboard = "\uE765";
     public const string GlyphMouse = "";
     public const string GlyphTools = "";
     public const string GlyphSliders = "";

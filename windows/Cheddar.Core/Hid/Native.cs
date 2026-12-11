@@ -57,6 +57,9 @@ internal static unsafe class Native
     [DllImport("hid.dll", SetLastError = true)] internal static extern bool HidD_GetFeature(SafeFileHandle device, byte[] buffer, int length);
     [DllImport("hid.dll", SetLastError = true)] internal static extern bool HidD_SetOutputReport(SafeFileHandle device, byte[] buffer, int length);
     [DllImport("hid.dll", SetLastError = true)] internal static extern bool HidD_FlushQueue(SafeFileHandle device);
+    [DllImport("hid.dll", SetLastError = true)] internal static extern bool HidD_GetInputReport(SafeFileHandle device, byte[] buffer, int length);
+    [DllImport("hid.dll")] internal static extern int HidP_GetUsageValue(HIDP_REPORT_TYPE reportType, ushort usagePage, ushort linkCollection,
+        ushort usage, out uint usageValue, IntPtr preparsedData, byte[] report, uint reportLength);
 
     // ---- setupapi.dll ----
     internal const int DIGCF_PRESENT = 0x02;
