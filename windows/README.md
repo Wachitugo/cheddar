@@ -1,8 +1,8 @@
 # Cheddar para Windows (beta)
 
-App de bandeja del sistema que muestra la batería de tu mouse gaming junto al reloj de Windows. Es el port de [Cheddar para macOS](../README.md): mismos drivers, mismas reglas (**solo lectura**) y la misma documentación de protocolos ([`docs/PROTOCOL.md`](../docs/PROTOCOL.md)).
+App de bandeja del sistema que muestra la batería de tu mouse gaming junto al reloj de Windows. Es el port de [Cheddar para macOS](../README.es.md): mismos drivers, mismas reglas (**solo lectura**) y la misma documentación de protocolos ([`docs/PROTOCOL.md`](../docs/PROTOCOL.md)).
 
-> **Beta sin probar en hardware.** Todo el código se compiló y se probó con tests unitarios en GitHub Actions, pero nadie del proyecto lo ha ejecutado todavía con un mouse real en Windows. Si lo pruebas, sigue la [guía para testers](../docs/WINDOWS-BETA-TESTING.md).
+> **Beta sin probar en hardware.** Todo el código se compiló y se probó con tests unitarios en GitHub Actions, pero nadie del proyecto lo ha ejecutado todavía con un mouse real en Windows. Si lo pruebas, sigue la [guía para testers](../docs/WINDOWS-BETA-TESTING.es.md) ([English](../docs/WINDOWS-BETA-TESTING.md)).
 
 ## Descargar
 
@@ -11,7 +11,7 @@ App de bandeja del sistema que muestra la batería de tu mouse gaming junto al r
 | Windows 10/11 (Intel/AMD, lo más común) | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) |
 | Windows 11 en ARM (Snapdragon) | [`Cheddar-Windows-arm64.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip) |
 
-Mientras la beta no esté en un release, el zip se descarga desde la pestaña **Actions** → ejecución "Windows (beta)" más reciente → *Artifacts* (requiere iniciar sesión en GitHub).
+Desde la v1.2.0 los zips se publican en el mismo release que la versión de macOS. Las compilaciones intermedias están en la pestaña **Actions** → ejecución "Windows (beta)" más reciente → *Artifacts* (requiere iniciar sesión en GitHub).
 
 1. Descomprime el zip en una carpeta (por ejemplo `Documentos\Cheddar`).
 2. Abre `Cheddar.exe`. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**. Pasa porque la app no tiene una firma de pago, no porque sea peligrosa.
@@ -24,10 +24,10 @@ No necesita instalar .NET, ni permisos de administrador, ni drivers del fabrican
 - 🖱️ Ícono en la bandeja con un mouse que se llena según la batería (o el número, si lo prefieres). Se pone **rojo** con batería baja.
 - 📋 Menú (clic izquierdo o derecho) con una línea por mouse: nombre, %, si está cargando, en reposo o es **Experimental**. Clic en un mouse = mostrarlo en el ícono.
 - 🔔 Aviso de batería baja con umbral configurable (una notificación por mouse).
-- ⚙️ Preferencias: intervalo de lectura, umbral, iniciar con Windows, drivers experimentales, mouse principal.
+- ⚙️ Preferencias: intervalo de lectura, umbral, iniciar con Windows, drivers experimentales, mouse principal e **idioma** (English, Español, Português, 简体中文; por defecto, el de Windows).
 - 📏 **Medir DPI** y **Medir polling rate** con Raw Input (no necesitan permisos).
 - 🎉 Aviso de actualizaciones desde GitHub Releases (una vez al día, desactivable).
-- ⌨️ Modo terminal en el mismo `Cheddar.exe` para diagnóstico.
+- ⌨️ Modo terminal en el mismo `Cheddar.exe` para diagnóstico (su salida siempre está en inglés, para que los reportes sean iguales para todos).
 
 ## Modo terminal
 
@@ -47,7 +47,7 @@ En `cmd` usa `Cheddar.exe --print | more` (o `start /wait Cheddar.exe --print`).
 
 ## Compatibilidad
 
-Los mismos drivers que macOS (tabla completa en el [README principal](../README.md#compatibilidad)). En Windows, **todos están sin probar**, incluido el AJAZZ que en macOS está verificado.
+Los mismos drivers que macOS (tabla completa en el [README principal](../README.es.md#compatibilidad)). En Windows, **todos están sin probar**, incluido el AJAZZ que en macOS está verificado.
 
 | Driver | Estado en Windows |
 |---|---|

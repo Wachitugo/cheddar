@@ -1,89 +1,136 @@
-# Código de conducta del Pacto de Colaboradores
+**English** | [Español](CODE_OF_CONDUCT.es.md)
 
-## Nuestro compromiso
+# Contributor Covenant Code of Conduct
 
-Nosotros, como miembros, colaboradores y líderes, nos comprometemos a hacer de la participación en nuestra comunidad una experiencia libre de acoso para todas las personas, independientemente de su edad, tamaño corporal, discapacidad visible o invisible, etnia, características sexuales, identidad y expresión de género, nivel de experiencia, educación, nivel socioeconómico, nacionalidad, apariencia personal, raza, casta, color, religión u orientación e identidad sexual.
+## Our Pledge
 
-Nos comprometemos a actuar e interactuar de maneras que contribuyan a una comunidad abierta, acogedora, diversa, inclusiva y sana.
+We as members, contributors, and leaders pledge to make participation in our
+community a harassment-free experience for everyone, regardless of age, body
+size, visible or invisible disability, ethnicity, sex characteristics, gender
+identity and expression, level of experience, education, socio-economic status,
+nationality, personal appearance, race, caste, color, religion, or sexual
+identity and orientation.
 
-## Nuestros estándares
+We pledge to act and interact in ways that contribute to an open, welcoming,
+diverse, inclusive, and healthy community.
 
-Ejemplos de comportamiento que contribuyen a crear un ambiente positivo:
+## Our Standards
 
-* Demostrar empatía y amabilidad hacia otras personas
-* Respetar las diferentes opiniones, puntos de vista y experiencias
-* Dar y aceptar con elegancia la crítica constructiva
-* Aceptar la responsabilidad, disculparse con quienes se vean afectados por nuestros errores y aprender de la experiencia
-* Centrarse en lo que es mejor no solo para nosotros como individuos, sino para la comunidad en general
+Examples of behavior that contributes to a positive environment for our
+community include:
 
-Ejemplos de comportamiento inaceptable:
+* Demonstrating empathy and kindness toward other people
+* Being respectful of differing opinions, viewpoints, and experiences
+* Giving and gracefully accepting constructive feedback
+* Accepting responsibility and apologizing to those affected by our mistakes,
+  and learning from the experience
+* Focusing on what is best not just for us as individuals, but for the overall
+  community
 
-* El uso de lenguaje o imágenes sexualizadas, y las insinuaciones o avances sexuales de cualquier tipo
-* Comentarios despectivos, provocadores (*trolling*), insultantes o ataques personales o políticos
-* El acoso público o privado
-* Publicar información privada de otras personas, como direcciones físicas o de correo electrónico, sin su permiso explícito
-* Otras conductas que puedan considerarse razonablemente inapropiadas en un entorno profesional
+Examples of unacceptable behavior include:
 
-## Responsabilidades de aplicación
+* The use of sexualized language or imagery, and sexual attention or advances of
+  any kind
+* Trolling, insulting or derogatory comments, and personal or political attacks
+* Public or private harassment
+* Publishing others' private information, such as a physical or email address,
+  without their explicit permission
+* Other conduct which could reasonably be considered inappropriate in a
+  professional setting
 
-Los líderes de la comunidad son responsables de aclarar y hacer cumplir nuestros estándares de comportamiento aceptable, y tomarán medidas correctivas apropiadas y justas en respuesta a cualquier comportamiento que consideren inapropiado, amenazante, ofensivo o dañino.
+## Enforcement Responsibilities
 
-Los líderes de la comunidad tienen el derecho y la responsabilidad de eliminar, editar o rechazar comentarios, commits, código, ediciones de la wiki, issues y otras contribuciones que no se alineen con este Código de conducta, y comunicarán las razones de sus decisiones de moderación cuando sea apropiado.
+Community leaders are responsible for clarifying and enforcing our standards of
+acceptable behavior and will take appropriate and fair corrective action in
+response to any behavior that they deem inappropriate, threatening, offensive,
+or harmful.
 
-## Alcance
+Community leaders have the right and responsibility to remove, edit, or reject
+comments, commits, code, wiki edits, issues, and other contributions that are
+not aligned to this Code of Conduct, and will communicate reasons for moderation
+decisions when appropriate.
 
-Este Código de conducta se aplica en todos los espacios de la comunidad, y también cuando una persona representa oficialmente a la comunidad en espacios públicos. Algunos ejemplos son usar una cuenta oficial en redes sociales o actuar como representante designado en un evento en línea o presencial.
+## Scope
 
-## Aplicación
+This Code of Conduct applies within all community spaces, and also applies when
+an individual is officially representing the community in public spaces.
+Examples of representing our community include using an official e-mail address,
+posting via an official social media account, or acting as an appointed
+representative at an online or offline event.
 
-Los casos de comportamiento abusivo, acosador o inaceptable pueden reportarse a los líderes de la comunidad mediante los
-[issues del repositorio](https://github.com/Wachitugo/cheddar/issues). Si el reporte contiene información sensible,
-abre un issue pidiendo un canal privado, sin incluir detalles, y te contactaremos. Todas las quejas se revisarán e investigarán con rapidez y equidad.
+## Enforcement
 
-Todos los líderes de la comunidad están obligados a respetar la privacidad y la seguridad de quien reporte cualquier incidente.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be
+reported to the community leaders responsible for enforcement through the
+[repository's issues](https://github.com/Wachitugo/cheddar/issues). If the report
+contains sensitive information, open an issue asking for a private channel,
+without including any details, and we will contact you.
+All complaints will be reviewed and investigated promptly and fairly.
 
-## Guías de aplicación
+All community leaders are obligated to respect the privacy and security of the
+reporter of any incident.
 
-Los líderes de la comunidad seguirán estas guías de impacto comunitario para determinar las consecuencias de cualquier acción que consideren una violación de este Código de conducta:
+## Enforcement Guidelines
 
-### 1. Corrección
+Community leaders will follow these Community Impact Guidelines in determining
+the consequences for any action they deem in violation of this Code of Conduct:
 
-**Impacto en la comunidad**: uso de lenguaje inapropiado u otro comportamiento considerado poco profesional o no bienvenido en la comunidad.
+### 1. Correction
 
-**Consecuencia**: una advertencia privada y por escrito de los líderes de la comunidad, que explique la naturaleza de la violación y por qué el comportamiento fue inapropiado. Puede solicitarse una disculpa pública.
+**Community Impact**: Use of inappropriate language or other behavior deemed
+unprofessional or unwelcome in the community.
 
-### 2. Advertencia
+**Consequence**: A private, written warning from community leaders, providing
+clarity around the nature of the violation and an explanation of why the
+behavior was inappropriate. A public apology may be requested.
 
-**Impacto en la comunidad**: una violación a través de un solo incidente o una serie de acciones.
+### 2. Warning
 
-**Consecuencia**: una advertencia con consecuencias por comportamiento continuado. No se permite interactuar con las personas involucradas, incluida la interacción no solicitada con quienes aplican el Código de conducta, durante un período determinado. Esto incluye evitar interacciones en espacios de la comunidad y en canales externos como las redes sociales. Violar estos términos puede conducir a una expulsión temporal o permanente.
+**Community Impact**: A violation through a single incident or series of
+actions.
 
-### 3. Expulsión temporal
+**Consequence**: A warning with consequences for continued behavior. No
+interaction with the people involved, including unsolicited interaction with
+those enforcing the Code of Conduct, for a specified period of time. This
+includes avoiding interactions in community spaces as well as external channels
+like social media. Violating these terms may lead to a temporary or permanent
+ban.
 
-**Impacto en la comunidad**: una violación grave de los estándares de la comunidad, incluido un comportamiento inapropiado sostenido.
+### 3. Temporary Ban
 
-**Consecuencia**: una expulsión temporal de cualquier tipo de interacción o comunicación pública con la comunidad durante un período determinado. Durante este período no se permite la interacción pública o privada con las personas involucradas, incluida la interacción no solicitada con quienes aplican el Código de conducta. Violar estos términos puede conducir a una expulsión permanente.
+**Community Impact**: A serious violation of community standards, including
+sustained inappropriate behavior.
 
-### 4. Expulsión permanente
+**Consequence**: A temporary ban from any sort of interaction or public
+communication with the community for a specified period of time. No public or
+private interaction with the people involved, including unsolicited interaction
+with those enforcing the Code of Conduct, is allowed during this period.
+Violating these terms may lead to a permanent ban.
 
-**Impacto en la comunidad**: demostrar un patrón de violaciones de los estándares de la comunidad, incluido el comportamiento inapropiado sostenido, el acoso a una persona o la agresión o el menosprecio hacia grupos de personas.
+### 4. Permanent Ban
 
-**Consecuencia**: una expulsión permanente de cualquier tipo de interacción pública dentro de la comunidad.
+**Community Impact**: Demonstrating a pattern of violation of community
+standards, including sustained inappropriate behavior, harassment of an
+individual, or aggression toward or disparagement of classes of individuals.
 
-## Atribución
+**Consequence**: A permanent ban from any sort of public interaction within the
+community.
 
-Este Código de conducta es una adaptación del [Contributor Covenant][homepage], versión 2.1, disponible en
-[https://www.contributor-covenant.org/es/version/2/1/code_of_conduct.html][v2.1].
+## Attribution
 
-Las guías de impacto comunitario se inspiran en la
-[escalera de aplicación del código de conducta de Mozilla][Mozilla CoC].
+This Code of Conduct is adapted from the [Contributor Covenant][homepage],
+version 2.1, available at
+[https://www.contributor-covenant.org/version/2/1/code_of_conduct.html][v2.1].
 
-Para respuestas a preguntas frecuentes sobre este código de conducta, consulta las preguntas frecuentes en
-[https://www.contributor-covenant.org/faq][FAQ]. Hay traducciones disponibles en
+Community Impact Guidelines were inspired by
+[Mozilla's code of conduct enforcement ladder][Mozilla CoC].
+
+For answers to common questions about this code of conduct, see the FAQ at
+[https://www.contributor-covenant.org/faq][FAQ]. Translations are available at
 [https://www.contributor-covenant.org/translations][translations].
 
 [homepage]: https://www.contributor-covenant.org
-[v2.1]: https://www.contributor-covenant.org/es/version/2/1/code_of_conduct.html
+[v2.1]: https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
 [Mozilla CoC]: https://github.com/mozilla/diversity
 [FAQ]: https://www.contributor-covenant.org/faq
 [translations]: https://www.contributor-covenant.org/translations

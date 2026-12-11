@@ -1,107 +1,93 @@
 # Changelog
 
-Todos los cambios relevantes de este proyecto se documentan en este archivo.
+All notable changes to this project are documented in this file.
 
-El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto sigue
-[Semantic Versioning](https://semver.org/lang/es/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
+[Semantic Versioning](https://semver.org/). Release notes on GitHub are built from this file
+(`scripts/release-notes.sh`), with a Spanish summary from `docs/release-notes/<version>.es.md`.
 
 ## [Unreleased]
 
 ## [1.2.0] - 2026-12-10
 
-### Agregado
-- **Aviso de actualizaciones**: Cheddar revisa GitHub Releases al abrirse y una vez al día. Si hay una versión nueva, aparece **🎉 Actualización disponible** arriba del menú (con un puntito en el ícono de la barra) y una ventana con las novedades y los botones *Descargar*, *Más tarde* y *Omitir esta versión*. Envía una notificación por versión si las notificaciones están permitidas.
-- **Buscar actualizaciones…** en el menú, y en *Preferencias → General*: opción *Buscar actualizaciones automáticamente* (activada por defecto), fecha de la última comprobación y botón *Buscar ahora*.
-- Las notas de cada release de GitHub se generan desde este CHANGELOG (`scripts/changelog-section.sh`).
+### Added
+- **New brands and models** 🧪 (read-only, with the frames cited in the tests):
+  - **Compx receivers**: extended Pulsar table (TenZ, 4K, 8K Link; the model behind the receiver is read from the mouse), VXE MAD R / R1 SE+, ATK (X1 Ultimate, A9 Ultimate / SE / Air+, Dragonfly A9 NB Ultra, U2 Ultra), LAMZU Thorn 4K, VGN (F1, F2, Y2, UFO and the `391D` MasterGT / Turbo series), Zaopin Z2 1K, HATOR Quasar 3 / Pulsar 3, Redragon M991 / M916 Pro / M913, Corsair Sabre v2 Pro, AJAZZ AJ199 4K / AJ179 V2, Scyrox, Cougar, Kysona, Pwnage Symm 3, CHERRY XTRFY, ENDORFY, HECATE and more.
+  - **Attack Shark X8 series**: X8 SE, X8 Plus and X8 Pro with the Xenta receiver (`1D57:FA60`, `FA62`, `FA65`) and the X8 Pro wired (`1D57:2126`), with their model names; X8 Ultra / R11 Ultra with the shared Compx 8K receiver (`3554:FB44`) or wired (`3554:FB43`). Attack Shark R5 Ultra, R6, R8 and M5 Ultra (`373E`).
+  - **Rongyuan / ROYUAN**: 88 2.4G receivers (Akko, MonsGeek, Epomaker, Dareu, Attack Shark R3…).
+  - **AJAZZ** AJ139 V2 MC (and VGN Dragonfly 3 Pro), AJ200 / AJ200P and the wired AJ179 V2 MAX / AJ159P (XCTECH, with checksum and link state).
+  - **HyperX** Haste 2 Mini, Haste 2 Core, Saga Pro and Pulsefire Dart; **Ninjutso** Ten / Ten Air, Sora V2 and **Sprime** PM1; **Darmoshark** M3 PRO (with charging state); **Pulsar** X2 V3 Mini; **Hitscan** Hyperlight; **Glorious** series 2.
+  - **WLmouse**, **G-Wolves**, **Endgame Gear** XM2we, **DAREU** A950, **Fantech** Helios Go XD5, **Redragon** Invader Pro, **VAXEE**, **BenQ ZOWIE**, **Finalmouse** UltralightX, **Keychron** M5 / Ultra-Link 8K, **ASUS** ROG / TUF, **Cooler Master** MM712 / MM731, **CHERRY** MX 3.0S, **Machenike** L7 and **MSI** VERSA PRO / VERSA 300 Elite / Clutch GM31.
+- **Update notices**: Cheddar checks GitHub Releases when it opens and once a day. When there's a new version, **🎉 Update available** appears at the top of the menu (with a dot on the menu bar icon) and a window shows the release notes with *Download*, *Later* and *Skip this version*. One notification per version if notifications are allowed. **Check for Updates…** in the menu and an automatic-check option in Preferences. The only network connection is to `api.github.com` and it can be turned off; no data about you or your mouse is sent.
+- 🧪 **Cheddar for Windows (beta)** in `windows/` (.NET 8, WinForms): system tray app with the **same read-only drivers** as macOS, Bluetooth battery, low battery alerts, preferences, start with Windows, Measure DPI and polling rate with Raw Input, update notices and a command-line mode in the same `Cheddar.exe`. Published as `Cheddar-Windows.zip` (x64) and `Cheddar-Windows-arm64.zip` as part of the same release.
+- **The app speaks your language**: English, Español, Português (Brasil) and 简体中文 on macOS and Windows. It follows the system language, and **Preferences → General → Language** lets you choose another one and restart Cheddar.
+- **Multilingual documentation**: README, CONTRIBUTING, the Windows tester guide and the driver guide in English, Spanish, Portuguese and Simplified Chinese, with a language selector on every page; English Code of Conduct (Contributor Covenant 2.1), security policy and protocol documentation.
+- **Bilingual issue forms** (English / Spanish) for new devices, bugs and Windows beta tests.
+- Permission notices for *Input Monitoring* and *Accessibility* now show the exact steps, **Show Cheddar in Finder** and **Restart Cheddar** buttons, and update by themselves when the permission is granted.
+- `--list` shows every collection of each interface and `--list --verbose` prints the report descriptor; `--check-updates` shows the local and latest versions.
+- Tests: a registry check that fails if two specific drivers claim the same VID:PID collection, an HID descriptor fixture of the Attack Shark X8 Plus, a localization check (`scripts/check-localization.sh`) and a link checker for the documentation (`scripts/check-links.sh`).
+- Release notes with a Spanish summary (`scripts/release-notes.sh`, `docs/release-notes/`).
 
-### Privacidad
-- La única conexión a internet es una consulta a `api.github.com` para buscar actualizaciones, que se puede desactivar. No envía datos tuyos ni de tu mouse.
+### Changed
+- The command-line output (`--print`, `--list`…) and driver names are now in English, so issue reports look the same for everyone.
+- The AJAZZ SONiX 8K driver becomes **RongyuanDriver** (same `ajazz-sonix-8k` id, preferences are kept). The `3151:402D` receiver is named after the product: "AJAZZ 2.4G 8K" → AJ159 Pro, "2.4G Wireless Mouse" → Attack Shark R3. `3151:4026` (wired mouse without a battery query) was removed.
+- 🧪 **Logitech**: receivers detected by PID (Lightspeed, Unifying, Nano, Bolt), PRO X3 (`C54F`/`C0A9`) on `FF43`, HID++ 1.0 battery registers (`0x0D`/`0x07`) and levels from the flags of feature `0x1004`.
+- 🧪 **Razer**: transaction ID `0x80` (Mamba Wireless) is also tried.
+- Attack Shark Xenta driver: more model codes (X3 Pro, X3, X1, X11 SE/Pro, G3, G3 Pro, V3, X6), `0x43` frames, the wired mouse (`FA55`, `2155`) and the `FF00:0001` vendor collection of one `FA65` receiver firmware.
+- Releases are signed with a stable self-signed certificate ("Cheddar Self-Signed") when available (`scripts/sign.sh`, `scripts/make-signing-cert.sh`), so macOS keeps the permissions across updates.
+- README: compatibility table with a **Source** column, 🔜 entries for Corsair, MCHOSE, Rapoo and G-Wolves (old protocol), and credits with licenses.
 
-### Corregido
-- Attack Shark X8 Plus (`1D57:FA60`, issue #1): la colección `000A` está en una interfaz cuya colección primaria es `0001:0080`; ahora se detecta, y por dispositivo gana el driver de mayor prioridad entre todas sus colecciones. La escucha filtra el report `03`.
-- Receptores de teclado AULA / Compx (`3554:FA09`, y `FB40` con reports de 20 bytes) ya no se toman por mouses Compx.
-- macOS crea un `IOHIDDevice` por interfaz USB y solo expone la primera colección como "primaria": los drivers que usan una colección secundaria (p. ej. Logitech `FF00:0002`) nunca coincidían. Ahora se evalúan todas las colecciones de `DeviceUsagePairs`.
-- Receptor AJAZZ "2.4G 8K": el parser ahora entiende la respuesta `0xF7` por slots (teclado / mouse / dormido); se sigue rechazando el frame transitorio `05 AD 04`.
-
-### Cambiado
-- El driver AJAZZ SONiX 8K pasa a ser **RongyuanDriver** (mismo id `ajazz-sonix-8k`, se conservan las preferencias). El receptor `3151:402D` se nombra según el producto: "AJAZZ 2.4G 8K" → AJ159 Pro, "2.4G Wireless Mouse" → Attack Shark R3. Se quitó `3151:4026` (mouse con cable, sin consulta de batería).
-- 🧪 **Logitech**: receptores detectados por PID (Lightspeed, Unifying, Nano, Bolt), PRO X3 (`C54F`/`C0A9`) en `FF43`, registros de batería HID++ 1.0 (`0x0D`/`0x07`) y niveles por flags de la feature `0x1004`.
-- 🧪 **Razer**: también se prueba el transaction ID `0x80` (Mamba Wireless).
-- README: tabla de compatibilidad con columna **Fuente**, entradas 🔜 de Corsair, MCHOSE, Rapoo y G-Wolves (protocolo antiguo), y créditos con licencias.
-
-### Agregado
-- Más modelos 🧪 (solo lectura, con frames citados en las pruebas):
-  - **Compx**: tabla ampliada de Pulsar (TenZ, 4K, 8K Link), VXE MAD R / R1 SE+, ATK (X1 Ultimate, A9 Ultimate / SE / Air+, Dragonfly A9 NB Ultra, U2 Ultra), LAMZU Thorn 4K, VGN (F1, F2, Y2, UFO y la serie `391D` MasterGT / Turbo), Zaopin Z2 1K, HATOR Quasar 3 / Pulsar 3, Redragon M991 / M916 Pro / M913, Corsair Sabre v2 Pro, AJAZZ AJ199 4K / AJ179 V2, Scyrox, Cougar, Kysona, Pwnage Symm 3, CHERRY XTRFY, ENDORFY, HECATE y más; el nombre del Pulsar detrás del receptor se lee del mouse (ReadCIDMID). `3554:FB43`/`FB44` se nombra "X8 Ultra / R11 Ultra" (receptor compartido).
-  - **Pulsar X2 V3 Mini** (SONiX, `3710:5403` / `3402`).
-  - **Attack Shark** R5 Ultra, R6, R8 y M5 Ultra (`373E`), **Hitscan** Hyperlight y **Glorious** serie 2 (consulta Sinowealth).
-  - **AJAZZ** AJ139 V2 MC (y VGN Dragonfly 3 Pro), AJ200 / AJ200P y AJ179 V2 MAX / AJ159P por cable (XCTECH, con checksum y estado del enlace).
-  - **HyperX** Haste 2 Mini, Haste 2 Core, Saga Pro y Pulsefire Dart; **Ninjutso** Ten / Ten Air, Sora V2 y **Sprime** PM1; **Darmoshark** M3 PRO (con estado de carga).
-  - **ASUS** ROG / TUF, **Cooler Master** MM712 / MM731, **CHERRY** MX 3.0S, **Machenike** L7 y **MSI** VERSA PRO / VERSA 300 Elite / Clutch GM31.
-- `--list` muestra todas las colecciones de cada interfaz y `--list --verbose` imprime el report descriptor.
-- Prueba que recorre el registro y falla si dos drivers específicos reclaman la misma colección VID:PID.
-- Serie **Attack Shark X8** 🧪: X8 SE, X8 Plus y X8 Pro con receptor Xenta (`1D57:FA60`, `FA62`, `FA65`) y X8 Pro por cable (`1D57:2126`), con su nombre de modelo; X8 Ultra con receptor Compx 8K (`3554:FB44`) o cable (`3554:FB43`).
-- Driver Attack Shark Xenta: más códigos de modelo (X3 Pro, X3, X1, X11 SE/Pro, G3, G3 Pro, V3, X6), frames `0x43`, el mouse conectado por cable (`FA55`, `2155`) y la colección vendor `FF00:0001` de una firmware del receptor `FA65`.
-- Drivers experimentales de solo lectura, reimplementados desde las descripciones de HaloBattery (MIT) y sus fuentes:
-  - 🧪 **Rongyuan / ROYUAN**: 88 receptores 2.4G (BatteryTray, MIT).
-  - 🧪 **WLmouse** Beast X / X Max / X Mini Pro (`36A7`) y **G-Wolves** (`33E4`, receptor 8K y modelos de protocolo nuevo): consulta Sinowealth.
-  - 🧪 **Endgame Gear** XM2we (`3367:1961`), **DAREU** A950 (`260D`), **Fantech** Helios Go XD5 y **Redragon** Invader Pro (`25A7`): feature `0x08` → input `0x09`.
-  - 🧪 **VAXEE** (`3057`, feature `0x0E`), **BenQ ZOWIE** EC-CW / U2 / DW (`04A5`), **Finalmouse** UltralightX (`361D:0100`) y **Keychron** M5 / Ultra-Link 8K (`3434`).
-- Pruebas de los parsers nuevos con frames citados de sus fuentes.
-
-### Agregado
-- 🧪 **Cheddar para Windows (beta)** en `windows/` (.NET 8, WinForms, sin dependencias NuGet en la app):
-  - App de bandeja del sistema con ícono dinámico (mouse que se llena o porcentaje), tooltip y menú con una línea por mouse.
-  - Port de **todos los drivers** de macOS (mismos VID/PID, colecciones, bytes y parsers; solo lectura) sobre SetupAPI + `hid.dll` por P/Invoke. `ReportCodec` adapta el byte de report ID que Windows antepone siempre (p. ej. AJAZZ: `00 00 00 64` → % en `buffer[3]`).
-  - Batería de mouses **Bluetooth** desde la propiedad de batería que publica Windows (la de Configuración → Bluetooth), experimental.
-  - Aviso de batería baja, preferencias (intervalo, umbral, ícono, drivers experimentales, mouse principal), **iniciar con Windows** (`HKCU\…\Run`).
-  - **Medir DPI** y **Medir polling rate** con Raw Input (sin permisos).
-  - **Aviso de actualizaciones** desde GitHub Releases (al iniciar y cada 24 h; Descargar / Más tarde / Omitir esta versión).
-  - Modo terminal en el mismo `Cheddar.exe`: `--print`, `--list`, `--measure-dpi`, `--measure-polling`, `--version` (un solo exe; zip < 60 MB).
-  - Pruebas xUnit (parsers, conversión de reports, medición y versiones) y workflow `windows.yml` que publica `Cheddar-Windows.zip` (x64) y `Cheddar-Windows-arm64.zip`.
-- Guía para testers de Windows con captura de protocolo por Wireshark + USBPcap (`docs/WINDOWS-BETA-TESTING.md`) y plantilla de issue *Prueba de la beta de Windows*.
+### Fixed
+- **Secondary HID collections** (issue #1): macOS creates one `IOHIDDevice` per USB interface and only exposes its first collection as "primary", so drivers that use a secondary collection never matched. Every collection in `DeviceUsagePairs` is now evaluated, and for each device the highest-priority driver across all its collections wins. This fixes the **Attack Shark X8 Plus** (`1D57:FA60`, collection `000A` on an interface whose primary collection is `0001:0080`).
+- **Logitech** receivers now match on their `FF00:0002` HID++ collection, which is secondary on macOS.
+- AULA / Compx keyboard receivers (`3554:FA09`, and `FB40` with 20-byte reports) are no longer taken for Compx mice.
+- AJAZZ "2.4G 8K" receiver: the parser understands the slot-based `0xF7` response (keyboard / mouse / asleep) and still rejects the transient `05 AD 04` frame.
+- The **Allow** button of the permission notices did nothing when macOS had already asked once: Cheddar now opens System Settings with inline steps, rechecks the permission every 2 seconds and when the app becomes active.
+- Permissions were lost on every update because of the ad-hoc signature; releases now use a stable signature when the certificate is configured.
+- Windows: the zip version matches the release (1.2.0), so the update checker doesn't announce the installed version as new.
 
 ## [1.1.0] - 2026-12-10
 
-### Agregado
-- Drivers experimentales (solo lectura de batería):
-  - 🧪 **SteelSeries** (`1038`): Aerox 3/5/9 Wireless y Prime (Mini) Wireless (comando `0x92`/`0xD2`), Rival 3 Wireless (Gen 1 y 2) y Rival 650 Wireless (comando `AA 01`).
-  - 🧪 **HyperX** (`03F0`): Pulsefire Haste Wireless (heartbeat `0x51`) y Pulsefire Haste 2 Wireless (protocolo NGENUITY `50 02`).
-  - 🧪 **Glorious** Model O/O-/D/D- Wireless (`258A`) y **LAMZU Maya X** (`373E`): consulta Sinowealth por feature report.
-  - 🧪 **Receptores Compx** (report `0x08`, comando `0x04`): Pulsar, VXE / ATK, LAMZU Atlantis, VGN Dragonfly, Zaopin Z2, Teevolution Terra Pro y un driver genérico para otros receptores `3554`/`373B`/`3710`.
-  - 🧪 **Ninjutso** Sora V3 (`093A`) y **Darmoshark** con receptor Nordic (`1915`).
-- Pruebas de los parsers nuevos con frames citados de sus fuentes.
-- **Medir DPI** (⌘D en el menú y en *Configurar… → Rendimiento*): mide el DPI real a partir de las cuentas crudas del sensor y una distancia conocida (5/10/15 cm o 2/4/6 in), con promedio de varias mediciones. Pide *Monitoreo de entrada* solo al usarla. Se guarda el último DPI medido por mouse.
-- Opción de terminal `--measure-dpi [cm]`.
-- **Ajustes por software** para cualquier mouse (Preferencias → Mouse y pestaña *Ajustes de Cheddar* en *Configurar…*), con **Restablecer valores del sistema**:
-  - **Medir polling rate** (promedio, máximo y frecuencia estándar más cercana).
-  - **Desactivar aceleración**, curva de aceleración y sensibilidad del puntero (IOKit `IOHIDServiceClientSetProperty`, sin permisos). Se restauran al salir.
-  - **Botones 3, 4 y 5**: Atrás, Adelante, Mission Control, Mostrar escritorio, Launchpad, Cambiar de app, atajo personalizado o Desactivar (requiere Accesibilidad).
-  - **Scroll**: invertir solo en el mouse, velocidad y scroll lineal (requiere Accesibilidad).
-- Guía [Capturar protocolo](CONTRIBUTING.md#capturar-protocolo).
-- **Instalador DMG** (`make dmg`): `Cheddar.dmg` con fondo, flecha y acceso directo a Aplicaciones. Botón **Descargar para macOS** en el README.
-- Los releases publican `Cheddar.dmg` y `Cheddar-macOS.zip` con **nombres estables**, así el enlace `releases/latest/download/…` siempre apunta a la última versión.
+### Added
+- Experimental drivers (battery read-only):
+  - 🧪 **SteelSeries** (`1038`): Aerox 3/5/9 Wireless and Prime (Mini) Wireless (`0x92`/`0xD2` command), Rival 3 Wireless (Gen 1 and 2) and Rival 650 Wireless (`AA 01` command).
+  - 🧪 **HyperX** (`03F0`): Pulsefire Haste Wireless (`0x51` heartbeat) and Pulsefire Haste 2 Wireless (NGENUITY `50 02` protocol).
+  - 🧪 **Glorious** Model O/O-/D/D- Wireless (`258A`) and **LAMZU Maya X** (`373E`): Sinowealth query through a feature report.
+  - 🧪 **Compx receivers** (report `0x08`, command `0x04`): Pulsar, VXE / ATK, LAMZU Atlantis, VGN Dragonfly, Zaopin Z2, Teevolution Terra Pro and a generic driver for other `3554`/`373B`/`3710` receivers.
+  - 🧪 **Ninjutso** Sora V3 (`093A`) and **Darmoshark** with the Nordic receiver (`1915`).
+- Tests for the new parsers with frames cited from their sources.
+- **Measure DPI** (⌘D in the menu and in *Configure… → Performance*): measures the real DPI from the sensor's raw counts and a known distance (5/10/15 cm or 2/4/6 in), averaging several measurements. It asks for *Input Monitoring* only when used. The last measured DPI is saved per mouse.
+- `--measure-dpi [cm]` command-line option.
+- **Software settings** for any mouse (Preferences → Mouse and the *Cheddar settings* tab in *Configure…*), with **Restore system defaults**:
+  - **Measure polling rate** (average, peak and nearest standard rate).
+  - **Turn off acceleration**, pointer acceleration curve and sensitivity (IOKit `IOHIDServiceClientSetProperty`, no permissions). Restored on quit.
+  - **Buttons 3, 4 and 5**: Back, Forward, Mission Control, Show Desktop, Launchpad, Switch app, a custom shortcut or Disabled (requires Accessibility).
+  - **Scroll**: reverse on the mouse only, speed and linear scrolling (requires Accessibility).
+- [Capture a protocol](CONTRIBUTING.md#capture-a-protocol) guide.
+- **DMG installer** (`make dmg`): `Cheddar.dmg` with background, arrow and Applications shortcut. **Download for macOS** button in the README.
+- Releases publish `Cheddar.dmg` and `Cheddar-macOS.zip` with **stable names**, so the `releases/latest/download/…` link always points to the latest version.
 
-### Cambiado
-- *Configurar…*: los ajustes de hardware ya no dicen solo "Próximamente". Ahora indican si el protocolo está documentado o falta, enlazan a cómo ayudar y muestran el DPI y el polling medidos con un botón **Medir**.
-- Preferencias organizadas en pestañas (*General* y *Mouse*).
-- El zip del release pasa a llamarse `Cheddar-macOS.zip` (antes `Cheddar-x.y.z.zip`).
-- La sección de instalación del README ahora prioriza el DMG; compilar desde el código queda como opción para desarrolladores.
+### Changed
+- *Configure…*: hardware settings no longer just say "Coming soon". They show whether the protocol is documented or missing, link to how to help and show the measured DPI and polling rate with a **Measure** button.
+- Preferences organized in tabs (*General* and *Mouse*).
+- The release zip is now called `Cheddar-macOS.zip` (previously `Cheddar-x.y.z.zip`).
+- The README installation section now puts the DMG first; building from source remains an option for developers.
 
 ## [1.0.0] - 2026-12-10
 
-### Agregado
-- App de barra de menú con el porcentaje de batería de mouses gaming, con ícono propio (un mouse que se llena según la carga).
-- Arquitectura de drivers multimarca (`BatteryDriver`, `DriverRegistry`) con detección en caliente (`DeviceManager`).
+### Added
+- Menu bar app with the battery percentage of gaming mice and its own icon (a mouse that fills up with the charge).
+- Multi-brand driver architecture (`BatteryDriver`, `DriverRegistry`) with hot-plug detection (`DeviceManager`).
 - Drivers:
-  - ✅ AJAZZ "2.4G 8K" (`3151`), verificado con el AJ159 Pro (`3151:402D`).
-  - ✅ Batería nativa de macOS para mouses Bluetooth (`BatteryPercent`).
-  - 🧪 AJAZZ Compx (`248A`), AJAZZ XCTECH (`249A`), Attack Shark Xenta (`1D57`), Logitech HID++ 2.0 (`046D`) y Razer (`1532`).
-- Menú con una tarjeta por mouse, insignia "Experimental" y estado vacío con enlace para reportar dispositivos.
-- Preferencias: dispositivos, mouse principal, drivers experimentales, intervalo, estilo de ícono, porcentaje, umbral, notificaciones e inicio de sesión.
-- Notificación de batería baja (una por mouse, se re-arma al recuperarse).
-- Arquitectura de configuración (`ConfigurableDriver`, `MouseConfig`, `ConfigChange`) y ventana **Configurar…** por dispositivo, deshabilitada hasta verificar protocolos.
-- Modo terminal: `--print`, `--list` y `--help`.
-- Pruebas de parsers y timeouts (`make test`), previews generadas (`make previews`), CI en GitHub Actions y documentación de protocolos.
+  - ✅ AJAZZ "2.4G 8K" (`3151`), verified with the AJ159 Pro (`3151:402D`).
+  - ✅ macOS native battery for Bluetooth mice (`BatteryPercent`).
+  - 🧪 AJAZZ Compx (`248A`), AJAZZ XCTECH (`249A`), Attack Shark Xenta (`1D57`), Logitech HID++ 2.0 (`046D`) and Razer (`1532`).
+- Menu with one card per mouse, an "Experimental" badge and an empty state with a link to report devices.
+- Preferences: devices, primary mouse, experimental drivers, interval, icon style, percentage, threshold, notifications and login item.
+- Low battery notification (one per mouse, re-armed after recovering).
+- Configuration architecture (`ConfigurableDriver`, `MouseConfig`, `ConfigChange`) and a per-device **Configure…** window, disabled until protocols are verified.
+- Command-line mode: `--print`, `--list` and `--help`.
+- Parser and timeout tests (`make test`), generated previews (`make previews`), CI on GitHub Actions and protocol documentation.
 
 [Unreleased]: https://github.com/Wachitugo/cheddar/compare/v1.2.0...HEAD
 [1.2.0]: https://github.com/Wachitugo/cheddar/compare/v1.1.0...v1.2.0
