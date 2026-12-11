@@ -2,7 +2,7 @@ name: Windows (beta)
 
 on:
   push:
-    branches: [main, windows-beta, "release/**"]
+    branches: [main, "windows-*", "release/**"]
     tags: ["v*"]
     paths-ignore: ["Sources/**", "Tests/**", "Resources/**"]
   pull_request:
@@ -45,6 +45,7 @@ jobs:
             $archive.Dispose()
             Write-Host "$zip -> $($entries -join ', ')"
             if (($entries -join ',') -ne "Cheddar.exe") { throw "$zip debe contener solo Cheddar.exe" }
+            if ((Get-Item $zip).Length -gt 45MB) { throw "$zip supera 45 MB" }
           }
           Get-ChildItem dist -File | Format-Table Name, Length, @{n="MiB"; e={[math]::Round($_.Length / 1MB, 1)}}
 
@@ -154,6 +155,105 @@ jobs:
           Stop-Process -Id $dark.Id -Force -ErrorAction SilentlyContinue
           Remove-Item Env:CHEDDAR_DEMO
           Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" AppsUseLightTheme 1 -Type DWord -ErrorAction SilentlyContinue
+
+      - name: Probar la batería en la barra de tareas (ícono, botón, widget, reinicio de Explorer)
+        shell: powershell
+        run: |
+          $exe = (Resolve-Path "dist/win-x64/Cheddar.exe").Path
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+          using System; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices;
+          public static class Bar {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+            [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string w);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            public static Rectangle Taskbar() { RECT r; GetWindowRect(FindWindow("Shell_TrayWnd", null), out r); return Rectangle.FromLTRB(r.L, r.T, r.R, r.B); }
+            public static bool Widget() { return FindWindow(null, "CheddarTaskbarWidget") != IntPtr.Zero; }
+            public static void Shot(Rectangle r, string path, int zoom) {
+              using (var b = new Bitmap(r.Width, r.Height)) {
+                using (var g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, Point.Empty, r.Size);
+                using (var z = new Bitmap(r.Width * zoom, r.Height * zoom)) {
+                  using (var g = Graphics.FromImage(z)) { g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor; g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half; g.DrawImage(b, 0, 0, z.Width, z.Height); }
+                  z.Save(path, ImageFormat.Png);
+                }
+              }
+            }
+          }
+          "@
+          New-Item -ItemType Directory -Force screenshots/taskbar | Out-Null
+          $env:CHEDDAR_DEBUG_TASKBAR = "1"
+          $debugLog = Join-Path $env:TEMP "cheddar-taskbar.txt"
+          Remove-Item $debugLog -ErrorAction SilentlyContinue
+          $personalize = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+          $settingsDir = Join-Path $env:APPDATA "Cheddar"
+          New-Item -ItemType Directory -Force $settingsDir | Out-Null
+          $bar = [Bar]::Taskbar()
+          Write-Host "Barra de tareas: $bar"
+          if ($bar.Width -le 0) { throw "No hay barra de tareas (Explorer no está corriendo)" }
+
+          function Shoot($name) {
+            $b = [Bar]::Taskbar()
+            [Bar]::Shot($b, "screenshots/taskbar/$name-full.png", 1)
+            $w = [Math]::Min(760, $b.Width)
+            [Bar]::Shot((New-Object System.Drawing.Rectangle ($b.Right - $w), $b.Top, $w, $b.Height), "screenshots/taskbar/$name-tray.png", 2)
+            $l = [Math]::Min(520, $b.Width)
+            [Bar]::Shot((New-Object System.Drawing.Rectangle $b.Left, $b.Top, $l, $b.Height), "screenshots/taskbar/$name-start.png", 2)
+          }
+
+          foreach ($mode in @(@{ name = "dark"; light = 0 }, @{ name = "light"; light = 1 })) {
+            Set-ItemProperty $personalize SystemUsesLightTheme $mode.light -Type DWord
+            Set-ItemProperty $personalize AppsUseLightTheme $mode.light -Type DWord
+            # The widget is off by default: turn it on (and keep the window on the taskbar) for this test.
+            '{ "TaskbarWidget": true, "ShowSplash": false, "CloseToTaskbar": true, "PinGuideNotified": true }' | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8
+            $env:CHEDDAR_DEMO = "1"; $env:CHEDDAR_DEMO_PERCENT = "41"
+            $p = Start-Process $exe -PassThru
+            Start-Sleep -Seconds 6
+            $p.Refresh()
+            if ($p.HasExited) { throw "Cheddar se cerró ($($mode.name))" }
+            if (-not [Bar]::Widget()) { throw "No apareció la ventana del widget ($($mode.name))" }
+            Write-Host "Widget visible ($($mode.name)). OK"
+            Shoot "$($mode.name)-window-open"
+            # Close the window: it should minimize and keep its taskbar button (progress + badge).
+            $p.CloseMainWindow() | Out-Null
+            Start-Sleep -Seconds 2
+            $p.Refresh()
+            if ($p.HasExited) { throw "Cerrar la ventana cerró Cheddar" }
+            Shoot "$($mode.name)-minimized"
+            Stop-Process -Id $p.Id -Force
+            Start-Sleep -Seconds 1
+          }
+
+          # Low battery (red), and Explorer restart: the icon and the widget must come back.
+          $env:CHEDDAR_DEMO_PERCENT = "9"
+          Set-ItemProperty $personalize SystemUsesLightTheme 0 -Type DWord
+          $p = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 6
+          Shoot "low"
+          Stop-Process -Name explorer -Force
+          Start-Sleep -Seconds 4
+          if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep -Seconds 8 }
+          Start-Sleep -Seconds 4
+          $p.Refresh()
+          if ($p.HasExited) { throw "Cheddar se cerró al reiniciar Explorer" }
+          Shoot "after-explorer-restart"
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+
+          # Pin guide banner (forced) in the Devices section.
+          '{ "ShowSplash": false }' | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8
+          $env:CHEDDAR_DEMO_PIN_GUIDE = "1"; $env:CHEDDAR_DEMO_PERCENT = "41"
+          $p = Start-Process $exe -PassThru
+          for ($i = 0; $i -lt 40 -and $p.MainWindowTitle -ne "Cheddar"; $i++) { Start-Sleep -Milliseconds 250; $p.Refresh() }
+          Start-Sleep -Seconds 2; $p.Refresh()
+          [Bar]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 500
+          [Bar]::Shot([System.Windows.Forms.Screen]::PrimaryScreen.Bounds, "screenshots/taskbar/pin-guide-desktop.png", 1)
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Remove-Item Env:CHEDDAR_DEMO, Env:CHEDDAR_DEMO_PERCENT, Env:CHEDDAR_DEMO_PIN_GUIDE, Env:CHEDDAR_DEBUG_TASKBAR
+          Write-Host "== Detección del ícono (Shell_NotifyIconGetRect):"
+          if (Test-Path $debugLog) { Get-Content $debugLog; Copy-Item $debugLog screenshots/taskbar/ } else { Write-Host "(sin registro)" }
+          Remove-Item (Join-Path $settingsDir "settings.json") -ErrorAction SilentlyContinue
+          Set-ItemProperty $personalize SystemUsesLightTheme 0 -Type DWord
+          Set-ItemProperty $personalize AppsUseLightTheme 1 -Type DWord
 
       - name: Subir capturas (ventana principal y cuadros del splash)
         if: always()
