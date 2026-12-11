@@ -21,6 +21,8 @@ struct CompxDriver: BatteryDriver {
     /// Clave `VID << 16 | PID` → nombre. Vacío = cualquier PID de `vendorIDs` (familia genérica).
     let models: [Int: String]
     let vendorIDs: Set<Int>
+    /// Acepta cualquier usage dentro de la página `0xFF02` (fuentes que solo filtran por página).
+    var anyUsage = false
 
     static func key(_ vid: Int, _ pid: Int) -> Int { vid << 16 | pid }
 
@@ -63,19 +65,33 @@ struct CompxDriver: BatteryDriver {
         key(0x3554, 0xF520): "Teevolution Terra Pro",
     ], vendorIDs: [])
 
+    /// Attack Shark X8 Ultra (cable `FB43`, receptor 8K `FB44`). Mismo paquete `08 04 …` y la
+    /// misma respuesta (byte 5 = %, byte 6 = cargando), según rescue-whale (LaRataRene, MIT,
+    /// PROTOCOL.md, probado en X8 Ultra con firmware 3.00 / receptor 2.02). La fuente solo
+    /// filtra por usage page `FF02`, así que no se exige usage `0x0002`.
+    static let attackShark = CompxDriver(brand: "Attack Shark", models: [
+        key(0x3554, 0xFB43): "Attack Shark X8 Ultra",
+        key(0x3554, 0xFB44): "Attack Shark X8 Ultra",
+    ], vendorIDs: [], anyUsage: true)
+
     /// Cualquier otro receptor de estos fabricantes con la misma colección.
     static let generic = CompxDriver(brand: "Compx", models: [:], vendorIDs: [0x3554, 0x373B, 0x3710])
 
-    static let all: [CompxDriver] = [pulsar, vxe, lamzu, vgn, zaopin, teevolution, generic]
+    static let all: [CompxDriver] = [pulsar, vxe, lamzu, vgn, zaopin, teevolution, attackShark, generic]
 
     static let reportID: UInt8 = 0x08
     static let packetLength = 16
 
     func matches(_ info: HIDDeviceInfo) -> Bool {
-        guard info.usagePage == 0xFF02, info.usage == 0x0002,
-              info.maxOutputReportSize >= Self.packetLength else { return false }
-        if models.isEmpty { return vendorIDs.contains(info.vendorID) }
-        return models[Self.key(info.vendorID, info.productID)] != nil
+        guard info.maxOutputReportSize >= Self.packetLength else { return false }
+        return matches(vendorID: info.vendorID, productID: info.productID, usagePage: info.usagePage, usage: info.usage)
+    }
+
+    /// Matching puro (testeable sin hardware), sin el tamaño de reporte.
+    func matches(vendorID: Int, productID: Int, usagePage: Int, usage: Int) -> Bool {
+        guard usagePage == 0xFF02, anyUsage || usage == 0x0002 else { return false }
+        if models.isEmpty { return vendorIDs.contains(vendorID) }
+        return models[Self.key(vendorID, productID)] != nil
     }
 
     func modelName(for info: HIDDeviceInfo) -> String? {

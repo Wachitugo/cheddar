@@ -86,7 +86,9 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 | AJAZZ | Otros receptores "2.4G 8K" SONiX (AJ159 APEX, AJ199…) | `3151:5007`, `3151:4026`, `3151:4027`, `3151:5008` | 🧪 mismo protocolo, sin probar |
 | AJAZZ | AJ159 con receptor Compx (inalámbrico / cable) | `248A:5B2F`, `248A:5B2E` | 🧪 |
 | AJAZZ | AJ159P / AJ159 Pro con receptor XCTECH | `249A:5C2F` | 🧪 |
-| **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6 (receptor Xenta) | `1D57:FA60`, `1D57:FA65` | 🧪 |
+| **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6, G3 (receptor Xenta; también por cable) | `1D57:FA60`, `FA62`, `FA65`; cable `FA55`, `2155` | 🧪 |
+| Attack Shark | **Serie X8**: X8 SE, X8 Plus, X8 Pro (receptor Xenta / 8K; X8 Pro por cable) | `1D57:FA60`, `FA62`, `FA65`; cable `1D57:2126` | 🧪 |
+| Attack Shark | **X8 Ultra** (receptor Compx 8K / cable) | `3554:FB44`, `3554:FB43` | 🧪 |
 | **Logitech** | Receptores Unifying, Bolt y Lightspeed; mouses HID++ 2.0 | `046D:*` | 🧪 |
 | **Razer** | Mouses inalámbricos con el protocolo de 90 bytes | `1532:*` | 🧪 |
 | **SteelSeries** | Aerox 3 / 5 / 9 Wireless, Prime (Mini) Wireless | `1038:1838`, `183A`, `1878`, `187A`, `1852`, `1854`, `185C`, `185E`, `1860`, `1862`, `1858`, `185A`, `1874`, `1876`, `1840`, `1842`, `1848`, `184A` | 🧪 |
@@ -353,6 +355,10 @@ Cheddar **reimplementa** protocolos que otros proyectos documentaron públicamen
 | [Rafael-Ibarra-Beltran/aj159-battery-plasmoid](https://github.com/Rafael-Ibarra-Beltran/aj159-battery-plasmoid) | MIT | Feature report `0x0C` de los receptores AJAZZ Compx |
 | [Khabarovsk6000/Ajazz-AJ159P-Linux](https://github.com/Khabarovsk6000/Ajazz-AJ159P-Linux) | MIT | Query `0x10` y frames `C0` del receptor XCTECH |
 | [Attack-Shark-Battery-KDE](https://gitlab.com/kxinha/Attack-Shark-Battery-KDE) y [daeoxide/attackshark-battery-windows](https://github.com/daeoxide/attackshark-battery-windows) | MIT | Frames pasivos `03 MM 40 ST NN` de Attack Shark |
+| [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) | MIT | Tabla de modelos Xenta (X8 SE `02`, X8 Plus `06`, X8 Pro `08`…), PIDs por cable y la colección `FF00:0001` del receptor `FA65` |
+| [MoFeng2223/BrimDeck](https://github.com/MoFeng2223/BrimDeck) | Apache-2.0 | Receptor `1D57:FA62` y tabla de modelos Attack Shark |
+| [LaRataRene/rescue-whale](https://github.com/LaRataRene/rescue-whale) | MIT | Protocolo Compx del Attack Shark X8 Ultra (`3554:FB43`/`FB44`) |
+| [ferloom](https://github.com/ferloom/Wireless-Device-Battery-Monitor) y [krisgfx9](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) Wireless-Device-Battery-Monitor | GPL-3.0 (solo hechos) | Frames reales del X8 Pro y X8 SE usados en los tests |
 | [Solaar](https://github.com/pwr-Solaar/Solaar) | GPL-2.0 | Referencia de las features de batería de Logitech HID++ 2.0 |
 | [openrazer](https://github.com/openrazer/openrazer) | GPL-2.0 (driver) | Formato de los reports de 90 bytes de Razer |
 | [flozz/rivalcfg](https://github.com/flozz/rivalcfg) | WTFPL | Comandos de batería `0x92`/`0xD2` y `AA 01` de SteelSeries y sus PIDs |

@@ -37,6 +37,21 @@ enum DriverTests {
               == BatteryReading(percent: 72, charging: false, deviceName: "Attack Shark X11"), "X11 72 %")
         check(AttackSharkDriver.parse([3, 0x10, 0x40, 1, 9], productID: 0xFA60)?.percent == 90, "X6/R1 en decenas")
         check(AttackSharkDriver.parse([3, 0x55, 0x01, 0, 0], productID: 0xFA60) == nil, "parpadeo de enlace ignorado")
+        // Frames reales citados: X8 Pro `03 08 40 01 41` = 65 % (Wireless-Device-Battery-Monitor,
+        // misc_mice.cpp) y X8 SE `03 02 40 01 50` = 80 % (su test incott_driver_test.cpp).
+        check(AttackSharkDriver.parse([3, 0x08, 0x40, 1, 0x41], productID: 0xFA65)
+              == BatteryReading(percent: 65, charging: false, deviceName: "Attack Shark X8 Pro"), "X8 Pro 65 %")
+        check(AttackSharkDriver.parse([3, 0x02, 0x40, 1, 0x50], productID: 0xFA60)?.deviceName == "Attack Shark X8 SE",
+              "X8 SE 80 % con nombre")
+        // X8 Plus = código de modelo 0x06 (tablas de BatteryTray y BrimDeck); frame sintético.
+        check(AttackSharkDriver.parse([3, 0x06, 0x40, 3, 42], productID: 0xFA60)
+              == BatteryReading(percent: 42, charging: true, deviceName: "Attack Shark X8 Plus"), "X8 Plus 42 % cargando")
+        check(AttackSharkDriver.parse([3, 0x06, 0x43, 1, 30], productID: 0xFA60)?.percent == 30, "frame 0x43 aceptado")
+        check(AttackSharkDriver.matches(vendorID: 0x1D57, productID: 0xFA60, usagePage: 0x000A, usage: 0), "1D57:FA60 página 000A")
+        check(AttackSharkDriver.matches(vendorID: 0x1D57, productID: 0xFA62, usagePage: 0x000A, usage: 0), "1D57:FA62 página 000A")
+        check(AttackSharkDriver.matches(vendorID: 0x1D57, productID: 0x2126, usagePage: 0x000A, usage: 0), "X8 Pro por cable 1D57:2126")
+        check(AttackSharkDriver.matches(vendorID: 0x1D57, productID: 0xFA65, usagePage: 0xFF00, usage: 1), "FA65 firmware vendor FF00:0001")
+        check(!AttackSharkDriver.matches(vendorID: 0x1D57, productID: 0xFA60, usagePage: 0x0001, usage: 2), "colección de mouse ignorada")
 
         print("Logitech")
         check(LogitechHIDPPDriver.percent(fromMillivolts: 4200) == 100, "4200 mV → 100 %")
@@ -91,6 +106,19 @@ enum DriverTests {
         check(CompxDriver.parse([0x08] + bad) == nil, "checksum incorrecto rechazado")
         check(CompxDriver.vxe.models[CompxDriver.key(0x3554, 0xF58A)] != nil, "PID 3554:F58A → VXE")
         check(CompxDriver.pulsar.models[CompxDriver.key(0x3710, 0x5406)] != nil, "PID 3710:5406 → Pulsar")
+        // Attack Shark X8 Ultra (rescue-whale, PROTOCOL.md): mismo paquete; respuesta 04: dato 0 = %, dato 1 = 01 cargando.
+        var x8u: [UInt8] = [0x04, 0, 0, 0, 0x02, 75, 0x01, 0, 0, 0, 0, 0, 0, 0, 0]
+        x8u.append(CompxDriver.checksum(x8u[...]))
+        check(CompxDriver.parse([0x08] + x8u) == BatteryReading(percent: 75, charging: true), "X8 Ultra: 75 % cargando")
+        check(CompxDriver.attackShark.matches(vendorID: 0x3554, productID: 0xFB44, usagePage: 0xFF02, usage: 1),
+              "3554:FB44 (receptor 8K X8 Ultra) con cualquier usage")
+        check(CompxDriver.attackShark.matches(vendorID: 0x3554, productID: 0xFB43, usagePage: 0xFF02, usage: 2), "3554:FB43 por cable")
+        check(CompxDriver.generic.matches(vendorID: 0x3554, productID: 0xFB99, usagePage: 0xFF02, usage: 2),
+              "genérico atrapa otro PID 3554 con FF02/2")
+        check(!CompxDriver.generic.matches(vendorID: 0x3554, productID: 0xFB99, usagePage: 0xFF02, usage: 1),
+              "genérico exige usage 2")
+        check(CompxDriver.all.firstIndex { $0.brand == "Attack Shark" }! < CompxDriver.all.firstIndex { $0.brand == "Compx" }!,
+              "Attack Shark antes que el genérico")
 
         print("Ninjutso Sora V3")
         check(NinjutsoDriver.parseValue([6, 0x12, 0, 0, 1, 0, 1, 0, 80], command: 0x12) == 80, "06 12 … 50 → 80 %")

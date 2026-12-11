@@ -7,6 +7,10 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ## [Unreleased]
 
+### Agregado
+- Serie **Attack Shark X8** 🧪: X8 SE, X8 Plus y X8 Pro con receptor Xenta (`1D57:FA60`, `FA62`, `FA65`) y X8 Pro por cable (`1D57:2126`), con su nombre de modelo; X8 Ultra con receptor Compx 8K (`3554:FB44`) o cable (`3554:FB43`).
+- Driver Attack Shark Xenta: más códigos de modelo (X3 Pro, X3, X1, X11 SE/Pro, G3, G3 Pro, V3, X6), frames `0x43`, el mouse conectado por cable (`FA55`, `2155`) y la colección vendor `FF00:0001` de una firmware del receptor `FA65`.
+
 ## [1.1.0] - 2026-12-10
 
 ### Agregado
