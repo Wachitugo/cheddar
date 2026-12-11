@@ -37,15 +37,58 @@ internal static class Shell
         return new TaskbarInfo(handle, bounds, edge, tray, monitor, autoHide, dpi == 0 ? 96 : dpi);
     }
 
-    /// <summary>A full-screen app, game or presentation is in front (<c>SHQueryUserNotificationState</c>).</summary>
+    /// <summary>A full-screen app, game, video or presentation is in front.</summary>
     public static bool IsFullscreenAppRunning()
     {
-        try { return SHQueryUserNotificationState(out var state) == 0 && TaskbarLogic.IsFullscreenState(state); }
-        catch { return false; }
+        try
+        {
+            if (SHQueryUserNotificationState(out var state) == 0 && TaskbarLogic.IsFullscreenState(state)) return true;
+            var foreground = GetForegroundWindow();
+            if (foreground == IntPtr.Zero || !GetWindowRect(foreground, out var r)) return false;
+            var name = new System.Text.StringBuilder(64);
+            GetClassName(foreground, name, name.Capacity);
+            return TaskbarLogic.IsFullscreenWindow(name.ToString(), r.ToRectangle(), Screen.FromHandle(foreground).Bounds);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
-    /// <summary><c>true</c> if the taskbar uses the dark theme (default on Windows 10/11).</summary>
+    /// <summary>
+    /// Whether the taskbar looks dark: a few pixels along its inner edge are sampled (the theme setting can
+    /// differ from what is drawn, e.g. with accent colors), falling back to <c>SystemUsesLightTheme</c>.
+    /// </summary>
     public static bool IsTaskbarDark()
+    {
+        var fallback = IsTaskbarDarkSetting();
+        if (PrimaryTaskbar() is not { } bar) return fallback;
+        var samples = new List<Color>();
+        var dc = GetDC(IntPtr.Zero);
+        try
+        {
+            var b = bar.Bounds;
+            foreach (var f in new[] { 0.1, 0.35, 0.65, 0.9 })
+            {
+                var point = TaskbarLogic.IsHorizontal(bar.Edge)
+                    ? new Point(b.Left + (int)(b.Width * f), bar.Edge == TaskbarEdge.Bottom ? b.Top + 3 : b.Bottom - 4)
+                    : new Point(bar.Edge == TaskbarEdge.Right ? b.Left + 3 : b.Right - 4, b.Top + (int)(b.Height * f));
+                var color = GetPixel(dc, point.X, point.Y);
+                if (color != CLR_INVALID) samples.Add(Color.FromArgb((int)(color & 0xFF), (int)((color >> 8) & 0xFF), (int)((color >> 16) & 0xFF)));
+            }
+        }
+        catch
+        {
+            return fallback;
+        }
+        finally
+        {
+            ReleaseDC(IntPtr.Zero, dc);
+        }
+        return TaskbarLogic.IsDarkBackground(samples, fallback);
+    }
+
+    private static bool IsTaskbarDarkSetting()
     {
         try
         {
@@ -146,4 +189,45 @@ internal static class Shell
 
     [DllImport("shell32.dll")]
     private static extern int SHQueryUserNotificationState(out int state);
+
+    private const uint CLR_INVALID = 0xFFFFFFFF;
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int max);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetDC(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+
+    [DllImport("gdi32.dll")]
+    private static extern uint GetPixel(IntPtr dc, int x, int y);
+
+    private const uint MSGFLT_ALLOW = 1;
+
+    [DllImport("user32.dll")]
+    private static extern bool ChangeWindowMessageFilterEx(IntPtr hwnd, int message, uint action, IntPtr info);
+
+    /// <summary>
+    /// Lets Explorer's broadcast messages (TaskbarCreated, TaskbarButtonCreated) reach a window even when
+    /// Cheddar runs elevated (UIPI blocks them otherwise).
+    /// </summary>
+    public static void AllowShellMessage(IntPtr hwnd, int message)
+    {
+        if (hwnd == IntPtr.Zero || message == 0) return;
+        try { ChangeWindowMessageFilterEx(hwnd, message, MSGFLT_ALLOW, IntPtr.Zero); }
+        catch { /* best effort */ }
+    }
+
+    /// <summary>CHEDDAR_DEBUG_TASKBAR=1 writes taskbar diagnostics to %TEMP%\cheddar-taskbar.txt.</summary>
+    public static void Debug(string message)
+    {
+        if (Environment.GetEnvironmentVariable("CHEDDAR_DEBUG_TASKBAR") != "1") return;
+        try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "cheddar-taskbar.txt"), $"{DateTime.Now:O} {message}{Environment.NewLine}"); }
+        catch (IOException) { }
+    }
 }

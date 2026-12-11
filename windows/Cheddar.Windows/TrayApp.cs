@@ -252,6 +252,7 @@ public sealed class TrayApp : ApplicationContext
     {
         RenderIcon();
         _widget?.Invalidate();
+        CheckPinGuide();
     }
 
     /// <summary>Detects whether the tray icon is hidden behind "^" and, once, suggests pinning it.</summary>
@@ -260,17 +261,10 @@ public sealed class TrayApp : ApplicationContext
         if (!_settings.ShowTrayIcon || !_tray.Visible) return;
         var bar = Shell.PrimaryTaskbar();
         var (known, found, rect) = Shell.NotifyIconRect(_tray);
+        Shell.Debug($"pin check: identity={known} found={found} rect={rect} taskbar={bar?.Bounds} edge={bar?.Edge} tray={bar?.Tray} dpi={bar?.Dpi} autohide={bar?.AutoHide} dark={Shell.IsTaskbarDark()}");
         if (!known || bar is null) return;
         var hidden = TaskbarLogic.IsIconHidden(found, rect, bar.Bounds);
-        if (Environment.GetEnvironmentVariable("CHEDDAR_DEBUG_TASKBAR") == "1")
-        {
-            try
-            {
-                File.AppendAllText(Path.Combine(Path.GetTempPath(), "cheddar-taskbar.txt"),
-                    $"{DateTime.Now:O} icon found={found} rect={rect} taskbar={bar.Bounds} edge={bar.Edge} tray={bar.Tray} dpi={bar.Dpi} autohide={bar.AutoHide} hidden={hidden}{Environment.NewLine}");
-            }
-            catch (IOException) { }
-        }
+        Shell.Debug($"pin check: hidden={hidden}");
         if (hidden != _iconHidden)
         {
             _iconHidden = hidden;
@@ -544,6 +538,7 @@ internal sealed class DeviceChangeWindow : NativeWindow
             onShellChange();
         };
         CreateHandle(new CreateParams { Caption = "CheddarDeviceWatcher" });
+        Cheddar.Windows.Taskbar.Shell.AllowShellMessage(Handle, TaskbarCreated);
     }
 
     protected override void WndProc(ref Message m)

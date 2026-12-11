@@ -208,7 +208,7 @@ jobs:
             '{ "TaskbarWidget": true, "ShowSplash": false, "CloseToTaskbar": true, "PinGuideNotified": true }' | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8
             $env:CHEDDAR_DEMO = "1"; $env:CHEDDAR_DEMO_PERCENT = "41"
             $p = Start-Process $exe -PassThru
-            Start-Sleep -Seconds 6
+            Start-Sleep -Seconds 10
             $p.Refresh()
             if ($p.HasExited) { throw "Cheddar se cerró ($($mode.name))" }
             if (-not [Bar]::Widget()) { throw "No apareció la ventana del widget ($($mode.name))" }
@@ -216,9 +216,10 @@ jobs:
             Shoot "$($mode.name)-window-open"
             # Close the window: it should minimize and keep its taskbar button (progress + badge).
             $p.CloseMainWindow() | Out-Null
-            Start-Sleep -Seconds 2
+            Start-Sleep -Seconds 3
             $p.Refresh()
             if ($p.HasExited) { throw "Cerrar la ventana cerró Cheddar" }
+            if (-not [Bar]::Widget()) { throw "El widget desapareció al minimizar ($($mode.name))" }
             Shoot "$($mode.name)-minimized"
             Stop-Process -Id $p.Id -Force
             Start-Sleep -Seconds 1

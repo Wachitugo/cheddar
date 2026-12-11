@@ -103,8 +103,27 @@ public static class TaskbarLogic
         return shown * 2 < area;
     }
 
-    /// <summary><c>SHQueryUserNotificationState</c>: busy (2), Direct3D full screen (3) and presentation mode (4) hide the widget.</summary>
-    public static bool IsFullscreenState(int quns) => quns is 2 or 3 or 4;
+    /// <summary>
+    /// <c>SHQueryUserNotificationState</c>: Direct3D full screen (3) and presentation mode (4) hide the widget.
+    /// "Busy" (2) is not used: it is also reported when the desktop itself has the focus.
+    /// </summary>
+    public static bool IsFullscreenState(int quns) => quns is 3 or 4;
+
+    /// <summary>Desktop and taskbar windows cover the monitor but are not full-screen apps.</summary>
+    public static bool IsShellWindowClass(string className) => className is
+        "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "CheddarTaskbarWidget" or "";
+
+    /// <summary>A foreground window that covers the whole monitor and is not the desktop or the taskbar.</summary>
+    public static bool IsFullscreenWindow(string className, Rectangle window, Rectangle monitor) =>
+        !IsShellWindowClass(className) && window.Contains(monitor);
+
+    /// <summary>Taskbar background is dark when the median luminance of a few sampled pixels is below the middle.</summary>
+    public static bool IsDarkBackground(IReadOnlyList<Color> samples, bool fallback)
+    {
+        if (samples.Count == 0) return fallback;
+        var luminances = samples.Select(c => 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B).OrderBy(l => l).ToList();
+        return luminances[luminances.Count / 2] < 128;
+    }
 
     public static bool ShouldShowWidget(bool enabled, bool taskbarFound, bool taskbarHidden, bool fullscreen) =>
         enabled && taskbarFound && !taskbarHidden && !fullscreen;

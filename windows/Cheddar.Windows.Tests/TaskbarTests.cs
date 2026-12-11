@@ -147,11 +147,31 @@ public class TaskbarTests
 
     [Theory]
     [InlineData(1, false)] // not present
-    [InlineData(2, true)] // busy (full-screen app)
+    [InlineData(2, false)] // busy: also reported when the desktop has the focus
     [InlineData(3, true)] // Direct3D full screen
     [InlineData(4, true)] // presentation mode
     [InlineData(5, false)] // accepts notifications
     public void FullscreenStates(int quns, bool fullscreen) => Assert.Equal(fullscreen, TaskbarLogic.IsFullscreenState(quns));
+
+    [Theory]
+    [InlineData("Progman", false)]
+    [InlineData("WorkerW", false)]
+    [InlineData("Shell_TrayWnd", false)]
+    [InlineData("UnityWndClass", true)]
+    public void FullscreenWindowIgnoresTheDesktop(string className, bool fullscreen) =>
+        Assert.Equal(fullscreen, TaskbarLogic.IsFullscreenWindow(className, Screen1080, Screen1080));
+
+    [Fact]
+    public void NormalWindowIsNotFullscreen() =>
+        Assert.False(TaskbarLogic.IsFullscreenWindow("Chrome_WidgetWin_1", new Rectangle(0, 0, 1920, 1032), Screen1080));
+
+    [Fact]
+    public void TaskbarDarknessFromSampledPixels()
+    {
+        Assert.True(TaskbarLogic.IsDarkBackground([Color.FromArgb(32, 32, 32), Color.FromArgb(28, 28, 28), Color.White], fallback: false));
+        Assert.False(TaskbarLogic.IsDarkBackground([Color.FromArgb(238, 238, 238), Color.FromArgb(243, 243, 243), Color.Black], fallback: true));
+        Assert.True(TaskbarLogic.IsDarkBackground([], fallback: true));
+    }
 
     [Fact]
     public void WidgetVisibility()

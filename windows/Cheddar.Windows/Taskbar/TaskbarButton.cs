@@ -26,9 +26,10 @@ internal static class TaskbarButton
                 list.HrInit();
                 _list = list;
             }
-            catch
+            catch (Exception e)
             {
                 _failed = true; // Explorer not running or the interface is unavailable.
+                Shell.Debug($"ITaskbarList3 unavailable: {e.Message}");
             }
             return _list;
         }
@@ -44,9 +45,11 @@ internal static class TaskbarButton
             list.SetProgressState(hwnd, state);
             if (state != TaskbarProgressState.None) list.SetProgressValue(hwnd, (ulong)value, 100);
             list.SetOverlayIcon(hwnd, overlay?.Handle ?? IntPtr.Zero, overlay is null ? null : description);
+            Shell.Debug($"taskbar button {hwnd}: {state} {value} badge={overlay is not null}");
         }
-        catch
+        catch (Exception e)
         {
+            Shell.Debug($"taskbar button {hwnd} failed: {e.Message}");
             // The taskbar restarted between calls: the next refresh tries again.
         }
     }

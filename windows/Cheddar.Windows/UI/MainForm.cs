@@ -65,6 +65,7 @@ internal sealed class MainForm : Form
     {
         base.OnHandleCreated(e);
         Dwm.Apply(Handle, _theme.Dark);
+        Shell.AllowShellMessage(Handle, TaskbarButton.ButtonCreatedMessage);
     }
 
     protected override void WndProc(ref Message m)
@@ -72,6 +73,13 @@ internal sealed class MainForm : Form
         base.WndProc(ref m);
         // Explorer created (or re-created) this window's taskbar button: show the battery on it.
         if (m.Msg == TaskbarButton.ButtonCreatedMessage && TaskbarButton.ButtonCreatedMessage != 0) _app.ApplyTaskbarButton();
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        // Backup for TaskbarButtonCreated (it can arrive before the window is fully set up).
+        BeginInvoke(_app.ApplyTaskbarButton);
     }
 
     protected override void OnDpiChanged(DpiChangedEventArgs e)
