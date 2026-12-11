@@ -120,7 +120,7 @@
   <data name="Measure" xml:space="preserve"><value>测量</value></data>
   <data name="Measure what your mouse is really doing. They only measure: they don't change anything on the mouse." xml:space="preserve"><value>测量鼠标的真实表现。这些工具只做测量，不会更改鼠标的任何设置。</value></data>
   <data name="Motion sync" xml:space="preserve"><value>Motion Sync</value></data>
-  <data name="Mouse configuration" xml:space="preserve"><value>鼠标配置</value></data>
+  <data name="Mouse configuration" xml:space="preserve"><value>设备配置</value></data>
   <data name="Mouse settings (hardware)" xml:space="preserve"><value>鼠标设置（硬件）</value></data>
   <data name="Move the mouse in circles for 3 seconds to estimate how many reports per second it sends (125, 500, 1000 Hz…)." xml:space="preserve"><value>画圈移动鼠标 3 秒，估算它每秒发送多少次报告（125、500、1000 Hz…）。</value></data>
   <data name="No protocol for this model" xml:space="preserve"><value>此型号暂无协议</value></data>

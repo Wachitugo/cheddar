@@ -120,7 +120,7 @@
   <data name="Measure" xml:space="preserve"><value>Measure</value></data>
   <data name="Measure what your mouse is really doing. They only measure: they don't change anything on the mouse." xml:space="preserve"><value>Measure what your mouse is really doing. They only measure: they don't change anything on the mouse.</value></data>
   <data name="Motion sync" xml:space="preserve"><value>Motion sync</value></data>
-  <data name="Mouse configuration" xml:space="preserve"><value>Mouse configuration</value></data>
+  <data name="Mouse configuration" xml:space="preserve"><value>Device configuration</value></data>
   <data name="Mouse settings (hardware)" xml:space="preserve"><value>Mouse settings (hardware)</value></data>
   <data name="Move the mouse in circles for 3 seconds to estimate how many reports per second it sends (125, 500, 1000 Hz…)." xml:space="preserve"><value>Move the mouse in circles for 3 seconds to estimate how many reports per second it sends (125, 500, 1000 Hz…).</value></data>
   <data name="No protocol for this model" xml:space="preserve"><value>No protocol for this model</value></data>

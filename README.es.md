@@ -172,7 +172,7 @@ Cheddar muestra los teclados junto a los mouses (desde la 1.4.0), con ícono de 
 - **Teclados con la batería HID estándar** (Battery Strength / Battery System), solo con `GET_REPORT`.
 - **Keychron 2.4 GHz** (receptor Link `3434:D031`): se reconoce, pero su batería usa un protocolo propio de Keychron y aún no está soportada. Si tienes uno, comparte `Cheddar --list --verbose` en [#2](https://github.com/Wachitugo/cheddar/issues/2).
 
-Cada dispositivo puede tener su propio umbral de batería baja (*Configurar… → Batería* en macOS, *Configuración del mouse → Aviso de batería baja por dispositivo* en Windows). Cheddar nunca cambia la configuración de un teclado.
+Cada dispositivo puede tener su propio umbral de batería baja (*Configurar… → Batería* en macOS, *Configuración de dispositivos → Aviso de batería baja por dispositivo* en Windows). Cheddar nunca cambia la configuración de un teclado.
 
 ### Ayuda a verificar tu mouse
 
@@ -191,7 +191,7 @@ Cheddar también tiene una versión para **Windows**: una aplicación con ventan
 
 <p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar para Windows: la sección Dispositivos con una tarjeta por mouse"></p>
 
-La ventana tiene una barra lateral con **Dispositivos** (una tarjeta por mouse con su batería, una barra de nivel que se pone roja cuando está baja, si está cargando y la última lectura), **Herramientas** (Medir DPI y polling rate), **Configuración del mouse** (ajustes de hardware y cómo ayudar a habilitarlos), **Preferencias** y **Acerca de**. Sigue el tema claro/oscuro de Windows y recuerda su tamaño y posición. Al cerrarla, Cheddar sigue en la bandeja (haz clic en el ícono para volver a abrirla) o se cierra, como prefieras; cuando se inicia con Windows queda solo en la bandeja.
+La ventana tiene una barra lateral con **Dispositivos** (una tarjeta por mouse con su batería, una barra de nivel que se pone roja cuando está baja, si está cargando y la última lectura), **Herramientas** (Medir DPI y polling rate), **Configuración de dispositivos** (ajustes de hardware y cómo ayudar a habilitarlos), **Preferencias** y **Acerca de**. Sigue el tema claro/oscuro de Windows y recuerda su tamaño y posición. Al cerrarla, Cheddar sigue en la bandeja (haz clic en el ícono para volver a abrirla) o se cierra, como prefieras; cuando se inicia con Windows queda solo en la bandeja.
 
 **Siempre a la vista:** la batería aparece en el botón de Cheddar en la barra de tareas (barra de color + globo con el número) y en el ícono de la bandeja. Si Windows esconde el ícono detrás de **^**, Cheddar te muestra cómo fijarlo. También hay un widget experimental dibujado sobre la barra de tareas (Preferencias → Barra de tareas).
 
@@ -277,7 +277,7 @@ Desde la 1.3.0, Cheddar en macOS también tiene una ventana, igual que la versi�
 
 - **Dispositivos**: una tarjeta grande por mouse con su batería, barra de nivel (naranja cuando va quedando poca, roja bajo el umbral), estado de carga, última lectura, estado **Verificado** o **Experimental** y un botón **Configurar…**.
 - **Herramientas**: [Medir DPI](#medir-dpi) y polling rate.
-- **Configuración del mouse**: los [ajustes por software](#ajustes-por-software) y los ajustes de hardware de cada mouse.
+- **Configuración de dispositivos**: los [ajustes por software](#ajustes-por-software) y los ajustes de hardware de cada mouse.
 - **Preferencias** y **Acerca de** (versión, actualizaciones, Ko-fi y testers de la comunidad).
 
 La ventana recuerda su tamaño y posición y sigue el modo claro/oscuro. **Cerrarla nunca cierra Cheddar**: sigue leyendo la batería desde la barra de menú. Además, **⌘Q** (y **Salir** en el Dock) solo cierra la ventana y deja a Cheddar en la barra de menú (por defecto también sale del Dock); la primera vez, un globo bajo el ícono de la barra te lo recuerda. Para salir de verdad, usa **Salir de Cheddar** en el menú de la barra de menú. Cerrar sesión, reiniciar o apagar, y los instaladores, siguen cerrando Cheddar con normalidad. ¿Prefieres el comportamiento clásico? Desactiva **⌘Q mantiene Cheddar en la barra de menú** en *Preferencias → General*.
@@ -525,7 +525,7 @@ cheddar/
 - [ ] Verificar la beta de Windows en hardware real ([guía para testers](docs/WINDOWS-BETA-TESTING.es.md))
 - [ ] Historial y gráfico de descarga
 - [ ] Firma y notarización con Apple Developer ID
-- [ ] **Configuración del mouse** (DPI, polling rate, botones, RGB, LOD…). Está **deshabilitada a propósito**: escribir comandos sin verificar puede dejar el mouse desconfigurado. Cada capacidad se habilitará por modelo solo cuando su protocolo esté capturado del driver oficial y probado en hardware real.
+- [ ] **Configuración de dispositivos** (DPI, polling rate, botones, RGB, LOD…). Está **deshabilitada a propósito**: escribir comandos sin verificar puede dejar el mouse desconfigurado. Cada capacidad se habilitará por modelo solo cuando su protocolo esté capturado del driver oficial y probado en hardware real.
 
 ## Contribuir
 

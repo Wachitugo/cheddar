@@ -172,7 +172,7 @@ Cheddar shows keyboards next to mice (since 1.4.0), with a keyboard icon and a *
 - **Keyboards with the standard HID battery** (Battery Strength / Battery System), only with `GET_REPORT`.
 - **Keychron 2.4 GHz** (Link receiver `3434:D031`): recognized, but its battery uses Keychron's own protocol and isn't supported yet. If you have one, share `Cheddar --list --verbose` in [#2](https://github.com/Wachitugo/cheddar/issues/2).
 
-Each device can have its own low battery threshold (*Configure… → Battery* on macOS, *Mouse configuration → Low battery alert per device* on Windows). Cheddar never changes a keyboard's settings.
+Each device can have its own low battery threshold (*Configure… → Battery* on macOS, *Device configuration → Low battery alert per device* on Windows). Cheddar never changes a keyboard's settings.
 
 ### Help verify your mouse
 
@@ -191,7 +191,7 @@ Cheddar also has a **Windows** version: an app with its own window and a system 
 
 <p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar for Windows: the Devices section with one card per mouse"></p>
 
-The window has a sidebar with **Devices** (one card per mouse with its battery, a level bar that turns red when it's low, charging state and last reading), **Tools** (Measure DPI and polling rate), **Mouse configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme and remembers its size and position. Closing it keeps Cheddar in the tray (click the icon to reopen it) or exits, as you prefer; when Cheddar starts with Windows it stays in the tray.
+The window has a sidebar with **Devices** (one card per mouse with its battery, a level bar that turns red when it's low, charging state and last reading), **Tools** (Measure DPI and polling rate), **Device configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme and remembers its size and position. Closing it keeps Cheddar in the tray (click the icon to reopen it) or exits, as you prefer; when Cheddar starts with Windows it stays in the tray.
 
 **Always in sight:** the battery shows on Cheddar's taskbar button (colored bar + badge) and in the tray icon. If Windows hides the icon behind **^**, Cheddar shows how to pin it. There's also an experimental widget drawn on the taskbar (Preferences → Taskbar).
 
@@ -277,7 +277,7 @@ Since 1.3.0 Cheddar on macOS also has a window, like the Windows version. Its si
 
 - **Devices**: one large card per mouse with its battery, a level bar (orange when it's getting low, red below the threshold), charging state, last reading, **Verified** or **Experimental** status and a **Configure…** button.
 - **Tools**: [Measure DPI](#measure-dpi) and polling rate.
-- **Mouse configuration**: the [software settings](#software-settings) and the [hardware settings](#hardware-mouse-settings-in-development) of each mouse.
+- **Device configuration**: the [software settings](#software-settings) and the [hardware settings](#hardware-mouse-settings-in-development) of each mouse.
 - **Preferences** and **About** (version, updates, Ko-fi and community testers).
 
 The window remembers its size and position and follows the light/dark appearance. **Closing it never quits Cheddar**: it keeps reading the battery from the menu bar. Also **⌘Q** (and **Quit** in the Dock) only closes the window and keeps Cheddar in the menu bar (by default it also leaves the Dock); the first time, a bubble under the menu bar icon reminds you. To quit for real, use **Quit Cheddar** in the menu bar menu. Logging out, restarting or shutting down, and installers, still quit Cheddar normally. Prefer the classic behavior? Turn off **⌘Q keeps Cheddar in the menu bar** in *Preferences → General*.
