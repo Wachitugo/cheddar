@@ -170,12 +170,16 @@ Do you have one of the 🧪 mice? Run `--print` (see [Command line](#command-lin
 
 ## Windows (beta)
 
-Cheddar also has a **Windows** version: a system tray icon with your mice's battery, the **same drivers** as macOS (read-only), low battery alerts, Measure DPI and polling rate with Raw Input, start with Windows, update notices, the same four languages and a command-line mode (`Cheddar.exe --print | more`, `--list`).
+Cheddar also has a **Windows** version: an app with its own window and a system tray icon with your mice's battery, the **same drivers** as macOS (read-only), low battery alerts, Measure DPI and polling rate with Raw Input, start with Windows, update notices, the same four languages and a command-line mode (`Cheddar.exe --print | more`, `--list`).
+
+<p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar for Windows: the Devices section with one card per mouse"></p>
+
+The window has a sidebar with **Devices** (one card per mouse with its battery, a level bar that turns red when it's low, charging state and last reading), **Tools** (Measure DPI and polling rate), **Mouse configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme and remembers its size and position. Closing it keeps Cheddar in the tray (click the icon to reopen it) or exits, as you prefer; when Cheddar starts with Windows it stays in the tray.
 
 1. Download the installer: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) or [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows on ARM).
 2. Open it. If **"Windows protected your PC"** (SmartScreen) appears, click **More info → Run anyway**: Cheddar doesn't have a paid Microsoft signature yet.
 3. Follow the wizard (English, Español, Português or 简体中文). It installs **only for your user, without administrator rights**, in `%LOCALAPPDATA%\Programs\Cheddar`, adds Cheddar to the **Start menu** and, if you want, a desktop shortcut and **start with Windows**.
-4. Cheddar opens when the installer finishes. Look for its icon next to the clock (or under the **^** arrow).
+4. Cheddar opens its window when the installer finishes. Later, open it from the **Start menu**; its icon also stays next to the clock (or under the **^** arrow).
 
 To update, run the new installer: it closes Cheddar and replaces it, keeping your preferences. To uninstall: **Settings → Apps → Installed apps → Cheddar → Uninstall**.
 

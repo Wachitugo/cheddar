@@ -169,12 +169,16 @@ Tem um dos mouses 🧪? Execute `--print` (veja [Linha de comando](#linha-de-com
 
 ## Windows (beta)
 
-O Cheddar também tem uma versão para **Windows**: ícone na bandeja do sistema com a bateria dos seus mouses, os **mesmos drivers** do macOS (somente leitura), aviso de bateria baixa, Medir DPI e polling rate com Raw Input, iniciar com o Windows, aviso de atualizações, os mesmos quatro idiomas e um modo linha de comando (`Cheddar.exe --print | more`, `--list`).
+O Cheddar também tem uma versão para **Windows**: um aplicativo com janela própria e ícone na bandeja do sistema com a bateria dos seus mouses, os **mesmos drivers** do macOS (somente leitura), aviso de bateria baixa, Medir DPI e polling rate com Raw Input, iniciar com o Windows, aviso de atualizações, os mesmos quatro idiomas e um modo linha de comando (`Cheddar.exe --print | more`, `--list`).
+
+<p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar para Windows: a seção Dispositivos com um cartão por mouse"></p>
+
+A janela tem uma barra lateral com **Dispositivos** (um cartão por mouse com a bateria, uma barra de nível que fica vermelha quando está baixa, se está carregando e a última leitura), **Ferramentas** (Medir DPI e polling rate), **Configuração do mouse** (ajustes de hardware e como ajudar a habilitá-los), **Preferências** e **Sobre**. Ela segue o tema claro/escuro do Windows e lembra o tamanho e a posição. Ao fechá-la, o Cheddar continua na bandeja (clique no ícone para reabrir) ou é encerrado, como você preferir; quando inicia com o Windows, fica só na bandeja.
 
 1. Baixe o instalador: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) ou [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows em ARM).
 2. Abra-o. Se aparecer **"O Windows protegeu o computador"** (SmartScreen), clique em **Mais informações → Executar assim mesmo**: o Cheddar ainda não tem uma assinatura paga da Microsoft.
 3. Siga o assistente (English, Español, Português ou 简体中文). Ele instala **só para o seu usuário, sem permissões de administrador**, em `%LOCALAPPDATA%\Programs\Cheddar`, adiciona o Cheddar ao **menu Iniciar** e, se você quiser, um atalho na área de trabalho e **iniciar com o Windows**.
-4. O Cheddar abre quando o instalador termina. Procure o ícone ao lado do relógio (ou na seta **^**).
+4. O Cheddar abre a janela quando o instalador termina. Depois, abra-o pelo **menu Iniciar**; o ícone também fica ao lado do relógio (ou na seta **^**).
 
 Para atualizar, execute o novo instalador: ele fecha o Cheddar e o substitui, mantendo suas preferências. Para desinstalar: **Configurações → Aplicativos → Aplicativos instalados → Cheddar → Desinstalar**.
 

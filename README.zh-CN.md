@@ -169,12 +169,16 @@
 
 ## Windows（测试版）
 
-Cheddar 也有 **Windows** 版本：系统托盘图标显示鼠标电量，与 macOS 使用**相同的驱动**（只读），提供低电量提醒、基于 Raw Input 的 DPI 和回报率测量、开机自启、更新提醒、同样的四种语言，以及命令行模式（`Cheddar.exe --print | more`、`--list`）。
+Cheddar 也有 **Windows** 版本：带独立窗口的应用，系统托盘图标显示鼠标电量，与 macOS 使用**相同的驱动**（只读），提供低电量提醒、基于 Raw Input 的 DPI 和回报率测量、开机自启、更新提醒、同样的四种语言，以及命令行模式（`Cheddar.exe --print | more`、`--list`）。
+
+<p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar Windows 版：“设备”页面，每个鼠标一张卡片"></p>
+
+窗口左侧是导航栏：**设备**（每个鼠标一张卡片，显示电量、低电量时变红的电量条、充电状态和最近读取时间）、**工具**（测量 DPI 和回报率）、**鼠标配置**（硬件设置以及如何帮助启用）、**偏好设置**和**关于**。它跟随 Windows 的浅色/深色主题，并记住窗口大小和位置。关闭窗口后 Cheddar 会留在托盘中（点击图标即可重新打开），也可以设置为直接退出；随 Windows 启动时只在托盘中运行。
 
 1. 下载安装程序：[`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe)（x64）或 [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe)（ARM 版 Windows）。
 2. 打开它。如果出现 **“Windows 已保护你的电脑”**（SmartScreen），点击 **更多信息 → 仍要运行**：Cheddar 暂时还没有付费的微软签名。
 3. 按照安装向导操作（English、Español、Português 或简体中文）。它**只为当前用户安装，不需要管理员权限**，安装位置为 `%LOCALAPPDATA%\Programs\Cheddar`，会把 Cheddar 添加到**开始菜单**，并可按需创建桌面快捷方式和**开机自启**。
-4. 安装完成后 Cheddar 会自动打开。在时钟旁边（或 **^** 箭头里）找到它的图标。
+4. 安装完成后 Cheddar 会打开主窗口。以后可从**开始菜单**打开；它的图标也会留在时钟旁边（或 **^** 箭头里）。
 
 更新时运行新的安装程序即可：它会关闭 Cheddar 并替换旧版本，保留你的偏好设置。卸载：**设置 → 应用 → 已安装的应用 → Cheddar → 卸载**。
 

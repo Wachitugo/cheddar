@@ -170,12 +170,16 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 
 ## Windows (beta)
 
-Cheddar también tiene una versión para **Windows**: ícono en la bandeja del sistema con la batería de tus mouses, los **mismos drivers** que macOS (solo lectura), aviso de batería baja, Medir DPI y polling rate con Raw Input, inicio con Windows, aviso de actualizaciones, los mismos cuatro idiomas y un modo terminal (`Cheddar.exe --print | more`, `--list`).
+Cheddar también tiene una versión para **Windows**: una aplicación con ventana propia e ícono en la bandeja del sistema con la batería de tus mouses, los **mismos drivers** que macOS (solo lectura), aviso de batería baja, Medir DPI y polling rate con Raw Input, inicio con Windows, aviso de actualizaciones, los mismos cuatro idiomas y un modo terminal (`Cheddar.exe --print | more`, `--list`).
+
+<p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar para Windows: la sección Dispositivos con una tarjeta por mouse"></p>
+
+La ventana tiene una barra lateral con **Dispositivos** (una tarjeta por mouse con su batería, una barra de nivel que se pone roja cuando está baja, si está cargando y la última lectura), **Herramientas** (Medir DPI y polling rate), **Configuración del mouse** (ajustes de hardware y cómo ayudar a habilitarlos), **Preferencias** y **Acerca de**. Sigue el tema claro/oscuro de Windows y recuerda su tamaño y posición. Al cerrarla, Cheddar sigue en la bandeja (haz clic en el ícono para volver a abrirla) o se cierra, como prefieras; cuando se inicia con Windows queda solo en la bandeja.
 
 1. Descarga el instalador: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) o [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows en ARM).
 2. Ábrelo. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**: Cheddar todavía no tiene una firma de pago de Microsoft.
 3. Sigue el asistente (English, Español, Português o 简体中文). Se instala **solo para tu usuario, sin permisos de administrador**, en `%LOCALAPPDATA%\Programs\Cheddar`, agrega Cheddar al **menú Inicio** y, si quieres, un acceso directo en el escritorio y el **inicio con Windows**.
-4. Cheddar se abre al terminar el instalador. Busca su ícono junto al reloj (o en la flecha **^**).
+4. Cheddar abre su ventana al terminar el instalador. Después, ábrelo desde el **menú Inicio**; su ícono también queda junto al reloj (o en la flecha **^**).
 
 Para actualizar, ejecuta el instalador nuevo: cierra Cheddar y lo reemplaza conservando tus preferencias. Para desinstalar: **Configuración → Aplicaciones → Aplicaciones instaladas → Cheddar → Desinstalar**.
 
