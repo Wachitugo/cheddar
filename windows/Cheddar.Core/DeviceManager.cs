@@ -15,7 +15,7 @@ public sealed class DetectedMouse
     /// <summary>"VID:PID" o "Bluetooth LE".</summary>
     public required string Identifier { get; init; }
     public HidDeviceInfo? Info { get; init; }
-    internal required Func<BatteryReading?> Reader { get; init; }
+    public required Func<BatteryReading?> Reader { get; init; }
 
     public BatteryReading? Read() => Reader();
 }
