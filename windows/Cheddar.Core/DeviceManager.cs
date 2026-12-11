@@ -1,0 +1,165 @@
+using Cheddar.Core.Bluetooth;
+using Cheddar.Core.Drivers;
+using Cheddar.Core.Hid;
+
+namespace Cheddar.Core;
+
+/// <summary>Un mouse detectado: el dispositivo físico (agrupado) y cómo leerlo.</summary>
+public sealed class DetectedMouse
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public required string Brand { get; init; }
+    public required string DriverId { get; init; }
+    public required DriverStatus Status { get; init; }
+    /// <summary>"VID:PID" o "Bluetooth LE".</summary>
+    public required string Identifier { get; init; }
+    public HidDeviceInfo? Info { get; init; }
+    internal required Func<BatteryReading?> Reader { get; init; }
+
+    public BatteryReading? Read() => Reader();
+}
+
+/// <summary>
+/// Detecta mouses compatibles (HID + Bluetooth LE), les asigna un driver y mantiene sus lecturas.
+/// Thread-safe: <see cref="Detect"/> y <see cref="Refresh"/> se pueden llamar desde cualquier hilo.
+/// </summary>
+public sealed class DeviceManager
+{
+    private readonly object _lock = new();
+    private IReadOnlyList<DetectedMouse> _mice = [];
+    private readonly Dictionary<string, MouseState> _states = new();
+    private int _refreshing;
+
+    public bool IncludeExperimental { get; set; }
+
+    /// <summary>Se invoca (en un hilo de fondo) después de cada lectura exitosa.</summary>
+    public event Action<DetectedMouse, BatteryReading>? ReadingReceived;
+    /// <summary>Se invoca (en un hilo de fondo) cuando cambian los mouses o sus estados.</summary>
+    public event Action? Changed;
+
+    public DeviceManager(bool includeExperimental) => IncludeExperimental = includeExperimental;
+
+    public IReadOnlyList<DetectedMouse> Mice { get { lock (_lock) return _mice; } }
+
+    public MouseState? State(string id) { lock (_lock) return _states.GetValueOrDefault(id); }
+
+    /// <summary>Todas las colecciones HID conectadas (para <c>--list</c>).</summary>
+    public static IReadOnlyList<HidDeviceInfo> AllDevices() => HidEnumerator.Enumerate();
+
+    /// <summary>Detecta los mouses compatibles agrupando colecciones del mismo dispositivo físico.</summary>
+    public IReadOnlyList<DetectedMouse> Detect(bool includeBluetooth = true)
+    {
+        var seen = new HashSet<string>();
+        var result = new List<DetectedMouse>();
+        foreach (var info in AllDevices())
+        {
+            if (DriverRegistry.DriverFor(info, IncludeExperimental) is not { } driver) continue;
+            var key = $"{info.VendorId:x4}:{info.ProductId:x4}:{info.ContainerKey}";
+            if (!seen.Add(key)) continue;
+            result.Add(new DetectedMouse
+            {
+                Id = $"{key}:{driver.Id}",
+                Name = driver.ModelName(info) ?? (string.IsNullOrEmpty(info.Product) ? driver.DisplayName : info.Product),
+                Brand = driver.Brand,
+                DriverId = driver.Id,
+                Status = driver.Status,
+                Identifier = info.VidPid,
+                Info = info,
+                Reader = () => driver.Read(info),
+            });
+        }
+        if (includeBluetooth && IncludeExperimental)
+        {
+            foreach (var mouse in BluetoothBattery.FindMice(TimeSpan.FromSeconds(4)))
+            {
+                result.Add(new DetectedMouse
+                {
+                    Id = $"ble:{mouse.Id}",
+                    Name = mouse.Name,
+                    Brand = "Bluetooth",
+                    DriverId = BluetoothBattery.DriverId,
+                    Status = DriverStatus.Experimental,
+                    Identifier = "Bluetooth LE",
+                    Reader = () => BluetoothBattery.Read(mouse, TimeSpan.FromSeconds(4)),
+                });
+            }
+        }
+        return result
+            .OrderBy(m => m.Status == DriverStatus.Verified ? 0 : 1)
+            .ThenBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>Vuelve a detectar; si cambió la lista, lee la batería de todos.</summary>
+    public void Rebuild()
+    {
+        var detected = Detect();
+        bool changed;
+        lock (_lock)
+        {
+            changed = !detected.Select(m => m.Id).ToHashSet().SetEquals(_mice.Select(m => m.Id));
+            _mice = detected;
+            foreach (var key in _states.Keys.Where(k => detected.All(m => m.Id != k)).ToList()) _states.Remove(key);
+        }
+        Changed?.Invoke();
+        if (changed) Refresh();
+    }
+
+    /// <summary>Consulta la batería de todos los mouses (bloquea; llamar en segundo plano).</summary>
+    public void Refresh()
+    {
+        if (Interlocked.Exchange(ref _refreshing, 1) == 1) return;
+        try
+        {
+            foreach (var mouse in Mice)
+            {
+                BatteryReading? reading;
+                try { reading = mouse.Read(); }
+                catch { reading = null; }
+                Apply(mouse, reading);
+            }
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _refreshing, 0);
+            Changed?.Invoke();
+        }
+    }
+
+    private void Apply(DetectedMouse mouse, BatteryReading? reading)
+    {
+        lock (_lock)
+        {
+            if (_mice.All(m => m.Id != mouse.Id)) return;
+            var state = _states.GetValueOrDefault(mouse.Id) ?? new MouseState();
+            if (reading is not null)
+            {
+                state.Percent = reading.Percent;
+                state.Charging = reading.Charging;
+                state.ModelName = reading.DeviceName ?? state.ModelName;
+                state.Updated = DateTime.Now;
+                state.Stale = false;
+            }
+            else
+            {
+                state.Stale = state.Percent is not null;
+            }
+            _states[mouse.Id] = state;
+        }
+        if (reading is not null) ReadingReceived?.Invoke(mouse, reading);
+    }
+
+    /// <summary>El mouse principal: el elegido, o el de menor batería; si no hay lecturas, el primero verificado.</summary>
+    public DetectedMouse? PrimaryMouse(string? preferredId)
+    {
+        lock (_lock)
+        {
+            if (!string.IsNullOrEmpty(preferredId) && _mice.FirstOrDefault(m => m.Id == preferredId) is { } chosen) return chosen;
+            var lowest = _mice
+                .Where(m => _states.GetValueOrDefault(m.Id)?.Percent is not null)
+                .MinBy(m => _states[m.Id].Percent);
+            return lowest ?? _mice.FirstOrDefault(m => m.Status == DriverStatus.Verified) ?? _mice.FirstOrDefault();
+        }
+    }
+}

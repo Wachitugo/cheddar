@@ -4,3 +4,9 @@ dist/
 *.xcuserstate
 xcuserdata/
 .swiftpm/
+
+# Windows (.NET)
+windows/**/bin/
+windows/**/obj/
+*.user
+.vs/

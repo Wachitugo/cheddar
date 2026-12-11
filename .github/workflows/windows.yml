@@ -1,0 +1,57 @@
+name: Windows (beta)
+
+on:
+  push:
+    branches: [main, windows-beta]
+    tags: ["v*"]
+    paths-ignore: ["Sources/**", "Tests/**", "Resources/**"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Pruebas
+        run: dotnet test windows/Cheddar.Windows.Tests/Cheddar.Windows.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Publicar (x64 y ARM64, un solo .exe autocontenido)
+        run: |
+          foreach ($rid in @("win-x64", "win-arm64")) {
+            $out = "dist/$rid"
+            dotnet publish windows/Cheddar.Windows/Cheddar.Windows.csproj -c Release -r $rid -o $out
+            dotnet publish windows/Cheddar.Cli/Cheddar.Cli.csproj -c Release -r $rid -o $out
+            Copy-Item windows/LEEME.txt $out/
+            Get-ChildItem $out -Exclude Cheddar.exe, cheddar-cli.exe, LEEME.txt | Remove-Item -Recurse -Force
+          }
+          Compress-Archive -Path dist/win-x64/* -DestinationPath dist/Cheddar-Windows.zip -Force
+          Compress-Archive -Path dist/win-arm64/* -DestinationPath dist/Cheddar-Windows-arm64.zip -Force
+          Get-ChildItem dist -File | Format-Table Name, Length
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cheddar-Windows
+          path: |
+            dist/Cheddar-Windows.zip
+            dist/Cheddar-Windows-arm64.zip
+
+      - name: Publicar en el release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Cheddar-Windows.zip
+            dist/Cheddar-Windows-arm64.zip
