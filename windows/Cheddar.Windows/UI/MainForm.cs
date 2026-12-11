@@ -52,6 +52,8 @@ internal sealed class MainForm : Form
         Controls.Add(_sidebar);
         _content.Resize += (_, _) => FitPage();
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        // Screenshots in CI: CHEDDAR_DEMO_SECTION=Preferences opens that section.
+        if (Demo && Enum.TryParse<Section>(Environment.GetEnvironmentVariable("CHEDDAR_DEMO_SECTION"), out var start)) _section = start;
         ApplyTheme();
         _boundsReady = true;
     }

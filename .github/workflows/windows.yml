@@ -32,12 +32,20 @@ jobs:
           foreach ($rid in @("win-x64", "win-arm64")) {
             $out = "dist/$rid"
             dotnet publish windows/Cheddar.Windows/Cheddar.Windows.csproj -c Release -r $rid -o $out
-            Copy-Item windows/LEEME.txt $out/
-            Get-ChildItem $out -Exclude Cheddar.exe, LEEME.txt | Remove-Item -Recurse -Force
+            Get-ChildItem $out -Exclude Cheddar.exe | Remove-Item -Recurse -Force
             Get-ChildItem $out | Format-Table Name, @{n="MB"; e={[math]::Round($_.Length / 1MB, 1)}}
           }
           Compress-Archive -Path dist/win-x64/* -DestinationPath dist/Cheddar-Windows.zip -Force
           Compress-Archive -Path dist/win-arm64/* -DestinationPath dist/Cheddar-Windows-arm64.zip -Force
+          # The portable zips contain only Cheddar.exe (usage notes live in the README and release notes).
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          foreach ($zip in @("dist/Cheddar-Windows.zip", "dist/Cheddar-Windows-arm64.zip")) {
+            $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip).Path)
+            $entries = $archive.Entries | ForEach-Object { $_.FullName }
+            $archive.Dispose()
+            Write-Host "$zip -> $($entries -join ', ')"
+            if (($entries -join ',') -ne "Cheddar.exe") { throw "$zip debe contener solo Cheddar.exe" }
+          }
           Get-ChildItem dist -File | Format-Table Name, Length, @{n="MiB"; e={[math]::Round($_.Length / 1MB, 1)}}
 
       - name: Probar el exe publicado (x64)
@@ -119,9 +127,22 @@ jobs:
           [Win]::ShotWindow($app.MainWindowHandle, "screenshots/windows-main.png")
           [Win]::Shot($screen, "screenshots/desktop.png")
           Stop-Process -Id $app.Id -Force
-          Remove-Item Env:CHEDDAR_DEMO
 
-          # 5. Dark theme screenshot.
+          # 5. The other sections (to check their layout).
+          foreach ($section in @("Tools", "Configuration", "Preferences", "About")) {
+            $env:CHEDDAR_DEMO_SECTION = $section
+            $p = Start-Process $exe -PassThru
+            if (Wait-Title $p 10) {
+              Start-Sleep -Seconds 2; $p.Refresh()
+              [Win]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 400
+              [Win]::ShotWindow($p.MainWindowHandle, "screenshots/section-$section.png")
+            }
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Milliseconds 500
+          }
+          Remove-Item Env:CHEDDAR_DEMO_SECTION
+
+          # 6. Dark theme screenshot.
           Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" AppsUseLightTheme 0 -Type DWord -ErrorAction SilentlyContinue
           $env:CHEDDAR_DEMO = "1"
           $dark = Start-Process $exe -PassThru

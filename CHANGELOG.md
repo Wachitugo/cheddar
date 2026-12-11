@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-10
+
+### Added
+- 🧪 **Windows installer**: `Cheddar-Setup.exe` (x64) and `Cheddar-Setup-arm64.exe`. It installs **for your user only, without administrator rights**, in `%LOCALAPPDATA%\Programs\Cheddar`, adds Cheddar to the Start menu (optional desktop shortcut), can start it with Windows, closes the running copy when updating and appears in **Settings → Apps → Installed apps** to uninstall it. The wizard is in English, Español, Português (Brasil) and 简体中文. The portable zips are still published.
+- 🧪 **Main window on Windows**: Cheddar is now an app with a window instead of living only in the tray menu. Sections: **Devices** (a card per mouse with battery, level bar, charging state and last reading), **Tools** (Measure DPI and polling rate), **Mouse configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme, remembers its size and position, and closing it keeps Cheddar in the tray (or exits, as you prefer). Opening Cheddar again brings the window to the front; when it starts with Windows it stays in the tray. The tray menu is now short: Open Cheddar, Refresh now and Exit.
+- **Animated startup screen** (Windows and macOS): the Cheddar icon fills with cheese while the first battery reading finishes (1–2 s). Click or Esc skips it, it isn't shown when Cheddar starts with the system, it respects reduced motion, and it can be turned off in **Preferences → General**.
+
+### Changed
+- On Windows, the update notice offers the installer to installed copies and the zip to portable copies (and the ARM64 file on ARM PCs).
+- README: Windows download button points to the installer, and a new step for the macOS permission prompt (`tccutil reset`) when toggling the switch doesn't help.
+- macOS: version bump only; no functional changes besides the startup screen.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

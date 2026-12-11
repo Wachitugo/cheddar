@@ -330,7 +330,7 @@ internal sealed class DeviceCard : Control, IFlexHeight
         AccessibleDescription = _view.Percent is { } p ? $"{p} %" : "--";
     }
 
-    public int HeightFor(int width) => this.S(112);
+    public int HeightFor(int width) => this.S(124);
 
     protected override void OnPaint(PaintEventArgs e)
     {
