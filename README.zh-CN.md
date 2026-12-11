@@ -42,6 +42,7 @@
 - [Windows（测试版）](#windows测试版)
 - [安装](#安装)
 - [使用](#使用)
+- [主窗口](#主窗口)
 - [启动动画](#启动动画)
 - [偏好设置](#偏好设置)
 - [语言](#语言)
@@ -167,7 +168,7 @@
 
 | 平台 | 状态 | 下载 | 说明 |
 |---|---|---|---|
-| **macOS 13+**（Apple 芯片和 Intel） | ✅ 稳定版 | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | 菜单栏、软件设置、测量 DPI/回报率 |
+| **macOS 13+**（Apple 芯片和 Intel） | ✅ 稳定版 | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | 菜单栏和主窗口、软件设置、测量 DPI/回报率 |
 | **Windows 10/11**（x64 和 ARM64） | 🧪 测试版，未经硬件测试 | [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe)（安装程序）· [便携版 `.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | 系统托盘、相同驱动、测量 DPI/回报率，[详情](windows/README.md) |
 
 ## Windows（测试版）
@@ -177,6 +178,10 @@ Cheddar 也有 **Windows** 版本：带独立窗口的应用，系统托盘图�
 <p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar Windows 版：“设备”页面，每个鼠标一张卡片"></p>
 
 窗口左侧是导航栏：**设备**（每个鼠标一张卡片，显示电量、低电量时变红的电量条、充电状态和最近读取时间）、**工具**（测量 DPI 和回报率）、**鼠标配置**（硬件设置以及如何帮助启用）、**偏好设置**和**关于**。它跟随 Windows 的浅色/深色主题，并记住窗口大小和位置。关闭窗口后 Cheddar 会留在托盘中（点击图标即可重新打开），也可以设置为直接退出；随 Windows 启动时只在托盘中运行。
+
+**一直可见:** 电量会显示在任务栏的 Cheddar 按钮上(彩色进度条 + 数字角标)以及托盘图标中。如果 Windows 把图标藏在 **^** 后面,Cheddar 会教你如何固定它。还有一个绘制在任务栏上的实验性小组件(偏好设置 → 任务栏)。
+
+<p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="Windows 任务栏上的电量:Cheddar 按钮上的角标和实验性小组件"></p>
 
 1. 下载安装程序：[`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe)（x64）或 [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe)（ARM 版 Windows）。
 2. 打开它。如果出现 **“Windows 已保护你的电脑”**（SmartScreen），点击 **更多信息 → 仍要运行**：Cheddar 暂时还没有付费的微软签名。
@@ -239,16 +244,48 @@ make install      # 编译、复制到 /Applications 并打开
 
 ## 使用
 
-打开应用后，菜单栏会出现一个带百分比的鼠标图标。点击后会弹出菜单：
+打开应用后会显示[主窗口](#主窗口)，Cheddar 出现在程序坞中，菜单栏也会出现一个带百分比的鼠标图标。点击该图标会弹出一个精简菜单：
 
-- **每个鼠标一张卡片**，显示电量、是否在充电以及读取时间。**配置…** 链接会打开该设备的配置窗口。
+- **每个鼠标一张卡片**，显示电量、是否在充电以及读取时间。**配置…** 链接会在主窗口中打开该鼠标的设置。
+- **打开 Cheddar**（⌘O）。
 - **立即刷新**（⌘R）。
-- **测量 DPI…**（⌘D）。
-- **偏好设置…**（⌘,）。
+- **测量 DPI…**（⌘D）和**偏好设置…**（⌘,），会打开主窗口中对应的部分。
 - **检查更新…**
-- **退出 Cheddar**（⌘Q）。
+- **退出 Cheddar**（⌥⌘Q），这是真正退出的唯一方式（见下文）。
 
 应用会在启动时、打开菜单时、Mac 唤醒时以及按你设定的间隔读取电量。
+
+## 主窗口
+
+<p align="center"><img src="docs/images/mac-main.png" width="720" alt="macOS 上的 Cheddar 主窗口：设备部分，每个鼠标一张卡片"></p>
+
+从 1.3.0 起，macOS 版 Cheddar 也有了窗口，与 Windows 版一致。侧边栏包括：
+
+- **设备**：每个鼠标一张大卡片，显示电量、电量条（电量偏低时为橙色，低于阈值时为红色）、充电状态、上次读取时间、**已验证**或**实验性**状态，以及**配置…**按钮。
+- **工具**：[测量 DPI](#测量-dpi) 和回报率。
+- **鼠标设置**：每个鼠标的[软件设置](#软件设置)和硬件设置。
+- **偏好设置**和**关于**（版本、更新、Ko-fi 和社区测试者）。
+
+窗口会记住大小和位置，并跟随浅色/深色外观。**关闭窗口不会退出 Cheddar**：它会继续在菜单栏中读取电量。此外，**⌘Q**（以及程序坞中的**退出**）只会关闭窗口，Cheddar 会留在菜单栏中（默认也会离开程序坞）；第一次这样做时，菜单栏图标下方会弹出提示。要真正退出，请使用菜单栏菜单中的**退出 Cheddar**。注销、重新启动或关机以及安装程序仍会正常退出 Cheddar。更喜欢传统行为？请在*偏好设置 → 通用*中关闭 **⌘Q 会将 Cheddar 保留在菜单栏中**。
+
+**程序坞图标**（*偏好设置 → 通用 → 程序坞*）：
+
+| 选项 | 行为 |
+|---|---|
+| **仅在窗口打开时**（默认） | 打开窗口时显示图标，关闭窗口（或按 ⌘Q）时图标消失；Cheddar 会继续在菜单栏中运行。 |
+| **始终** | 即使关闭窗口，Cheddar 也会留在程序坞中。点击图标打开窗口；右键点击可查看主鼠标的电量、**打开 Cheddar** 和**立即刷新**。 |
+| **从不** | 仅在菜单栏中，与 Cheddar 1.2 相同。可从菜单打开窗口（⌘O）。 |
+
+开启**在程序坞图标上显示低电量**（默认开启）后，当主鼠标电量处于或低于低电量阈值且未在充电时，程序坞图标会显示带百分比的标记。
+
+只有固定在程序坞中的应用，退出后图标才会保留在程序坞中。在*偏好设置 → 通用 → 程序坞*中点击**在程序坞中保留**即可固定 Cheddar（程序坞图标设置为**始终**时显示），点击**从程序坞中移除**可取消固定。程序坞会重新载入约一秒钟；Cheddar 绝不会自行更改程序坞。
+
+Cheddar 在登录时启动（或使用 `--background`）时不会打开窗口：它会出现在菜单栏中（如果设置为**始终**，也会出现在程序坞中）。从访达或聚焦搜索再次打开 Cheddar 会将窗口置于最前。
+
+<details><summary>深色模式</summary>
+
+<p align="center"><img src="docs/images/mac-main-dark.png" width="720" alt="深色模式下的 Cheddar 主窗口"></p>
+</details>
 
 ## 启动动画
 
@@ -261,7 +298,8 @@ make install      # 编译、复制到 /Applications 并打开
 | 分区 | 选项 |
 |---|---|
 | **设备** | 已检测到的鼠标列表（品牌、VID:PID、驱动、状态）、菜单栏显示的鼠标（自动 = 电量最低的那个），以及是否启用实验性驱动 |
-| **通用** | 登录时打开、刷新间隔（30 秒、1、2 或 5 分钟）以及[语言](#语言) |
+| **通用** | 登录时打开、启动动画、刷新间隔（30 秒、1、2 或 5 分钟）以及[语言](#语言) |
+| **程序坞** | [程序坞图标](#主窗口)：仅在窗口打开时（默认）、始终或从不；以及在程序坞图标上显示低电量 |
 | **菜单栏** | 图标样式（带电量的鼠标、系统符号或仅文字），以及是否显示百分比 |
 | **低电量** | 阈值（5–50%）和通知。低于阈值显示红色，低于两倍阈值显示橙色 |
 | **更新** | 自动检查更新（默认开启）、上次检查时间和 *立即检查* 按钮 |

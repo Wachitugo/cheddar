@@ -9,7 +9,6 @@
 "Quit Cheddar" = "Sair do Cheddar";
 "no reading" = "sem leitura";
 "Cheddar: no supported mice" = "Cheddar: nenhum mouse compatível";
-"Configure %@" = "Configurar %@";
 "Measure DPI" = "Medir DPI";
 "Measure polling rate" = "Medir polling rate";
 "You're up to date" = "Você está atualizado";
@@ -17,7 +16,6 @@
 "Couldn't check for updates" = "Não foi possível verificar atualizações";
 "Please try again later." = "Tente novamente mais tarde.";
 "Cheddar Update" = "Atualização do Cheddar";
-"Cheddar Preferences" = "Preferências do Cheddar";
 "Verified" = "Verificado";
 "Experimental" = "Experimental";
 "Configure…" = "Configurar…";
@@ -103,8 +101,6 @@
 "Updates" = "Atualizações";
 "Cheddar only connects to api.github.com, once a day, to see if there's a new version. It never sends data about you or your mouse." = "O Cheddar só se conecta a api.github.com, uma vez por dia, para ver se há uma versão nova. Nunca envia dados sobre você ou seu mouse.";
 "About Cheddar" = "Sobre o Cheddar";
-"Version" = "Versão";
-"View the project on GitHub" = "Ver o projeto no GitHub";
 "Mouse not listed? Report it" = "Seu mouse não aparece? Informe";
 "Never" = "Nunca";
 "Available: v%@" = "Disponível: v%@";
@@ -202,3 +198,55 @@
 "Looking for your mouse…" = "Procurando seu mouse…";
 "Show launch animation" = "Mostrar animação de abertura";
 "Plays when you open Cheddar yourself, never when it starts at login." = "Aparece quando você abre o Cheddar, nunca ao iniciar a sessão.";
+
+/* 1.3.0: main window and Dock */
+"About" = "Sobre";
+"Always" = "Sempre";
+"Attack Shark X8 Plus" = "Attack Shark X8 Plus";
+"Cheddar is free and open source. It never sends data about you or your mouse." = "O Cheddar é livre e de código aberto. Nunca envia dados sobre você ou seu mouse.";
+"Close" = "Fechar";
+"Closing the window never quits Cheddar: it keeps reading the battery from the menu bar. Use Quit Cheddar to close it." = "Fechar a janela nunca encerra o Cheddar: ele continua lendo a bateria pela barra de menus. Use Sair do Cheddar para fechá-lo.";
+"Community testers" = "Testadores da comunidade";
+"Copy" = "Copiar";
+"Cut" = "Recortar";
+"Dock" = "Dock";
+"Dock icon" = "Ícone no Dock";
+"Edit" = "Editar";
+"GitHub" = "GitHub";
+"Hide Cheddar" = "Ocultar Cheddar";
+"Hide Others" = "Ocultar Outros";
+"License" = "Licença";
+"Minimize" = "Minimizar";
+"Mouse configuration" = "Configuração do mouse";
+"Open Cheddar" = "Abrir o Cheddar";
+"Paste" = "Colar";
+"Preferences" = "Preferências";
+"Redo" = "Refazer";
+"Select All" = "Selecionar Tudo";
+"Show All" = "Mostrar Tudo";
+"Show low battery on the Dock icon" = "Mostrar bateria baixa no ícone do Dock";
+"Support on Ko-fi" = "Apoiar no Ko-fi";
+"Tools" = "Ferramentas";
+"Undo" = "Desfazer";
+"Version %@" = "Versão %@";
+"View" = "Visualizar";
+"View update…" = "Ver atualização…";
+"Window" = "Janela";
+"Your gaming mouse battery and settings, in the menu bar." = "A bateria e os ajustes do seu mouse gamer, na barra de menus.";
+"Zoom" = "Zoom";
+
+/* 1.3.0: keep in Dock */
+"Cheddar is pinned in the Dock" = "O Cheddar está fixado no Dock";
+"Remove from Dock" = "Remover do Dock";
+"Keep Cheddar in the Dock" = "Manter o Cheddar no Dock";
+"The icon stays in the Dock even after you quit Cheddar." = "O ícone fica no Dock mesmo depois de encerrar o Cheddar.";
+"Keep in Dock" = "Manter no Dock";
+"Remove Cheddar from the Dock?" = "Remover o Cheddar do Dock?";
+"Keep Cheddar in the Dock?" = "Manter o Cheddar no Dock?";
+"The Dock will reload for a second." = "O Dock será recarregado por um segundo.";
+
+/* 1.3.0: ⌘Q keeps Cheddar in the menu bar */
+"⌘Q keeps Cheddar in the menu bar" = "⌘Q mantém o Cheddar na barra de menus";
+"⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu." = "⌘Q fecha a janela e o Cheddar continua lendo a bateria. Para encerrar de verdade, use Sair do Cheddar no menu da barra de menus.";
+"Cheddar is still in the menu bar. To quit, use Quit in its menu." = "O Cheddar continua na barra de menus. Para encerrar, use Sair no menu dele.";
+"Only while the window is open (default)" = "Só com a janela aberta (padrão)";

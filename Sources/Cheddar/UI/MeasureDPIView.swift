@@ -38,7 +38,7 @@ struct MeasureDPIView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(20)
-        .frame(width: 460, height: 470)
+        .frame(maxWidth: 520, minHeight: 470)
         .onAppear(perform: loadMice)
         .onDisappear { monitor.stop() }
     }

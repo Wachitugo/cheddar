@@ -23,12 +23,20 @@ enum RenderPreviews {
         let menu = MenuMock(cards: cards, settings: settings, now: now)
         save(menu, to: out.appendingPathComponent("menu-preview.png"))
         save(StatusBarMock(), to: out.appendingPathComponent("statusbar-preview.png"))
+        let devices: [DeviceCardModel] = [
+            .init(card: cards[0], detail: "3151:402D · 2.4G 8K receiver", status: .verified),
+            .init(card: cards[1], detail: "1D57:FA60 · Attack Shark", status: .experimental),
+            .init(card: cards[2], detail: "046D:C53F · HID++ 2.0", status: .experimental),
+        ]
+        save(MainWindowMock(devices: devices, settings: settings, now: now), to: out.appendingPathComponent("mac-main.png"), dark: false)
+        save(MainWindowMock(devices: devices, settings: settings, now: now), to: out.appendingPathComponent("mac-main-dark.png"))
         print("✓ Previews in \(out.path)")
     }
 
     @MainActor
-    static func save<V: View>(_ view: V, to url: URL) {
-        let renderer = ImageRenderer(content: view.environment(\.colorScheme, .dark))
+    static func save<V: View>(_ view: V, to url: URL, dark: Bool = true) {
+        NSAppearance.current = NSAppearance(named: dark ? .darkAqua : .aqua)
+        let renderer = ImageRenderer(content: view.environment(\.colorScheme, dark ? .dark : .light))
         renderer.scale = 2
         guard let image = renderer.nsImage, let tiff = image.tiffRepresentation,
               let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else {
@@ -50,12 +58,13 @@ struct MenuMock: View {
                 MenuCardView(model: card, settings: settings, now: now, onConfigure: {})
             }
             divider
+            row("macwindow", L("Open Cheddar"), "⌘O")
             row("arrow.clockwise", L("Refresh now"), "⌘R")
             row("ruler", L("Measure DPI…"), "⌘D")
             row("gearshape", L("Preferences…"), "⌘,")
             row("arrow.down.circle", L("Check for Updates…"), "")
             divider
-            row("xmark.square", L("Quit Cheddar"), "⌘Q")
+            row("xmark.square", L("Quit Cheddar"), "⌥⌘Q")
         }
         .padding(.vertical, 5)
         .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color(white: 0.17)))
@@ -106,5 +115,64 @@ struct StatusBarMock: View {
             Text(text).font(.system(size: 13, weight: .medium).monospacedDigit())
         }
         .foregroundStyle(color)
+    }
+}
+
+/// Main window (sidebar + Devices). `NavigationSplitView` and `List` don't render offscreen, so the
+/// chrome is drawn here; the cards are the app's real `DeviceCardView`.
+struct MainWindowMock: View {
+    let devices: [DeviceCardModel]
+    let settings: Settings
+    let now: Date
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    ForEach([Color.red, .yellow, .green], id: \.self) { Circle().fill($0).frame(width: 12, height: 12) }
+                }
+                .padding(.leading, 4).padding(.bottom, 22)
+                ForEach(MainSection.allCases) { section in
+                    let selected = section == .devices
+                    Label(section.title, systemImage: section.symbol)
+                        .font(.system(size: 13))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 10).padding(.vertical, 7)
+                        .background(RoundedRectangle(cornerRadius: 7).fill(selected ? Color.accentColor : .clear))
+                        .foregroundStyle(selected ? Color.white : Color.primary)
+                }
+                Spacer()
+            }
+            .padding(14)
+            .frame(width: 230)
+            .background(scheme == .dark ? Color(white: 0.16) : Color(white: 0.93))
+
+            VStack(alignment: .leading, spacing: 18) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: "Cheddar").font(.system(size: 13, weight: .bold))
+                        Text(MainSection.devices.title).font(.system(size: 11)).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "arrow.clockwise").font(.system(size: 14, weight: .medium)).foregroundStyle(.secondary)
+                }
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
+                    ForEach(Array(devices.enumerated()), id: \.offset) { _, device in
+                        DeviceCardView(model: device, settings: settings, now: now)
+                    }
+                }
+                Spacer()
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity)
+            .background(scheme == .dark ? Color(white: 0.12) : Color.white)
+        }
+        .frame(width: 980, height: 600)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.12)))
+        .padding(28)
+        .background(LinearGradient(colors: [Color(red: 0.13, green: 0.15, blue: 0.22), Color(red: 0.06, green: 0.07, blue: 0.1)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 }

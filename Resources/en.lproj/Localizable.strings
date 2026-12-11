@@ -9,7 +9,6 @@
 "Quit Cheddar" = "Quit Cheddar";
 "no reading" = "no reading";
 "Cheddar: no supported mice" = "Cheddar: no supported mice";
-"Configure %@" = "Configure %@";
 "Measure DPI" = "Measure DPI";
 "Measure polling rate" = "Measure polling rate";
 "You're up to date" = "You're up to date";
@@ -17,7 +16,6 @@
 "Couldn't check for updates" = "Couldn't check for updates";
 "Please try again later." = "Please try again later.";
 "Cheddar Update" = "Cheddar Update";
-"Cheddar Preferences" = "Cheddar Preferences";
 "Verified" = "Verified";
 "Experimental" = "Experimental";
 "Configure…" = "Configure…";
@@ -103,8 +101,6 @@
 "Updates" = "Updates";
 "Cheddar only connects to api.github.com, once a day, to see if there's a new version. It never sends data about you or your mouse." = "Cheddar only connects to api.github.com, once a day, to see if there's a new version. It never sends data about you or your mouse.";
 "About Cheddar" = "About Cheddar";
-"Version" = "Version";
-"View the project on GitHub" = "View the project on GitHub";
 "Mouse not listed? Report it" = "Mouse not listed? Report it";
 "Never" = "Never";
 "Available: v%@" = "Available: v%@";
@@ -202,3 +198,55 @@
 "Looking for your mouse…" = "Looking for your mouse…";
 "Show launch animation" = "Show launch animation";
 "Plays when you open Cheddar yourself, never when it starts at login." = "Plays when you open Cheddar yourself, never when it starts at login.";
+
+/* 1.3.0: main window and Dock */
+"About" = "About";
+"Always" = "Always";
+"Attack Shark X8 Plus" = "Attack Shark X8 Plus";
+"Cheddar is free and open source. It never sends data about you or your mouse." = "Cheddar is free and open source. It never sends data about you or your mouse.";
+"Close" = "Close";
+"Closing the window never quits Cheddar: it keeps reading the battery from the menu bar. Use Quit Cheddar to close it." = "Closing the window never quits Cheddar: it keeps reading the battery from the menu bar. Use Quit Cheddar to close it.";
+"Community testers" = "Community testers";
+"Copy" = "Copy";
+"Cut" = "Cut";
+"Dock" = "Dock";
+"Dock icon" = "Dock icon";
+"Edit" = "Edit";
+"GitHub" = "GitHub";
+"Hide Cheddar" = "Hide Cheddar";
+"Hide Others" = "Hide Others";
+"License" = "License";
+"Minimize" = "Minimize";
+"Mouse configuration" = "Mouse configuration";
+"Open Cheddar" = "Open Cheddar";
+"Paste" = "Paste";
+"Preferences" = "Preferences";
+"Redo" = "Redo";
+"Select All" = "Select All";
+"Show All" = "Show All";
+"Show low battery on the Dock icon" = "Show low battery on the Dock icon";
+"Support on Ko-fi" = "Support on Ko-fi";
+"Tools" = "Tools";
+"Undo" = "Undo";
+"Version %@" = "Version %@";
+"View" = "View";
+"View update…" = "View update…";
+"Window" = "Window";
+"Your gaming mouse battery and settings, in the menu bar." = "Your gaming mouse battery and settings, in the menu bar.";
+"Zoom" = "Zoom";
+
+/* 1.3.0: keep in Dock */
+"Cheddar is pinned in the Dock" = "Cheddar is pinned in the Dock";
+"Remove from Dock" = "Remove from Dock";
+"Keep Cheddar in the Dock" = "Keep Cheddar in the Dock";
+"The icon stays in the Dock even after you quit Cheddar." = "The icon stays in the Dock even after you quit Cheddar.";
+"Keep in Dock" = "Keep in Dock";
+"Remove Cheddar from the Dock?" = "Remove Cheddar from the Dock?";
+"Keep Cheddar in the Dock?" = "Keep Cheddar in the Dock?";
+"The Dock will reload for a second." = "The Dock will reload for a second.";
+
+/* 1.3.0: ⌘Q keeps Cheddar in the menu bar */
+"⌘Q keeps Cheddar in the menu bar" = "⌘Q keeps Cheddar in the menu bar";
+"⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu." = "⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu.";
+"Cheddar is still in the menu bar. To quit, use Quit in its menu." = "Cheddar is still in the menu bar. To quit, use Quit in its menu.";
+"Only while the window is open (default)" = "Only while the window is open (default)";

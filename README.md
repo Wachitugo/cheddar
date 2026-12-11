@@ -42,6 +42,7 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 - [Windows (beta)](#windows-beta)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Main window](#main-window)
 - [Launch animation](#launch-animation)
 - [Preferences](#preferences)
 - [Languages](#languages)
@@ -168,7 +169,7 @@ Do you have one of the 🧪 mice? Run `--print` (see [Command line](#command-lin
 
 | Platform | Status | Download | Notes |
 |---|---|---|---|
-| **macOS 13+** (Apple Silicon and Intel) | ✅ Stable | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | Menu bar, software settings, Measure DPI/polling |
+| **macOS 13+** (Apple Silicon and Intel) | ✅ Stable | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | Menu bar and main window, software settings, Measure DPI/polling |
 | **Windows 10/11** (x64 and ARM64) | 🧪 Beta, not tested on hardware | [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (installer) · [portable `.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | System tray, same drivers, Measure DPI/polling, [details](windows/README.md) |
 
 ## Windows (beta)
@@ -178,6 +179,10 @@ Cheddar also has a **Windows** version: an app with its own window and a system 
 <p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar for Windows: the Devices section with one card per mouse"></p>
 
 The window has a sidebar with **Devices** (one card per mouse with its battery, a level bar that turns red when it's low, charging state and last reading), **Tools** (Measure DPI and polling rate), **Mouse configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme and remembers its size and position. Closing it keeps Cheddar in the tray (click the icon to reopen it) or exits, as you prefer; when Cheddar starts with Windows it stays in the tray.
+
+**Always in sight:** the battery shows on Cheddar's taskbar button (colored bar + badge) and in the tray icon. If Windows hides the icon behind **^**, Cheddar shows how to pin it. There's also an experimental widget drawn on the taskbar (Preferences → Taskbar).
+
+<p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="Battery on the Windows taskbar: badge on the Cheddar button and the experimental widget"></p>
 
 1. Download the installer: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) or [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows on ARM).
 2. Open it. If **"Windows protected your PC"** (SmartScreen) appears, click **More info → Run anyway**: Cheddar doesn't have a paid Microsoft signature yet.
@@ -240,16 +245,48 @@ make install      # builds, copies to /Applications and opens it
 
 ## Usage
 
-Open the app: a mouse with the percentage appears in the menu bar. Clicking it opens a menu with:
+Open the app: the [main window](#main-window) opens, Cheddar appears in the Dock, and a mouse with the percentage appears in the menu bar. Clicking the menu bar icon opens a compact menu with:
 
-- **One card per mouse**, with its level, whether it's charging and when it was read. The **Configure…** link opens the device's configuration window.
+- **One card per mouse**, with its level, whether it's charging and when it was read. The **Configure…** link opens the mouse's configuration in the main window.
+- **Open Cheddar** (⌘O).
 - **Refresh now** (⌘R).
-- **Measure DPI…** (⌘D).
-- **Preferences…** (⌘,).
+- **Measure DPI…** (⌘D) and **Preferences…** (⌘,), which open those sections of the main window.
 - **Check for Updates…**
-- **Quit Cheddar** (⌘Q).
+- **Quit Cheddar** (⌥⌘Q), the only way to really quit (see below).
 
 The battery is read when the app opens, when you open the menu, when the Mac wakes up and at the interval you choose.
+
+## Main window
+
+<p align="center"><img src="docs/images/mac-main.png" width="720" alt="Cheddar's main window on macOS: the Devices section with one card per mouse"></p>
+
+Since 1.3.0 Cheddar on macOS also has a window, like the Windows version. Its sidebar has:
+
+- **Devices**: one large card per mouse with its battery, a level bar (orange when it's getting low, red below the threshold), charging state, last reading, **Verified** or **Experimental** status and a **Configure…** button.
+- **Tools**: [Measure DPI](#measure-dpi) and polling rate.
+- **Mouse configuration**: the [software settings](#software-settings) and the [hardware settings](#hardware-mouse-settings-in-development) of each mouse.
+- **Preferences** and **About** (version, updates, Ko-fi and community testers).
+
+The window remembers its size and position and follows the light/dark appearance. **Closing it never quits Cheddar**: it keeps reading the battery from the menu bar. Also **⌘Q** (and **Quit** in the Dock) only closes the window and keeps Cheddar in the menu bar (by default it also leaves the Dock); the first time, a bubble under the menu bar icon reminds you. To quit for real, use **Quit Cheddar** in the menu bar menu. Logging out, restarting or shutting down, and installers, still quit Cheddar normally. Prefer the classic behavior? Turn off **⌘Q keeps Cheddar in the menu bar** in *Preferences → General*.
+
+**Dock icon** (*Preferences → General → Dock*):
+
+| Option | Behavior |
+|---|---|
+| **Only while the window is open** (default) | The icon appears when you open the window and disappears when you close it (or press ⌘Q); Cheddar keeps running in the menu bar. |
+| **Always** | Cheddar stays in the Dock even with the window closed. Click the icon to open the window; right-click it to see the primary mouse's battery, **Open Cheddar** and **Refresh now**. |
+| **Never** | Menu bar only, like Cheddar 1.2. Open the window from the menu (⌘O). |
+
+With **Show low battery on the Dock icon** (on by default), the Dock icon shows a badge with the primary mouse's percentage when it's at or below the low battery threshold and not charging.
+
+macOS only keeps an app's icon in the Dock after it quits if the app is pinned. Click **Keep in Dock** in *Preferences → General → Dock* (shown when the Dock icon is set to **Always**) to pin Cheddar, or **Remove from Dock** to unpin it. The Dock reloads for a second; Cheddar never changes the Dock on its own.
+
+When Cheddar starts at login (or with `--background`) it doesn't open the window: it appears in the menu bar (and in the Dock, if set to **Always**). Opening Cheddar again from Finder or Spotlight brings the window to the front.
+
+<details><summary>Dark mode</summary>
+
+<p align="center"><img src="docs/images/mac-main-dark.png" width="720" alt="Cheddar's main window in dark mode"></p>
+</details>
 
 ## Launch animation
 
@@ -262,7 +299,8 @@ When you open Cheddar (macOS and Windows), the icon fills with cheese while the 
 | Section | Option |
 |---|---|
 | **Devices** | List of detected mice (brand, VID:PID, driver, status), the mouse shown in the menu bar (automatic = the one with the lowest battery) and whether experimental drivers are on |
-| **General** | Open at login, refresh interval (30 s, 1, 2 or 5 min) and [language](#languages) |
+| **General** | Open at login, launch animation, refresh interval (30 s, 1, 2 or 5 min) and [language](#languages) |
+| **Dock** | [Dock icon](#main-window): only while the window is open (default), always, or never; and show low battery on the Dock icon |
 | **Menu bar** | Icon style (mouse with level, system symbol or text only) and show or hide the percentage |
 | **Low battery** | Threshold (5–50 %) and notification. Red is used below the threshold and orange below twice the threshold |
 | **Updates** | Check for updates automatically (on by default), date of the last check and a *Check now* button |

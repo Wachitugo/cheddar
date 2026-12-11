@@ -34,6 +34,14 @@ final class Settings: ObservableObject {
     @Published var checkForUpdates: Bool { didSet { defaults.set(checkForUpdates, forKey: Keys.checkForUpdates) } }
     /// Play the launch animation when Cheddar is opened by hand (never at login).
     @Published var showLaunchAnimation: Bool { didSet { defaults.set(showLaunchAnimation, forKey: Keys.showLaunchAnimation) } }
+    /// When Cheddar shows its icon in the Dock (default: only while the window is open).
+    @Published var dockIconMode: DockIconMode { didSet { defaults.set(dockIconMode.rawValue, forKey: Keys.dockIconMode) } }
+    /// Badge the Dock icon with the primary mouse's percentage when it's low.
+    @Published var showLowBatteryInDock: Bool { didSet { defaults.set(showLowBatteryInDock, forKey: Keys.showLowBatteryInDock) } }
+    /// ⌘Q (app menu or Dock) closes the window and keeps Cheddar in the menu bar.
+    @Published var quitKeepsInMenuBar: Bool { didSet { defaults.set(quitKeepsInMenuBar, forKey: Keys.quitKeepsInMenuBar) } }
+    /// The one-time "Cheddar is still in the menu bar" hint was already shown.
+    @Published var quitHintShown: Bool { didSet { defaults.set(quitHintShown, forKey: Keys.quitHintShown) } }
     /// Último DPI medido por mouse (clave `VID:PID`).
     @Published var measuredDPI: [String: Int] { didSet { defaults.set(measuredDPI, forKey: Keys.measuredDPI) } }
     /// Último polling rate medido por mouse (clave `VID:PID`), en Hz.
@@ -94,6 +102,9 @@ final class Settings: ObservableObject {
             Keys.primaryMouseID: "",
             Keys.checkForUpdates: true,
             Keys.showLaunchAnimation: true,
+            Keys.dockIconMode: DockIconMode.whileWindowOpen.rawValue,
+            Keys.showLowBatteryInDock: true,
+            Keys.quitKeepsInMenuBar: true,
         ])
         refreshInterval = defaults.integer(forKey: Keys.refreshInterval)
         showPercentage = defaults.bool(forKey: Keys.showPercentage)
@@ -104,6 +115,10 @@ final class Settings: ObservableObject {
         primaryMouseID = defaults.string(forKey: Keys.primaryMouseID) ?? ""
         checkForUpdates = defaults.bool(forKey: Keys.checkForUpdates)
         showLaunchAnimation = defaults.bool(forKey: Keys.showLaunchAnimation)
+        dockIconMode = DockIconMode(rawValue: defaults.string(forKey: Keys.dockIconMode) ?? "") ?? .whileWindowOpen
+        showLowBatteryInDock = defaults.bool(forKey: Keys.showLowBatteryInDock)
+        quitKeepsInMenuBar = defaults.bool(forKey: Keys.quitKeepsInMenuBar)
+        quitHintShown = defaults.bool(forKey: Keys.quitHintShown)
         measuredDPI = (defaults.dictionary(forKey: Keys.measuredDPI) as? [String: Int]) ?? [:]
         measuredPollingHz = (defaults.dictionary(forKey: Keys.measuredPollingHz) as? [String: Int]) ?? [:]
         pointerOverride = defaults.bool(forKey: Keys.pointerOverride)
@@ -137,6 +152,10 @@ final class Settings: ObservableObject {
         static let primaryMouseID = "primaryMouseID"
         static let checkForUpdates = "checkForUpdates"
         static let showLaunchAnimation = "showLaunchAnimation"
+        static let dockIconMode = "dockIconMode"
+        static let showLowBatteryInDock = "showLowBatteryInDock"
+        static let quitKeepsInMenuBar = "quitKeepsInMenuBar"
+        static let quitHintShown = "quitHintShown"
         static let measuredDPI = "measuredDPI"
         static let measuredPollingHz = "measuredPollingHz"
         static let pointerOverride = "pointerOverride"

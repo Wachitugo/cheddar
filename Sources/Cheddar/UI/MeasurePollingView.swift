@@ -73,7 +73,7 @@ struct MeasurePollingView: View {
             }
         }
         .padding(20)
-        .frame(width: 460, height: 420)
+        .frame(maxWidth: 520, minHeight: 420)
         .onAppear {
             mice = RawMouseMonitor.availableMice()
             if let preselectedVidPid, let match = mice.first(where: { $0.vidPid == preselectedVidPid }) { selectedID = match.id }

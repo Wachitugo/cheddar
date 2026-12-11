@@ -26,7 +26,8 @@ struct PreferencesView: View {
                 .tabItem { Label(L("Mouse"), systemImage: "computermouse") }
         }
         .padding(.top, 8)
-        .frame(width: 500, height: 620)
+        .frame(minWidth: 480, maxWidth: 640, minHeight: 420)
+        .frame(maxWidth: .infinity)
     }
 
     private var general: some View {
@@ -57,6 +58,8 @@ struct PreferencesView: View {
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
+                Toggle(L("⌘Q keeps Cheddar in the menu bar"), isOn: $settings.quitKeepsInMenuBar)
+                    .help(L("⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu."))
                 Toggle(L("Show launch animation"), isOn: $settings.showLaunchAnimation)
                     .help(L("Plays when you open Cheddar yourself, never when it starts at login."))
                 Picker(L("Refresh every"), selection: $settings.refreshInterval) {
@@ -74,6 +77,20 @@ struct PreferencesView: View {
                         Button(L("Restart Cheddar")) { AppRelauncher.relaunch() }
                     }
                 }
+            }
+
+            Section {
+                Picker(L("Dock icon"), selection: $settings.dockIconMode) {
+                    ForEach(DockIconMode.allCases) { Text($0.title).tag($0) }
+                }
+                Toggle(L("Show low battery on the Dock icon"), isOn: $settings.showLowBatteryInDock)
+                    .disabled(settings.dockIconMode == .never)
+                if settings.dockIconMode == .always { DockPinRow() }
+            } header: {
+                Text(L("Dock"))
+            } footer: {
+                Text(L("Closing the window never quits Cheddar: it keeps reading the battery from the menu bar. Use Quit Cheddar to close it."))
+                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Section(L("Menu bar")) {
@@ -122,11 +139,6 @@ struct PreferencesView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Section(L("About Cheddar")) {
-                LabeledContent(L("Version"), value: version)
-                Link(L("View the project on GitHub"), destination: AppLinks.repository)
-                Link(L("Mouse not listed? Report it"), destination: AppLinks.newDevice)
-            }
         }
         .formStyle(.grouped)
     }
@@ -192,5 +204,42 @@ enum AppLinks {
     static let repository = URL(string: "https://github.com/Wachitugo/cheddar")!
     static let addingDriver = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/docs/ADDING_A_DRIVER.md")!
     static let newDevice = URL(string: "https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml")!
+    static let kofi = URL(string: "https://ko-fi.com/wachitugo")!
+    static func github(_ user: String) -> URL { URL(string: "https://github.com/\(user)")! }
     static let captureProtocol = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/CONTRIBUTING.md#capturar-protocolo")!
+}
+
+/// "Keep Cheddar in the Dock": pins or unpins Cheddar in the Dock (so the icon stays after quitting).
+/// Only acts when the user clicks; the Dock reloads for about a second.
+struct DockPinRow: View {
+    @State private var pinned = DockPinStore.isPinned
+    @State private var confirm = false
+
+    var body: some View {
+        HStack {
+            if pinned {
+                Label(L("Cheddar is pinned in the Dock"), systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                Spacer()
+                Button(L("Remove from Dock")) { confirm = true }
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Keep Cheddar in the Dock"))
+                    Text(L("The icon stays in the Dock even after you quit Cheddar."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button(L("Keep in Dock")) { confirm = true }
+            }
+        }
+        .confirmationDialog(pinned ? L("Remove Cheddar from the Dock?") : L("Keep Cheddar in the Dock?"),
+                            isPresented: $confirm) {
+            Button(pinned ? L("Remove from Dock") : L("Keep in Dock")) {
+                if pinned { DockPinStore.unpin() } else { DockPinStore.pin() }
+                pinned.toggle()
+            }
+        } message: {
+            Text(L("The Dock will reload for a second."))
+        }
+    }
 }
