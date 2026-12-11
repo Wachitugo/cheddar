@@ -8,6 +8,8 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 ## [Unreleased]
 
 ### Corregido
+- Attack Shark X8 Plus (`1D57:FA60`, issue #1): la colección `000A` está en una interfaz cuya colección primaria es `0001:0080`; ahora se detecta, y por dispositivo gana el driver de mayor prioridad entre todas sus colecciones. La escucha filtra el report `03`.
+- Receptores de teclado AULA / Compx (`3554:FA09`, y `FB40` con reports de 20 bytes) ya no se toman por mouses Compx.
 - macOS crea un `IOHIDDevice` por interfaz USB y solo expone la primera colección como "primaria": los drivers que usan una colección secundaria (p. ej. Logitech `FF00:0002`) nunca coincidían. Ahora se evalúan todas las colecciones de `DeviceUsagePairs`.
 - Receptor AJAZZ "2.4G 8K": el parser ahora entiende la respuesta `0xF7` por slots (teclado / mouse / dormido); se sigue rechazando el frame transitorio `05 AD 04`.
 
@@ -18,6 +20,15 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - README: tabla de compatibilidad con columna **Fuente**, entradas 🔜 de Corsair, MCHOSE, Rapoo y G-Wolves (protocolo antiguo), y créditos con licencias.
 
 ### Agregado
+- Más modelos 🧪 (solo lectura, con frames citados en las pruebas):
+  - **Compx**: tabla ampliada de Pulsar (TenZ, 4K, 8K Link), VXE MAD R / R1 SE+, ATK (X1 Ultimate, A9 Ultimate / SE / Air+, Dragonfly A9 NB Ultra, U2 Ultra), LAMZU Thorn 4K, VGN (F1, F2, Y2, UFO y la serie `391D` MasterGT / Turbo), Zaopin Z2 1K, HATOR Quasar 3 / Pulsar 3, Redragon M991 / M916 Pro / M913, Corsair Sabre v2 Pro, AJAZZ AJ199 4K / AJ179 V2, Scyrox, Cougar, Kysona, Pwnage Symm 3, CHERRY XTRFY, ENDORFY, HECATE y más; el nombre del Pulsar detrás del receptor se lee del mouse (ReadCIDMID). `3554:FB43`/`FB44` se nombra "X8 Ultra / R11 Ultra" (receptor compartido).
+  - **Pulsar X2 V3 Mini** (SONiX, `3710:5403` / `3402`).
+  - **Attack Shark** R5 Ultra, R6, R8 y M5 Ultra (`373E`), **Hitscan** Hyperlight y **Glorious** serie 2 (consulta Sinowealth).
+  - **AJAZZ** AJ139 V2 MC (y VGN Dragonfly 3 Pro), AJ200 / AJ200P y AJ179 V2 MAX / AJ159P por cable (XCTECH, con checksum y estado del enlace).
+  - **HyperX** Haste 2 Mini, Haste 2 Core, Saga Pro y Pulsefire Dart; **Ninjutso** Ten / Ten Air, Sora V2 y **Sprime** PM1; **Darmoshark** M3 PRO (con estado de carga).
+  - **ASUS** ROG / TUF, **Cooler Master** MM712 / MM731, **CHERRY** MX 3.0S, **Machenike** L7 y **MSI** VERSA PRO / VERSA 300 Elite / Clutch GM31.
+- `--list` muestra todas las colecciones de cada interfaz y `--list --verbose` imprime el report descriptor.
+- Prueba que recorre el registro y falla si dos drivers específicos reclaman la misma colección VID:PID.
 - Serie **Attack Shark X8** 🧪: X8 SE, X8 Plus y X8 Pro con receptor Xenta (`1D57:FA60`, `FA62`, `FA65`) y X8 Pro por cable (`1D57:2126`), con su nombre de modelo; X8 Ultra con receptor Compx 8K (`3554:FB44`) o cable (`3554:FB43`).
 - Driver Attack Shark Xenta: más códigos de modelo (X3 Pro, X3, X1, X11 SE/Pro, G3, G3 Pro, V3, X6), frames `0x43`, el mouse conectado por cable (`FA55`, `2155`) y la colección vendor `FF00:0001` de una firmware del receptor `FA65`.
 - Drivers experimentales de solo lectura, reimplementados desde las descripciones de HaloBattery (MIT) y sus fuentes:

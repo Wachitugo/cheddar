@@ -32,10 +32,22 @@ enum DriverTests {
         check(AjazzCompxDriver.parse(compx) == nil, "longitud 0 = sin dato")
 
         print("AJAZZ XCTECH")
-        var info = [UInt8](repeating: 0, count: 32)
-        info[0] = 0x10; info[2] = 0x01; info[3] = 0x0A; info[4...7] = [0x4D, 0x36, 0x32, 0x30]; info[13] = 96
+        // Frame real (ferloom, ajazz_aj179.rs): 10 00 01 0b "N625" 00 00 11 01 00 4b 01 00 … 49 = 75 %.
+        var n625 = [UInt8](repeating: 0, count: 32)
+        n625[0...14] = [0x10, 0x00, 0x01, 0x0B, 0x4E, 0x36, 0x32, 0x35, 0, 0, 0x11, 0x01, 0x00, 0x4B, 0x01]
+        n625[31] = 0x49
+        check(AjazzXctechDriver.checksum(n625) == 0x49, "checksum del frame real N625 = 49")
+        check(AjazzXctechDriver.parse(n625) == BatteryReading(percent: 75, charging: false, deviceName: "AJAZZ N625"),
+              "device info N625 75 %")
+        var asleep = n625; asleep[14] = 0; asleep[31] = AjazzXctechDriver.checksum(asleep)
+        check(AjazzXctechDriver.parse(asleep) == nil, "receptor con enlace 0 = dormido")
+        check(AjazzXctechDriver.parse(asleep, wired: true)?.percent == 75, "por cable el enlace 0 es válido")
+        var info = n625; info[4...7] = [0x4D, 0x36, 0x32, 0x30]; info[12] = 1; info[13] = 96
+        info[31] = AjazzXctechDriver.checksum(info)
         let x = AjazzXctechDriver.parse(info)
-        check(x?.percent == 96 && x?.deviceName == "AJAZZ M620", "device info M620 96 %")
+        check(x?.percent == 96 && x?.charging == true && x?.deviceName == "AJAZZ M620", "device info M620 96 % cargando")
+        var badSum = info; badSum[31] &+= 1
+        check(AjazzXctechDriver.parse(badSum) == nil, "checksum incorrecto rechazado")
         check(AjazzXctechDriver.parse([0xC0, 0x01, 87, 0])?.percent == 87, "push C0 01 87")
         check(AjazzXctechDriver.parse([0xC0, 0x00, 50]) == nil, "C0 00 = eco, no batería")
 
@@ -107,7 +119,7 @@ enum DriverTests {
         check(HyperXDriver.parseHaste([0x51, 0, 0, 0x02, 0xEC, 0xAC]) == nil, "Haste: '02 ec ac' = sin datos")
         check(HyperXDriver.parseNgenuity([0x51, 0x02, 85, 1]) == BatteryReading(percent: 85, charging: true), "Haste 2: 51 02 85 01")
         check(HyperXDriver.parseNgenuity([0x51, 0x02, 85, 0xFF])?.charging == nil, "Haste 2: estado FF = carga desconocida")
-        check(HyperXDriver.models[0x028E] != nil && HyperXDriver.models[0x0F98] != nil, "PIDs 03F0:028E y 03F0:0F98")
+        check(HyperXDriver.models[HyperXDriver.key(0x03F0, 0x028E)] != nil && HyperXDriver.models[HyperXDriver.key(0x03F0, 0x0F98)] != nil, "PIDs 03F0:028E y 03F0:0F98")
 
         print("Glorious / LAMZU Maya X (Sinowealth)")
         check(SinowealthDriver.parse([0xA1, 0, 2, 2, 0, 0x83, 0, 41]) == BatteryReading(percent: 41, charging: false),
@@ -253,6 +265,82 @@ enum DriverTests {
         check(DarmosharkDriver.parse(dms)?.percent == 63, "formato legacy: nivel en byte 6")
         dms[6] = 0x15; dms[7] = 0x19; dms[11] = 63
         check(DarmosharkDriver.parse(dms)?.percent == 63, "formato v2: nivel en byte 11")
+
+        print("Modelos nuevos (more-models)")
+        // Pulsar ReadCIDMID, frame real (HaloBattery): 08 10 00 00 00 03 57 1a e4 00 … e5 → cid 87, mid 26.
+        var cidmid: [UInt8] = [0x10, 0, 0, 0, 0x03, 0x57, 0x1A, 0xE4, 0, 0, 0, 0, 0, 0, 0]
+        cidmid.append(CompxDriver.checksum(cidmid[...]))
+        check(cidmid[15] == 0xE5, "ReadCIDMID: checksum e5 como el frame real")
+        let cidMid = CompxDriver.parseModel([0x08] + cidmid)
+        check(cidMid.map { PulsarModels.name(cid: $0.cid, mid: $0.mid) } == "Pulsar X2N CrazyLight Mini", "cid 87 / mid 26 → X2N CrazyLight Mini")
+        check(PulsarModels.name(cid: 12, mid: 26) == nil, "otro customer id no se nombra")
+        check(CompxDriver.vgn.models[CompxDriver.key(0x391D, 0x1A30)] == "VGN Dragonfly F2 Turbo", "VGN 391D:1A30")
+        check(CompxDriver.vxe.models[CompxDriver.key(0x373B, 0x11D9)] == "ATK A9 Ultimate", "ATK 373B:11D9")
+        check(CompxDriver.others.models[CompxDriver.key(0x35BB, 0xD3FA)] != nil
+              && CompxDriver.others.models[CompxDriver.key(0x1B1C, 0x2B2A)] != nil, "HECATE y Corsair Sabre v2 Pro")
+        check(!CompxDriver.generic.matches(vendorID: 0x3554, productID: 0xFA09, usagePage: 0xFF02, usage: 2),
+              "teclado Compx / AULA F75 3554:FA09 excluido")
+        let aula = HIDDeviceInfo(vendorID: 0x3554, productID: 0xFB40, usagePage: 0xFF02, usage: 2, maxOutputReportSize: 20)
+        check(!CompxDriver.generic.matches(aula), "3554:FB40 con reports de 20 bytes (AULA) no es Compx")
+        let sonix = PulsarSonixDriver.makeRequest()
+        check(Array(sonix[0...3]) == [0, 0x08, 0x81, 0x01] && sonix[62] == 0x8A && sonix[63] == 0, "Pulsar X2 V3: 00 08 81 01 … suma 8A 00")
+        var sonixReply = [UInt8](repeating: 0, count: 64); sonixReply[1...3] = [0x08, 0x81, 0x01]; sonixReply[6] = 77
+        check(PulsarSonixDriver.parse(sonixReply) == 77, "Pulsar X2 V3: nivel en el byte 6")
+        check(SinowealthDriver.parse([0, 0xA1, 0, 2, 2, 0, 0x83, 0, 0x59]) == BatteryReading(percent: 89, charging: false),
+              "Hitscan Hyperlight X: 00 a1 00 02 02 00 83 00 59 → 89 %")
+        check(SinowealthDriver.parse([0xA1, 0, 2, 2, 0, 0x83, 64, 1], swappable: true) == BatteryReading(percent: 64, charging: true),
+              "Attack Shark R6: orden <nivel> <carga>")
+        check(SinowealthDriver.parse([0xA1, 0, 2, 2, 0, 0x83, 0, 64], swappable: true)?.percent == 64, "Attack Shark R6: orden <carga> <nivel>")
+        check(SinowealthDriver.attackSharkUltra.models[0x0047] == "Attack Shark R5 Ultra", "373E:0047 → R5 Ultra")
+        var m3 = [UInt8](repeating: 0, count: 64); m3[0...6] = [0x41, 0, 0x8C, 0x01, 0, 0x01, 58]
+        check(DarmosharkDriver.parse(m3) == BatteryReading(percent: 58, charging: true), "Darmoshark M3 PRO: 8C 01 00 01 3A → 58 % cargando")
+        check(NinjutsoDriver.levelOK(0, asksOnline: true) && !NinjutsoDriver.levelOK(0, asksOnline: false), "Ten admite 0 %, Sora V3 no")
+        var sora = [UInt8](repeating: 0, count: 32); sora[0] = 5; sora[1] = 0x15; sora[9] = 0; sora[12] = 1
+        check(NinjutsoSoraV2Driver.parse(sora, cable: false)?.percent == 100, "Sora V2: nivel 0 = 100 %")
+        sora[9] = 40; sora[12] = 0
+        check(NinjutsoSoraV2Driver.parse(sora, cable: false) == nil && NinjutsoSoraV2Driver.parse(sora, cable: true)?.percent == 40,
+              "Sora V2: en línea 0 = dormido por receptor, válido por cable")
+        check(HyperXDriver.parseDart([0x51, 0, 0, 0x03, 66, 1]) == BatteryReading(percent: 66, charging: true), "Pulsefire Dart: 51 00 00 03 42 01")
+        check(HyperXDriver.models[HyperXDriver.key(0x03F0, 0x0DA0)]?.name == "HyperX Pulsefire Haste 2 Mini", "03F0:0DA0 → Haste 2 Mini")
+        let aj139 = AjazzAJ139Driver.makeRequest()
+        check(Array(aj139[0...4]) == [0x55, 0x30, 0xA5, 0x2E, 0x2E], "AJ139: 55 30 A5 2E 2E (PROTOCOL.md)")
+        var aj139Reply = [UInt8](repeating: 0, count: 64); aj139Reply[0...1] = [0xAA, 0x30]; aj139Reply[8] = 91; aj139Reply[9] = 1
+        check(AjazzAJ139Driver.parse(aj139Reply) == BatteryReading(percent: 91, charging: true), "AJ139: AA 30 … 5B 01")
+        check(AjazzAJ139Driver.parse([0xAA, 0xFA, 0, 0, 0, 0, 0, 0, 50, 0]) == nil, "AJ139: AA FA espontáneo ignorado")
+        var aj200 = [UInt8](repeating: 0, count: 128); aj200[0...3] = [0x0A, 0x13, 55, 0x00]; aj200[18] = 64; aj200[20] = 1
+        check(AjazzAJ200Driver.parse(aj200) == BatteryReading(percent: 64, charging: false), "AJ200P: 0A 13 37 00 … 64 % inalámbrico")
+        aj200[17] = 1; aj200[20] = 0
+        check(AjazzAJ200Driver.parse(aj200)?.charging == true, "AJ200P: por cable y cargando")
+        aj200[3] = 1
+        check(AjazzAJ200Driver.parse(aj200) == nil, "AJ200P: estado de error rechazado")
+        check(AjazzXctechDriver().modelName(for: HIDDeviceInfo(vendorID: 0x248A, productID: 0x5D2E, usagePage: 0xFF00, usage: 1))
+              == "AJAZZ AJ179 V2 MAX", "248A:5D2E → AJ179 V2 MAX por cable")
+        var asus = [UInt8](repeating: 0, count: 64); asus[0...1] = [0x12, 0x07]; asus[4] = 3
+        check(AsusRogDriver.parse(asus, steps: true)?.percent == 75, "ASUS: modelos por pasos, 3 → 75 %")
+        asus[4] = 0
+        check(AsusRogDriver.parse(asus, steps: false) == nil, "ASUS: 0 sin cargar = en reposo")
+        check(AsusRogDriver.isError([0xFF, 0xAA, 0]) && AsusRogDriver.isError([0, 0xFF, 0xAA]), "ASUS: FF AA = comando desconocido")
+        var cm = [UInt8](repeating: 0, count: 16); cm[0...2] = [0x47, 0x81, 0x70]; cm[10] = 45; cm[11] = 0
+        check(CoolerMasterDriver.parse(cm) == BatteryReading(percent: 45, charging: false, deviceName: "Cooler Master MM731"), "MM731: 47 81 70 … 2D 00")
+        let cherry = CherryDriver.makeRequest()
+        check(Array(cherry[0...7]) == [0x04, 0x72, 0x00, 0x1A, 0x03, 0, 0, 0x55], "CHERRY: 04 72 00 1A 03 00 00 55 (suma de 3…63)")
+        var ml7 = [UInt8](repeating: 0, count: 21); ml7[0...1] = [0x51, 0x06]; ml7[4...7] = [0x8A, 0x24, 0x4E, 0xFF]
+        ml7[10] = 0x09; ml7[11] = 70
+        check(MachenikeDriver.parse(ml7, cable: false)?.reading == BatteryReading(percent: 70, charging: false), "Machenike L7: receptor conectado 70 %")
+        ml7[10] = 0x01
+        check(MachenikeDriver.parse(ml7, cable: false)?.connected == false, "Machenike L7: receptor sin mouse")
+        var versa = [UInt8](repeating: 0, count: 64); versa[6] = 0x05; versa[8] = 83; versa[9] = 0x02
+        check(MSIDriver.parseVersaPro(versa) == BatteryReading(percent: 83, charging: false), "MSI VERSA PRO: 05 … 53 02")
+        var gm31 = [UInt8](repeating: 0, count: 64); gm31[0...1] = [0x0F, 0x20]; gm31[14] = 0x80 | 60
+        check(MSIDriver.parseQuery(gm31) == BatteryReading(percent: 60, charging: true), "MSI GM31: byte 14 = BC → 60 % cargando")
+
+        print("Registro: ids únicos y sin PIDs solapados")
+        let ids = DriverRegistry.all.map(\.id)
+        check(Set(ids).count == ids.count, "ids de driver únicos (\(ids.count))")
+        let (overlaps, covered) = registryOverlaps()
+        check(covered > 300, "el recorrido encuentra los PIDs de los drivers (\(covered) VID:PID)")
+        check(overlaps.isEmpty, "ninguna colección VID:PID la reclaman dos drivers específicos"
+              + (overlaps.isEmpty ? "" : ": " + overlaps.prefix(12).joined(separator: "; ")))
 
         print("Medir DPI")
         let dpi = DPIMath.dpi(counts: 3150, distance: 10, unit: .centimeters)
