@@ -7,7 +7,10 @@ import Foundation
 /// - Batería: clase `0x07`, comando `0x80` → `args[1]` (0…255) escalado a %.
 /// - Carga: clase `0x07`, comando `0x84` → `args[1] == 1`.
 /// - `crc` = XOR de los bytes 2…87. Respuesta correcta: `status == 0x02`.
-/// - Transaction ID: `0x1F` en inalámbricos recientes, `0xFF` / `0x3F` en otros; se prueban todos.
+/// - Transaction ID: `0x1F` en inalámbricos recientes (Viper V2/V3 Pro, DeathAdder V3 Pro, Basilisk V3 Pro,
+///   Naga V2 Pro, Cobra Pro…), `0x3F` (Viper Ultimate, DeathAdder V2 Pro…), `0xFF` en los antiguos y
+///   `0x80` en el Mamba Wireless (openrazer `razermouse_driver.c`, solo los datos); se prueban todos.
+/// - Cubre cualquier PID `1532:*` con un feature report de 90 bytes, incluidos los dongles HyperSpeed.
 struct RazerDriver: BatteryDriver {
     let id = "razer"
     let displayName = "Razer"
@@ -15,7 +18,7 @@ struct RazerDriver: BatteryDriver {
     let status = DriverStatus.experimental
 
     static let reportLength = 90
-    static let transactionIDs: [UInt8] = [0x1F, 0xFF, 0x3F]
+    static let transactionIDs: [UInt8] = [0x1F, 0x3F, 0xFF, 0x80]
 
     func matches(_ info: HIDDeviceInfo) -> Bool {
         info.vendorID == 0x1532 && info.isMouse && info.maxFeatureReportSize >= Self.reportLength
