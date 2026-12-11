@@ -2,7 +2,7 @@ name: Windows (beta)
 
 on:
   push:
-    branches: [main, windows-beta, windows-installer, "release/**"]
+    branches: [main, windows-beta, "release/**"]
     tags: ["v*"]
     paths-ignore: ["Sources/**", "Tests/**", "Resources/**"]
   pull_request:

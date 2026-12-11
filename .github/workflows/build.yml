@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, windows-installer, "release/**"]
+    branches: [main, "release/**"]
     tags: ["v*"]
   pull_request:
 
