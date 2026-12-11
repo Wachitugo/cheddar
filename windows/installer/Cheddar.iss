@@ -1,8 +1,8 @@
 ; Cheddar for Windows: installer (Inno Setup 6.5+).
 ;
 ; Build (after `dotnet publish` into dist\win-x64 or dist\win-arm64):
-;   ISCC.exe /DMyAppVersion=1.3.0 /DMyArch=x64   windows\installer\Cheddar.iss
-;   ISCC.exe /DMyAppVersion=1.3.0 /DMyArch=arm64 windows\installer\Cheddar.iss
+;   ISCC.exe /DMyAppVersion=1.3.1 /DMyArch=x64   windows\installer\Cheddar.iss
+;   ISCC.exe /DMyAppVersion=1.3.1 /DMyArch=arm64 windows\installer\Cheddar.iss
 ;
 ; Per-user install, no administrator rights: %LOCALAPPDATA%\Programs\Cheddar.
 

@@ -607,7 +607,7 @@ internal sealed class MainForm : Form
                 MakeToggle(s.TaskbarWidget, v => Change(() => s.TaskbarWidget = v))),
             new SettingRow(_theme, L.T("Widget position"),
                 startAvailable ? L.T("If there's no free space, the widget hides instead of covering other buttons.")
-                    : L.T("\u201CStart of the taskbar\u201D needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons."),
+                    : L.T("“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons."),
                 widgetPosition)));
 
         // Low battery
