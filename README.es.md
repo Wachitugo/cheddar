@@ -42,6 +42,7 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 - [Windows (beta)](#windows-beta)
 - [Instalación](#instalación)
 - [Uso](#uso)
+- [Animación de inicio](#animación-de-inicio)
 - [Preferencias](#preferencias)
 - [Idiomas](#idiomas)
 - [Actualizaciones](#actualizaciones)
@@ -54,6 +55,7 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Roadmap](#roadmap)
 - [Contribuir](#contribuir)
+- [Testers de la comunidad](#testers-de-la-comunidad)
 - [Créditos](#créditos)
 - [💖 Apoya el proyecto](#-apoya-el-proyecto)
 - [Licencia](#licencia)
@@ -97,7 +99,8 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 | AJAZZ | AJ199 4K, AJ179 V2 (receptor Compx) | `3554:F567`, `F514` | 🧪 | Wireless-Device-Battery-Monitor (hechos) |
 | Rongyuan / ROYUAN | Receptores 2.4G de la familia Rongyuan (Akko, MonsGeek, Epomaker, Dareu, Attack Shark R3…) ² | 88 PIDs de `3151`, `0C45`, `05AC`… | 🧪 | BatteryTray |
 | **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6, G3 (receptor Xenta; también por cable) | `1D57:FA60`, `FA62`, `FA65`; cable `FA55`, `2155` | 🧪 | Attack-Shark-Battery-KDE, attackshark-battery-windows, BatteryTray |
-| Attack Shark | **Serie X8**: X8 SE, X8 Plus, X8 Pro (receptor Xenta / 8K; X8 Pro por cable) | `1D57:FA60`, `FA62`, `FA65`; cable `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **Serie X8**: X8 SE, X8 Pro (receptor Xenta / 8K; X8 Pro por cable) | `1D57:FA60`, `FA62`, `FA65`; cable `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **X8 Plus** (receptor Xenta, código de modelo `06`) | `1D57:FA60` | ✅ | verificado por [@FCollante](https://github.com/FCollante) ([#1](https://github.com/Wachitugo/cheddar/issues/1)) |
 | Attack Shark | **X8 Ultra / R11 Ultra** (receptor Compx 8K compartido / cable) | `3554:FB44`, `3554:FB43` | 🧪 | rescue-whale, HaloBattery |
 | Attack Shark | R5 Ultra, R6, R8, M5 Ultra (Sinowealth) | `373E:0046`, `0047`, `0021`, `0022`, `003A`, `003B`, `0050`, `0051` | 🧪 | HaloBattery, attack-shark-r6-cli (hechos) |
 | **Logitech** | Receptores Lightspeed (`C539`, `C53A`, `C53D`, `C53F`, `C541`, `C545`, `C547`, `C54D`), Unifying (`C52B`, `C532`), Nano (`C52F`, `C534`, `C531`…), Bolt (`C548`) y PRO X3 (`C54F`, `C0A9`): G Pro X Superlight 1/2, G502 X, G305, G703/G903, MX Master 3/3S, MX Anywhere… | `046D:*` | 🧪 | Solaar (hechos), HaloBattery |
@@ -247,6 +250,12 @@ Abre la app: aparece un mouse con el porcentaje en la barra de menú. Al hacer c
 - **Salir de Cheddar** (⌘Q).
 
 La batería se lee al abrir la app, al abrir el menú, al despertar la Mac y cada intervalo que elijas.
+
+## Animación de inicio
+
+<p align="center"><img src="docs/images/splash.gif" alt="Animación de inicio de Cheddar" width="320"></p>
+
+Al abrir Cheddar (macOS y Windows), el ícono se llena de queso mientras termina la primera lectura de batería (1–2 s). Un clic o <kbd>Esc</kbd> la salta, no aparece cuando Cheddar arranca con el sistema, respeta **Reducir movimiento** y se puede desactivar en **Preferencias → General**.
 
 ## Preferencias
 
@@ -474,6 +483,16 @@ cheddar/
 - Lee la [guía de contribución](CONTRIBUTING.es.md) y el [Código de conducta](CODE_OF_CONDUCT.es.md).
 - Para agregar una marca, sigue [docs/ADDING_A_DRIVER.es.md](docs/ADDING_A_DRIVER.es.md).
 - Para reportar un problema de seguridad, consulta [SECURITY.md](SECURITY.md) (tiene una nota en español).
+
+## Testers de la comunidad
+
+Gracias a quienes probaron Cheddar en su propio hardware y convirtieron un driver 🧪 en ✅:
+
+| Tester | Dispositivo | Plataforma | Reporte |
+|---|---|---|---|
+| [@FCollante](https://github.com/FCollante) | Attack Shark X8 Plus (receptor Xenta `1D57:FA60`) | macOS | [#1](https://github.com/Wachitugo/cheddar/issues/1) |
+
+¿Tienes un mouse 🧪? [Ayuda a verificarlo](#ayuda-a-verificar-tu-mouse) y tu nombre aparecerá aquí.
 
 ## Créditos
 

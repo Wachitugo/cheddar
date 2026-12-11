@@ -42,6 +42,7 @@ Os fabricantes de mouses gamer (AJAZZ, Attack Shark, Razer…) quase nunca lanç
 - [Windows (beta)](#windows-beta)
 - [Instalação](#instalação)
 - [Uso](#uso)
+- [Animação de abertura](#animação-de-abertura)
 - [Preferências](#preferências)
 - [Idiomas](#idiomas)
 - [Atualizações](#atualizações)
@@ -53,6 +54,7 @@ Os fabricantes de mouses gamer (AJAZZ, Attack Shark, Razer…) quase nunca lanç
 - [Solução de problemas](#solução-de-problemas)
 - [Roadmap](#roadmap)
 - [Contribuir](#contribuir)
+- [Testadores da comunidade](#testadores-da-comunidade)
 - [Créditos](#créditos)
 - [💖 Apoie o projeto](#-apoie-o-projeto)
 - [Licença](#licença)
@@ -96,7 +98,8 @@ Os fabricantes de mouses gamer (AJAZZ, Attack Shark, Razer…) quase nunca lanç
 | AJAZZ | AJ199 4K, AJ179 V2 (receptor Compx) | `3554:F567`, `F514` | 🧪 | Wireless-Device-Battery-Monitor (apenas fatos) |
 | Rongyuan / ROYUAN | Receptores 2.4G da família Rongyuan (Akko, MonsGeek, Epomaker, Dareu, Attack Shark R3…) ² | 88 PIDs de `3151`, `0C45`, `05AC`… | 🧪 | BatteryTray |
 | **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6, G3 (receptor Xenta; também com cabo) | `1D57:FA60`, `FA62`, `FA65`; cabo `FA55`, `2155` | 🧪 | Attack-Shark-Battery-KDE, attackshark-battery-windows, BatteryTray |
-| Attack Shark | **Série X8**: X8 SE, X8 Plus, X8 Pro (receptor Xenta / 8K; X8 Pro com cabo) | `1D57:FA60`, `FA62`, `FA65`; cabo `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **Série X8**: X8 SE, X8 Pro (receptor Xenta / 8K; X8 Pro com cabo) | `1D57:FA60`, `FA62`, `FA65`; cabo `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **X8 Plus** (receptor Xenta, código de modelo `06`) | `1D57:FA60` | ✅ | verificado por [@FCollante](https://github.com/FCollante) ([#1](https://github.com/Wachitugo/cheddar/issues/1)) |
 | Attack Shark | **X8 Ultra / R11 Ultra** (receptor Compx 8K compartilhado / cabo) | `3554:FB44`, `3554:FB43` | 🧪 | rescue-whale, HaloBattery |
 | Attack Shark | R5 Ultra, R6, R8, M5 Ultra (Sinowealth) | `373E:0046`, `0047`, `0021`, `0022`, `003A`, `003B`, `0050`, `0051` | 🧪 | HaloBattery, attack-shark-r6-cli (apenas fatos) |
 | **Logitech** | Receptores Lightspeed (`C539`, `C53A`, `C53D`, `C53F`, `C541`, `C545`, `C547`, `C54D`), Unifying (`C52B`, `C532`), Nano (`C52F`, `C534`, `C531`…), Bolt (`C548`) e PRO X3 (`C54F`, `C0A9`): G Pro X Superlight 1/2, G502 X, G305, G703/G903, MX Master 3/3S, MX Anywhere… | `046D:*` | 🧪 | Solaar (apenas fatos), HaloBattery |
@@ -246,6 +249,12 @@ Abra o app: um mouse com a porcentagem aparece na barra de menus. Ao clicar, abr
 - **Sair do Cheddar** (⌘Q).
 
 A bateria é lida ao abrir o app, ao abrir o menu, quando o Mac desperta e no intervalo que você escolher.
+
+## Animação de abertura
+
+<p align="center"><img src="docs/images/splash.gif" alt="Animação de abertura do Cheddar" width="320"></p>
+
+Ao abrir o Cheddar (macOS e Windows), o ícone se enche de queijo enquanto termina a primeira leitura de bateria (1–2 s). Um clique ou <kbd>Esc</kbd> pula a animação, ela não aparece quando o Cheddar inicia com o sistema, respeita **Reduzir movimento** e pode ser desativada em **Preferências → Geral**.
 
 ## Preferências
 
@@ -445,6 +454,16 @@ Contribuições são bem-vindas, principalmente **drivers novos**, **verificaç�
 - Leia o [guia de contribuição](CONTRIBUTING.pt-BR.md) e o [Código de Conduta](CODE_OF_CONDUCT.md).
 - Para adicionar uma marca, siga o [docs/ADDING_A_DRIVER.pt-BR.md](docs/ADDING_A_DRIVER.pt-BR.md).
 - Para relatar um problema de segurança, consulte o [SECURITY.md](SECURITY.md).
+
+## Testadores da comunidade
+
+Obrigado a quem testou o Cheddar no próprio hardware e transformou um driver 🧪 em ✅:
+
+| Testador | Dispositivo | Plataforma | Relato |
+|---|---|---|---|
+| [@FCollante](https://github.com/FCollante) | Attack Shark X8 Plus (receptor Xenta `1D57:FA60`) | macOS | [#1](https://github.com/Wachitugo/cheddar/issues/1) |
+
+Tem um mouse 🧪? [Ajude a verificá-lo](#ajude-a-verificar-seu-mouse) e seu nome aparecerá aqui.
 
 ## Créditos
 

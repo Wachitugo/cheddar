@@ -15,7 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - 🧪 **Main window on Windows**: Cheddar is now an app with a window instead of living only in the tray menu. Sections: **Devices** (a card per mouse with battery, level bar, charging state and last reading), **Tools** (Measure DPI and polling rate), **Mouse configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme, remembers its size and position, and closing it keeps Cheddar in the tray (or exits, as you prefer). Opening Cheddar again brings the window to the front; when it starts with Windows it stays in the tray. The tray menu is now short: Open Cheddar, Refresh now and Exit.
 - **Animated startup screen** (Windows and macOS): the Cheddar icon fills with cheese while the first battery reading finishes (1–2 s). Click or Esc skips it, it isn't shown when Cheddar starts with the system, it respects reduced motion, and it can be turned off in **Preferences → General**.
 
+- ✅ **Attack Shark X8 Plus verified** on real hardware by [@FCollante](https://github.com/FCollante) ([#1](https://github.com/Wachitugo/cheddar/issues/1)). Verification is now per model: the Attack Shark driver stays experimental, but a reading from an X8 Plus on the `1D57:FA60` receiver is shown as **Verified** (macOS and Windows).
+- README: **Launch animation** section and a **Community testers** section.
+
 ### Changed
+- The identified model name is shown first, in the menu, Preferences, tooltips, notifications and `--print`: `[Verified] Attack Shark X8 Plus (Attack Shark, 1D57:FA60): 100% · receiver: 2.4G Wireless Device` instead of the receiver's name.
+- Windows: the Attack Shark driver now has the same receivers (`FA62`, the `FF00:0001` collection of `FA65`), wired PIDs, `43` frames and model table as macOS.
 - On Windows, the update notice offers the installer to installed copies and the zip to portable copies (and the ARM64 file on ARM PCs).
 - README: Windows download button points to the installer, and a new step for the macOS permission prompt (`tccutil reset`) when toggling the switch doesn't help.
 - macOS: version bump only; no functional changes besides the startup screen.

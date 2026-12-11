@@ -42,6 +42,7 @@
 - [Windows（测试版）](#windows测试版)
 - [安装](#安装)
 - [使用](#使用)
+- [启动动画](#启动动画)
 - [偏好设置](#偏好设置)
 - [语言](#语言)
 - [更新](#更新)
@@ -53,6 +54,7 @@
 - [常见问题](#常见问题)
 - [路线图](#路线图)
 - [参与贡献](#参与贡献)
+- [社区测试者](#社区测试者)
 - [致谢](#致谢)
 - [💖 支持本项目](#-支持本项目)
 - [许可证](#许可证)
@@ -96,7 +98,8 @@
 | AJAZZ | AJ199 4K, AJ179 V2（Compx 接收器） | `3554:F567`, `F514` | 🧪 | Wireless-Device-Battery-Monitor（仅事实） |
 | Rongyuan / ROYUAN | Rongyuan 家族 2.4G 接收器 (Akko, MonsGeek, Epomaker, Dareu, Attack Shark R3…) ² | 88 个 PID，来自 `3151`, `0C45`, `05AC`… | 🧪 | BatteryTray |
 | **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6, G3（Xenta 接收器；也支持有线） | `1D57:FA60`, `FA62`, `FA65`；有线 `FA55`, `2155` | 🧪 | Attack-Shark-Battery-KDE, attackshark-battery-windows, BatteryTray |
-| Attack Shark | **X8 系列**： X8 SE, X8 Plus, X8 Pro（Xenta / 8K 接收器；X8 Pro 有线） | `1D57:FA60`, `FA62`, `FA65`；有线 `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **X8 系列**： X8 SE, X8 Pro（Xenta / 8K 接收器；X8 Pro 有线） | `1D57:FA60`, `FA62`, `FA65`；有线 `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **X8 Plus**（Xenta 接收器，型号代码 `06`） | `1D57:FA60` | ✅ | 由 [@FCollante](https://github.com/FCollante) 验证（[#1](https://github.com/Wachitugo/cheddar/issues/1)） |
 | Attack Shark | **X8 Ultra / R11 Ultra**（共用 Compx 8K 接收器 / 有线） | `3554:FB44`, `3554:FB43` | 🧪 | rescue-whale, HaloBattery |
 | Attack Shark | R5 Ultra, R6, R8, M5 Ultra (Sinowealth) | `373E:0046`, `0047`, `0021`, `0022`, `003A`, `003B`, `0050`, `0051` | 🧪 | HaloBattery, attack-shark-r6-cli（仅事实） |
 | **Logitech** | Lightspeed 接收器 (`C539`, `C53A`, `C53D`, `C53F`, `C541`, `C545`, `C547`, `C54D`), Unifying (`C52B`, `C532`), Nano (`C52F`, `C534`, `C531`…), Bolt (`C548`) 和 PRO X3 (`C54F`, `C0A9`)： G Pro X Superlight 1/2, G502 X, G305, G703/G903, MX Master 3/3S, MX Anywhere… | `046D:*` | 🧪 | Solaar（仅事实）, HaloBattery |
@@ -246,6 +249,12 @@ make install      # 编译、复制到 /Applications 并打开
 - **退出 Cheddar**（⌘Q）。
 
 应用会在启动时、打开菜单时、Mac 唤醒时以及按你设定的间隔读取电量。
+
+## 启动动画
+
+<p align="center"><img src="docs/images/splash.gif" alt="Cheddar 启动动画" width="320"></p>
+
+打开 Cheddar 时（macOS 和 Windows），图标会在首次电量读取完成期间（1–2 秒）被奶酪填满。点击或按 <kbd>Esc</kbd> 可跳过；随系统启动时不会显示；遵循**减弱动态效果**设置；也可以在**偏好设置 → 通用**中关闭。
 
 ## 偏好设置
 
@@ -445,6 +454,16 @@ tccutil reset Accessibility io.github.wachitugo.cheddar   # 辅助功能
 - 请阅读[贡献指南](CONTRIBUTING.zh-CN.md)和[行为准则](CODE_OF_CONDUCT.md)。
 - 要添加新品牌，请参阅 [docs/ADDING_A_DRIVER.zh-CN.md](docs/ADDING_A_DRIVER.zh-CN.md)。
 - 要报告安全问题，请参阅 [SECURITY.md](SECURITY.md)。
+
+## 社区测试者
+
+感谢在自己的硬件上测试 Cheddar、把 🧪 驱动变成 ✅ 的朋友：
+
+| 测试者 | 设备 | 平台 | 报告 |
+|---|---|---|---|
+| [@FCollante](https://github.com/FCollante) | Attack Shark X8 Plus（Xenta 接收器 `1D57:FA60`） | macOS | [#1](https://github.com/Wachitugo/cheddar/issues/1) |
+
+你有 🧪 鼠标吗？欢迎帮忙验证，你的名字也会出现在这里。
 
 ## 致谢
 
