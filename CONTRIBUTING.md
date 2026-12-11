@@ -142,3 +142,15 @@ Con eso se puede implementar el ajuste cumpliendo la [regla de seguridad](#regla
 ---
 
 ¿Dudas? Abre una [discusión](https://github.com/Wachitugo/cheddar/discussions). ¡Gracias por aportar! 🧀
+
+## Firma estable y permisos
+
+macOS guarda los permisos de Privacidad (*Monitoreo de entrada*, *Accesibilidad*) asociados a la **firma** de la app. Con firma *ad-hoc* (`codesign --sign -`), cada compilación tiene una firma distinta y macOS la trata como otra app: los permisos se pierden en cada versión.
+
+Para evitarlo, Cheddar se puede firmar con un certificado **autofirmado** estable, "Cheddar Self-Signed":
+
+- `scripts/make-signing-cert.sh` genera el certificado (`signing/`, ignorado por git) e indica cómo guardarlo como secretos de GitHub (`MACOS_CERT_P12`, `MACOS_CERT_PASSWORD`).
+- La CI lo importa en un llavero temporal y firma con él cuando los secretos existen; si no, firma *ad-hoc*.
+- En local, `scripts/sign.sh` (que usan `make build`, `make dist` y `make dmg`) usa la identidad de `CODESIGN_IDENTITY` o, si existe en tu llavero, "Cheddar Self-Signed". `CODESIGN_IDENTITY=-` fuerza ad-hoc.
+
+No reemplaza a un Developer ID de Apple: Gatekeeper sigue pidiendo **Abrir** la primera vez. Solo mantiene la identidad de la app estable entre versiones.

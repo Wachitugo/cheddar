@@ -1,0 +1,15 @@
+"perm.input.title" = "需要“输入监控”权限";
+"perm.input.message" = "为了读取传感器的原始移动数据，macOS 需要此权限。Cheddar 仅在测量时使用，不会记录按键，也不会保存任何内容。";
+"perm.input.pane" = "输入监控";
+"perm.ax.title" = "需要“辅助功能”权限";
+"perm.ax.message" = "要更改按键和滚轮的功能，macOS 需要此权限。Cheddar 只拦截额外按键的点击和滚轮滚动，不会读取键盘。";
+"perm.ax.pane" = "辅助功能";
+"perm.allow" = "允许";
+"perm.openSettings" = "打开系统设置";
+"perm.steps.header %@" = "在“系统设置”→“隐私与安全性”→“%@”中：";
+"perm.steps.1" = "1. 在列表中打开 Cheddar。";
+"perm.steps.2" = "2. 如果列表中没有，点按 + 并在“应用程序”中选择 Cheddar（或从访达中拖入）。";
+"perm.steps.3" = "3. 如果已经打开，用 − 移除后重新添加（更新后会出现这种情况）。";
+"perm.steps.4" = "macOS 可能会要求重新启动 Cheddar 才能生效。";
+"perm.showInFinder" = "在访达中显示 Cheddar";
+"perm.relaunch" = "重新启动 Cheddar";

@@ -1,0 +1,15 @@
+"perm.input.title" = "“Input Monitoring” permission required";
+"perm.input.message" = "To read raw sensor movement, macOS requires this permission. Cheddar only uses it while measuring and never records keys or stores anything.";
+"perm.input.pane" = "Input Monitoring";
+"perm.ax.title" = "“Accessibility” permission required";
+"perm.ax.message" = "To change what the buttons and wheel do, macOS requires this permission. Cheddar only intercepts extra-button clicks and wheel scrolling; it never reads the keyboard.";
+"perm.ax.pane" = "Accessibility";
+"perm.allow" = "Allow";
+"perm.openSettings" = "Open System Settings";
+"perm.steps.header %@" = "In System Settings → Privacy & Security → %@:";
+"perm.steps.1" = "1. Turn on Cheddar in the list.";
+"perm.steps.2" = "2. If it isn't listed, click + and choose Cheddar in Applications (or drag it from Finder).";
+"perm.steps.3" = "3. If it was already on, remove it with − and add it again (this happens after updating).";
+"perm.steps.4" = "macOS may ask you to restart Cheddar for the change to apply.";
+"perm.showInFinder" = "Show Cheddar in Finder";
+"perm.relaunch" = "Restart Cheddar";

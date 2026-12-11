@@ -37,7 +37,7 @@ release: dist dmg ## Genera el zip y el DMG con nombres estables para Releases
 dist: build ## Genera dist/Cheddar-macOS.zip para publicar en Releases
 	@mkdir -p dist
 	@rm -f $(ZIP)
-	@codesign --force --deep --sign - $(APP) >/dev/null 2>&1
+	@./scripts/sign.sh $(APP) >/dev/null
 	@ditto -c -k --sequesterRsrc --keepParent $(APP) $(ZIP)
 	@echo "✓ $(ZIP)"
 

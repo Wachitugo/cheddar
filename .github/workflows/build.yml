@@ -18,6 +18,26 @@ jobs:
       - name: Versión de Swift
         run: swiftc --version
 
+      - name: Importar certificado de firma (si está configurado)
+        # Con el secreto MACOS_CERT_P12 la app se firma siempre con "Cheddar Self-Signed", así
+        # macOS conserva los permisos de Privacidad entre versiones. Sin él, firma ad-hoc.
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          if [ -z "$MACOS_CERT_P12" ]; then echo "Sin certificado: firma ad-hoc"; exit 0; fi
+          KEYCHAIN="$RUNNER_TEMP/cheddar.keychain-db"
+          KC_PASS="$(openssl rand -base64 24)"
+          echo "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KC_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KC_PASS" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KC_PASS" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/cert.p12"
+          echo "CODESIGN_IDENTITY=Cheddar Self-Signed" >> "$GITHUB_ENV"
+
       - name: Compilar
         run: make build
 

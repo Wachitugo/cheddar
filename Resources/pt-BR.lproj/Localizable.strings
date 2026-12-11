@@ -1,0 +1,15 @@
+"perm.input.title" = "Permissão “Monitoramento de Entrada” necessária";
+"perm.input.message" = "Para ler o movimento bruto do sensor, o macOS exige esta permissão. O Cheddar só a usa durante a medição e não registra teclas nem guarda nada.";
+"perm.input.pane" = "Monitoramento de Entrada";
+"perm.ax.title" = "Permissão “Acessibilidade” necessária";
+"perm.ax.message" = "Para mudar o que os botões e a roda fazem, o macOS exige esta permissão. O Cheddar só intercepta cliques dos botões extras e a rolagem da roda; nunca lê o teclado.";
+"perm.ax.pane" = "Acessibilidade";
+"perm.allow" = "Permitir";
+"perm.openSettings" = "Abrir Ajustes do Sistema";
+"perm.steps.header %@" = "Em Ajustes do Sistema → Privacidade e Segurança → %@:";
+"perm.steps.1" = "1. Ative o Cheddar na lista.";
+"perm.steps.2" = "2. Se não aparecer, clique em + e escolha o Cheddar em Aplicativos (ou arraste-o do Finder).";
+"perm.steps.3" = "3. Se já estava ativado, remova-o com − e adicione-o de novo (acontece após atualizar).";
+"perm.steps.4" = "O macOS pode pedir para reiniciar o Cheddar para aplicar a mudança.";
+"perm.showInFinder" = "Mostrar o Cheddar no Finder";
+"perm.relaunch" = "Reiniciar o Cheddar";

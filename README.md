@@ -367,6 +367,19 @@ Es Gatekeeper, porque la app no está notarizada por Apple. Ejecuta `xattr -dr c
 </details>
 
 <details>
+<summary><b>El botón «Permitir» no hace nada / perdí los permisos tras actualizar</b></summary>
+
+macOS muestra el aviso de un permiso **una sola vez**. Si ya respondiste antes, o si la app cambió de firma (pasa al actualizar una versión con firma *ad-hoc*), el botón no muestra nada. Cheddar abre entonces **Ajustes del Sistema** y te muestra los pasos:
+
+1. Ve a **Ajustes del Sistema → Privacidad y seguridad → Monitoreo de entrada** (para Medir DPI/polling) o **Accesibilidad** (para botones y scroll).
+2. Activa **Cheddar** en la lista. Si no aparece, pulsa **+** y elige `Cheddar.app` en Aplicaciones (el botón **Mostrar Cheddar en el Finder** del aviso te la deja a mano para arrastrarla).
+3. Si ya estaba activado, **quítalo con −** y vuelve a añadirlo: la entrada vieja pertenece a la versión anterior.
+4. Si macOS lo pide, pulsa **Reiniciar Cheddar**.
+
+El aviso se actualiza solo al volver a la app. Las versiones publicadas con firma estable conservan los permisos al actualizar (ver [CONTRIBUTING](CONTRIBUTING.md#firma-estable-y-permisos)).
+</details>
+
+<details>
 <summary><b>"Abrir al iniciar sesión" no funciona</b></summary>
 
 Mueve la app a `/Applications` antes de activarlo. Si la mueves después, desactívalo y vuelve a activarlo. También puedes revisarlo en **Ajustes del Sistema → General → Ítems de inicio**.

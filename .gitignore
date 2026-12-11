@@ -13,3 +13,8 @@ windows/**/obj/
 
 # Claude Code (agent worktrees, local settings)
 .claude/
+
+# Certificado de firma local (scripts/make-signing-cert.sh)
+signing/
+*.p12
+*.p12.base64
