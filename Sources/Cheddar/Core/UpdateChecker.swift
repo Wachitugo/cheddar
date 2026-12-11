@@ -178,14 +178,14 @@ final class UpdateChecker: ObservableObject {
                 result = .upToDate // todavía no hay releases publicadas
             } else if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
                 result = .failed(http.statusCode == 403 || http.statusCode == 429
-                                 ? "GitHub limitó las consultas por un rato. Inténtalo más tarde."
-                                 : "GitHub respondió con un error (\(http.statusCode)).")
+                                 ? L("GitHub rate-limited requests for a while. Try again later.")
+                                 : L("GitHub returned an error (%@).", "\(http.statusCode)"))
             } else if let data, let release = try? ReleaseInfo.decode(data) {
                 let skipped = manual ? nil : self.skippedVersion
                 result = UpdateLogic.isUpdate(release, current: self.currentVersion, skipped: skipped)
                     ? .available(release) : .upToDate
             } else {
-                result = .failed("No se pudo leer la respuesta de GitHub.")
+                result = .failed(L("Couldn't read GitHub's response."))
             }
             DispatchQueue.main.async {
                 self.status = result
@@ -213,9 +213,9 @@ final class UpdateChecker: ObservableObject {
     private static func friendly(_ error: Error) -> String {
         let code = (error as? URLError)?.code
         switch code {
-        case .notConnectedToInternet?, .networkConnectionLost?: return "Sin conexión a internet."
-        case .timedOut?: return "GitHub tardó demasiado en responder."
-        default: return "No se pudo conectar con GitHub."
+        case .notConnectedToInternet?, .networkConnectionLost?: return L("No internet connection.")
+        case .timedOut?: return L("GitHub took too long to respond.")
+        default: return L("Couldn't connect to GitHub.")
         }
     }
 

@@ -8,7 +8,9 @@ enum DriverStatus: String {
     /// Implementado a partir de documentación de terceros, sin probar en hardware por este proyecto.
     case experimental
 
-    var title: String { self == .verified ? "Verificado" : "Experimental" }
+    var title: String { self == .verified ? L("Verified") : L("Experimental") }
+    /// Fixed English label for the CLI and issue reports.
+    var cliTitle: String { self == .verified ? "Verified" : "Experimental" }
 }
 
 /// Resultado de una consulta de batería.

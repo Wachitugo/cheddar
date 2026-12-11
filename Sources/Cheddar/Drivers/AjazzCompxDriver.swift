@@ -8,7 +8,7 @@ import Foundation
 /// `rx[6] != 0`, batería en `rx[0x12]`, estado en `rx[0x13]` (1 = cargando).
 struct AjazzCompxDriver: BatteryDriver {
     let id = "ajazz-compx"
-    let displayName = "AJAZZ AJ159 (receptor Compx)"
+    let displayName = "AJAZZ AJ159 (Compx receiver)"
     let brand = "AJAZZ"
     let status = DriverStatus.experimental
 

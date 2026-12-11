@@ -9,8 +9,9 @@ INSTALL  := /Applications/Cheddar.app
 build: ## Compila build/Cheddar.app (universal arm64 + x86_64)
 	@./scripts/build.sh
 
-test: ## Ejecuta las pruebas de los drivers
+test: ## Run driver tests and the localization check
 	@./scripts/test.sh
+	@./scripts/check-localization.sh
 
 run: build ## Compila y abre la app
 	@pkill -x Cheddar || true

@@ -52,7 +52,7 @@ struct LogitechHIDPPDriver: BatteryDriver {
     }
 
     func modelName(for info: HIDDeviceInfo) -> String? {
-        Self.isReceiver(info) ? "Mouse Logitech (receptor \(info.product.isEmpty ? "USB" : info.product))" : nil
+        Self.isReceiver(info) ? "Logitech mouse (receiver \(info.product.isEmpty ? "USB" : info.product))" : nil
     }
 
     static func isReceiver(_ info: HIDDeviceInfo) -> Bool {

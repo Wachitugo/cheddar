@@ -16,7 +16,7 @@ struct KeychronDriver: BatteryDriver {
 
     static let vendorID = 0x3434
     static let models: [Int: String] = [
-        0xD048: "Keychron M5", 0xD028: "Keychron (receptor Ultra-Link 8K)", 0xD026: "Keychron (receptor Link-KM)",
+        0xD048: "Keychron M5", 0xD028: "Keychron (Ultra-Link 8K receiver)", 0xD026: "Keychron (Link-KM receiver)",
     ]
     static let reportLength = 64
 

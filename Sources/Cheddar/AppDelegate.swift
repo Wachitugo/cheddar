@@ -60,9 +60,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         if let release = updates.available {
             let version = release.version?.description ?? release.tagName
-            let update = item("Actualización disponible: v\(version)", symbol: "sparkles", key: "", action: #selector(showUpdateWindow))
+            let update = item(L("Update available: v%@", version), symbol: "sparkles", key: "", action: #selector(showUpdateWindow))
             update.attributedTitle = NSAttributedString(
-                string: "🎉 Actualización disponible: v\(version)",
+                string: L("🎉 Update available: v%@", version),
                 attributes: [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)])
             update.image = nil
             menu.addItem(update)
@@ -70,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if manager.mice.isEmpty {
             menu.addItem(hosted(EmptyStateView()))
-            let help = item("¿Tu mouse no aparece?", symbol: "questionmark.circle", key: "", action: #selector(reportDevice))
+            let help = item(L("Mouse not listed?"), symbol: "questionmark.circle", key: "", action: #selector(reportDevice))
             menu.addItem(help)
         } else {
             for mouse in manager.mice {
@@ -82,12 +82,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
         menu.addItem(.separator())
-        menu.addItem(item("Actualizar ahora", symbol: "arrow.clockwise", key: "r", action: #selector(refresh)))
-        menu.addItem(item("Medir DPI…", symbol: "ruler", key: "d", action: #selector(showMeasureDPI)))
-        menu.addItem(item("Preferencias…", symbol: "gearshape", key: ",", action: #selector(showPreferences)))
-        menu.addItem(item("Buscar actualizaciones…", symbol: "arrow.down.circle", key: "", action: #selector(checkForUpdatesManually)))
+        menu.addItem(item(L("Refresh now"), symbol: "arrow.clockwise", key: "r", action: #selector(refresh)))
+        menu.addItem(item(L("Measure DPI…"), symbol: "ruler", key: "d", action: #selector(showMeasureDPI)))
+        menu.addItem(item(L("Preferences…"), symbol: "gearshape", key: ",", action: #selector(showPreferences)))
+        menu.addItem(item(L("Check for Updates…"), symbol: "arrow.down.circle", key: "", action: #selector(checkForUpdatesManually)))
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Salir", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L("Quit Cheddar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.image = NSImage(systemSymbolName: "xmark.square", accessibilityDescription: nil)
         menu.addItem(quit)
     }
@@ -151,9 +151,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             button.image = StatusIcon.withUpdateBadge(image)
         }
         if let primary {
-            button.toolTip = "\(primary.name): " + (percent.map { "\($0)%" } ?? "sin lectura")
+            button.toolTip = "\(primary.name): " + (percent.map { "\($0)%" } ?? L("no reading"))
         } else {
-            button.toolTip = "Cheddar: no hay mouses compatibles"
+            button.toolTip = L("Cheddar: no supported mice")
         }
     }
 
@@ -163,7 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let window = configurationWindows[mouse.id] ?? {
             let view = ConfigurationView(mouse: mouse, settings: settings, tap: tap, actions: softwareActions)
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = "Configurar \(mouse.name)"
+            window.title = L("Configure %@", mouse.name)
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()
@@ -179,11 +179,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showMeasureDPI() { openMeasureDPI(vidPid: nil) }
 
     private func openMeasureDPI(vidPid: String?) {
-        showMeasureWindow(MeasureDPIView(settings: settings, preselectedVidPid: vidPid), title: "Medir DPI")
+        showMeasureWindow(MeasureDPIView(settings: settings, preselectedVidPid: vidPid), title: L("Measure DPI"))
     }
 
     private func openMeasurePolling(vidPid: String?) {
-        showMeasureWindow(MeasurePollingView(settings: settings, preselectedVidPid: vidPid), title: "Medir polling rate")
+        showMeasureWindow(MeasurePollingView(settings: settings, preselectedVidPid: vidPid), title: L("Measure polling rate"))
     }
 
     /// Crea la ventana cada vez: al cerrarla, la vista se destruye y el monitor HID se cierra.
@@ -271,9 +271,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             switch status {
             case .available: self.showUpdateWindow()
             case .upToDate:
-                self.alert("Estás al día", "Tienes la última versión de Cheddar (v\(self.updates.currentVersion)).")
+                self.alert(L("You're up to date"), L("You have the latest version of Cheddar (v%@).", self.updates.currentVersion))
             case .failed(let message):
-                self.alert("No se pudo buscar actualizaciones", message + " Vuelve a intentarlo más tarde.")
+                self.alert(L("Couldn't check for updates"), message + " " + L("Please try again later."))
             default: break
             }
         }
@@ -294,7 +294,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.updateWindow?.close()
             })
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-        window.title = "Actualización de Cheddar"
+        window.title = L("Cheddar Update")
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.center()
@@ -323,7 +323,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
             }
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = "Preferencias de Cheddar"
+            window.title = L("Cheddar Preferences")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()

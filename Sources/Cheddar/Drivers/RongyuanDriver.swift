@@ -33,12 +33,12 @@ struct RongyuanDriver: BatteryDriver {
     /// Attack Shark R3: el status no dice qué mouse es (ver `modelName`). Conserva el id
     /// histórico para no perder las preferencias guardadas.
     static let verified = RongyuanDriver(
-        id: "ajazz-sonix-8k", displayName: "Receptor 2.4G 8K (Rongyuan)", brand: "AJAZZ / Attack Shark",
+        id: "ajazz-sonix-8k", displayName: "2.4G 8K receiver (Rongyuan)", brand: "AJAZZ / Attack Shark",
         status: .verified, receivers: [key(0x3151, 0x402D)], acceptsAjazz8KName: false)
 
     /// Resto de receptores Rongyuan del web driver (lista de BatteryTray, MIT), sin probar aquí.
     static let others = RongyuanDriver(
-        id: "rongyuan", displayName: "Receptor 2.4G (Rongyuan)", brand: "Rongyuan",
+        id: "rongyuan", displayName: "2.4G receiver (Rongyuan)", brand: "Rongyuan",
         status: .experimental, receivers: receiverKeys.subtracting(verified.receivers), acceptsAjazz8KName: true)
 
     static let all: [RongyuanDriver] = [verified, others]
@@ -89,12 +89,12 @@ struct RongyuanDriver: BatteryDriver {
         case key(0x3151, 0x402D):
             if upper.contains("AJAZZ") { return "AJAZZ AJ159 Pro" }
             if upper.contains("ATTACK SHARK") || brand(of: product).isEmpty { return "Attack Shark R3" }
-            return "\(brand(of: product)) (receptor 2.4G)"
+            return "\(brand(of: product)) (2.4G receiver)"
         case key(0x3151, 0x5007):
             return "AJAZZ AJ159 APEX (base 8K)"
         default:
             let b = brand(of: product)
-            return b.isEmpty ? nil : "\(b) (receptor 2.4G)"
+            return b.isEmpty ? nil : "\(b) (2.4G receiver)"
         }
     }
 

@@ -58,7 +58,7 @@ struct SinowealthDriver: BatteryDriver {
     /// Solo los modelos con "IsNewProtocol" = 1 (misma consulta `…02 02 00 83`); los de
     /// protocolo antiguo (`00 02 8F …`) quedan fuera hasta poder probarlos.
     static let gwolves = SinowealthDriver(displayName: "G-Wolves", brand: "G-Wolves", vendorID: 0x33E4, models: [
-        0x3854: "Mouse G-Wolves (receptor 8K)",
+        0x3854: "G-Wolves mouse (8K receiver)",
         0x5418: "G-Wolves HTS Plus", 0x5419: "G-Wolves HTS Plus", 0x5219: "G-Wolves HTS Plus Pro",
         0x4718: "G-Wolves Lycan", 0x4719: "G-Wolves Lycan", 0x5618: "G-Wolves HTXU", 0x5619: "G-Wolves HTXU",
         0x3619: "G-Wolves Fenrir Pro", 0x3519: "G-Wolves Fenrir Asym", 0x2719: "G-Wolves HTX Mini",

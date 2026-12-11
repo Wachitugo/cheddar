@@ -23,7 +23,7 @@ enum RenderPreviews {
         let menu = MenuMock(cards: cards, settings: settings, now: now)
         save(menu, to: out.appendingPathComponent("menu-preview.png"))
         save(StatusBarMock(), to: out.appendingPathComponent("statusbar-preview.png"))
-        print("✓ Previews en \(out.path)")
+        print("✓ Previews in \(out.path)")
     }
 
     @MainActor
@@ -32,7 +32,7 @@ enum RenderPreviews {
         renderer.scale = 2
         guard let image = renderer.nsImage, let tiff = image.tiffRepresentation,
               let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else {
-            fatalError("No se pudo renderizar \(url.lastPathComponent)")
+            fatalError("Could not render \(url.lastPathComponent)")
         }
         try! png.write(to: url)
     }
@@ -50,10 +50,12 @@ struct MenuMock: View {
                 MenuCardView(model: card, settings: settings, now: now, onConfigure: {})
             }
             divider
-            row("arrow.clockwise", "Actualizar ahora", "⌘R")
-            row("gearshape", "Preferencias…", "⌘,")
+            row("arrow.clockwise", L("Refresh now"), "⌘R")
+            row("ruler", L("Measure DPI…"), "⌘D")
+            row("gearshape", L("Preferences…"), "⌘,")
+            row("arrow.down.circle", L("Check for Updates…"), "")
             divider
-            row("xmark.square", "Salir", "⌘Q")
+            row("xmark.square", L("Quit Cheddar"), "⌘Q")
         }
         .padding(.vertical, 5)
         .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color(white: 0.17)))

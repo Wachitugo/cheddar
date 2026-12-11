@@ -2,7 +2,7 @@ import Foundation
 
 /// BenQ ZOWIE inalámbricos (VID `0x04A5`). Dos protocolos de solo lectura, descritos en
 /// HaloBattery `providers/zowie.py` (MIT), que sigue a zowie-battery-tray (MIT):
-/// - EC-CW (receptor `8006`, cable `8005`): output de 64 bytes sin report ID `a5 03`;
+/// - EC-CW (`8006`, cable `8005` receiver): output de 64 bytes sin report ID `a5 03`;
 ///   la respuesta empieza con milivoltios (LE) y luego el porcentaje. 0 mV = mouse no enlazado.
 /// - DW / U2 (receptores `800A` / `8008`): output report `08` `b4 15` en la página `FF03`,
 ///   respuesta input report `09` en `FF04`: mV/10 en bytes 1-2 (BE) y byte 4 == `C8`.

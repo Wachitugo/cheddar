@@ -8,9 +8,9 @@ struct InputMonitoringBanner: View {
 
     var body: some View {
         PermissionBanner(
-            title: String(localized: "perm.input.title"),
-            message: String(localized: "perm.input.message"),
-            paneName: String(localized: "perm.input.pane"),
+            title: L("“Input Monitoring” permission required"),
+            message: L("To read raw sensor movement, macOS requires this permission. Cheddar only uses it while measuring and never records keys or stores anything."),
+            paneName: L("Input Monitoring"),
             isGranted: { InputMonitoringAccess.current == .granted },
             request: { InputMonitoringAccess.request() },
             settingsURL: InputMonitoringAccess.settingsURL,
@@ -24,9 +24,9 @@ struct AccessibilityBanner: View {
 
     var body: some View {
         PermissionBanner(
-            title: String(localized: "perm.ax.title"),
-            message: String(localized: "perm.ax.message"),
-            paneName: String(localized: "perm.ax.pane"),
+            title: L("“Accessibility” permission required"),
+            message: L("To change what the buttons and wheel do, macOS requires this permission. Cheddar only intercepts extra-button clicks and wheel scrolling; it never reads the keyboard."),
+            paneName: L("Accessibility"),
             isGranted: { EventTapController.isTrusted },
             request: { EventTapController.requestTrust(); return EventTapController.isTrusted },
             settingsURL: EventTapController.accessibilitySettingsURL,
@@ -58,25 +58,25 @@ private struct PermissionBanner: View {
             Label(title, systemImage: "lock.shield").font(.headline)
             Text(message).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button(String(localized: "perm.allow"), action: allow).keyboardShortcut(.defaultAction)
-                Button(String(localized: "perm.openSettings")) { NSWorkspace.shared.open(settingsURL); showSteps = true }
+                Button(L("Allow"), action: allow).keyboardShortcut(.defaultAction)
+                Button(L("Open System Settings")) { NSWorkspace.shared.open(settingsURL); showSteps = true }
             }
             .controlSize(.small)
 
             if showSteps {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(String(format: String(localized: "perm.steps.header %@"), paneName)).font(.callout.weight(.semibold))
-                    Text(String(localized: "perm.steps.1")).font(.callout)
-                    Text(String(localized: "perm.steps.2")).font(.callout)
-                    Text(String(localized: "perm.steps.3")).font(.callout)
-                    Text(String(localized: "perm.steps.4")).font(.callout).foregroundStyle(.secondary)
+                    Text(L("In System Settings → Privacy & Security → %@:", paneName)).font(.callout.weight(.semibold))
+                    Text(L("1. Turn on Cheddar in the list.")).font(.callout)
+                    Text(L("2. If it isn't listed, click + and choose Cheddar in Applications (or drag it from Finder).")).font(.callout)
+                    Text(L("3. If it was already on, remove it with − and add it again (this happens after updating).")).font(.callout)
+                    Text(L("macOS may ask you to restart Cheddar for the change to apply.")).font(.callout).foregroundStyle(.secondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button(String(localized: "perm.showInFinder")) {
+                    Button(L("Show Cheddar in Finder")) {
                         NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
                     }
-                    Button(String(localized: "perm.relaunch")) { AppRelauncher.relaunch() }
+                    Button(L("Restart Cheddar")) { AppRelauncher.relaunch() }
                 }
                 .controlSize(.small)
             }

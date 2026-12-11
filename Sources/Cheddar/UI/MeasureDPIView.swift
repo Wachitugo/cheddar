@@ -32,7 +32,7 @@ struct MeasureDPIView: View {
             case .result: result
             }
             Spacer(minLength: 0)
-            Label("Solo mide, no cambia el DPI. Mantén el mouse recto; los mouses con «angle snapping» o «motion sync» pueden variar ±3 %.",
+            Label(L("Only measures; it doesn't change the DPI. Keep the mouse straight; mice with angle snapping or motion sync can vary by ±3 %."),
                   systemImage: "info.circle")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -49,8 +49,8 @@ struct MeasureDPIView: View {
         HStack(spacing: 12) {
             Image(systemName: "ruler").font(.system(size: 26)).foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Medir DPI").font(.title2.bold())
-                Text("Mueve el mouse una distancia conocida y Cheddar calcula su DPI real.")
+                Text(L("Measure DPI")).font(.title2.bold())
+                Text(L("Move the mouse a known distance and Cheddar calculates its real DPI."))
                     .font(.callout).foregroundStyle(.secondary)
             }
         }
@@ -62,25 +62,25 @@ struct MeasureDPIView: View {
 
     private var setup: some View {
         Form {
-            Picker("Mouse", selection: $selectedID) {
-                Text("Todos los mouses").tag("")
+            Picker(L("Mouse"), selection: $selectedID) {
+                Text(L("All mice")).tag("")
                 ForEach(mice) { mouse in Text("\(mouse.name) (\(mouse.vidPid))").tag(mouse.id) }
             }
-            Picker("Unidad", selection: Binding(get: { unit }, set: { unit = $0; distance = $0.defaultDistance })) {
-                Text("Centímetros").tag(DistanceUnit.centimeters)
-                Text("Pulgadas").tag(DistanceUnit.inches)
+            Picker(L("Unit"), selection: Binding(get: { unit }, set: { unit = $0; distance = $0.defaultDistance })) {
+                Text(L("Centimeters")).tag(DistanceUnit.centimeters)
+                Text(L("Inches")).tag(DistanceUnit.inches)
             }
             .pickerStyle(.segmented)
-            Picker("Distancia", selection: $distance) {
+            Picker(L("Distance"), selection: $distance) {
                 ForEach(unit.presets, id: \.self) { value in Text("\(Int(value)) \(unit.symbol)").tag(value) }
             }
             .pickerStyle(.segmented)
-            Text("1. Pon una regla junto al mouse y alinea el borde del mouse con el 0.\n2. Pulsa **Empezar** y desliza el mouse en línea recta hasta \(Int(distance)) \(unit.symbol).\n3. Pulsa **Terminar** (o Enter / Espacio).")
+            Text(LocalizedStringKey(L("1. Place a ruler next to the mouse and line up the edge of the mouse with 0.\n2. Press **Start** and slide the mouse in a straight line to %@.\n3. Press **Finish** (or Return / Space).", "\(Int(distance)) \(unit.symbol)")))
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
-                Button("Empezar", action: begin).keyboardShortcut(.defaultAction)
+                Button(L("Start"), action: begin).keyboardShortcut(.defaultAction)
             }
         }
         .formStyle(.grouped)
@@ -89,7 +89,7 @@ struct MeasureDPIView: View {
 
     private var measuring: some View {
         VStack(spacing: 14) {
-            Text("Desliza el mouse \(Int(distance)) \(unit.symbol) en línea recta…")
+            Text(L("Slide the mouse %@ in a straight line…", "\(Int(distance)) \(unit.symbol)"))
                 .font(.headline)
             HStack(spacing: 28) {
                 counter("X", monitor.sumX)
@@ -100,9 +100,9 @@ struct MeasureDPIView: View {
                 Text("≈ \(DPIMath.rounded(live)) DPI").font(.title3.monospacedDigit()).foregroundStyle(.secondary)
             }
             HStack {
-                Button("Cancelar") { monitor.stop(); phase = .setup }
+                Button(L("Cancel")) { monitor.stop(); phase = .setup }
                     .keyboardShortcut(.cancelAction)
-                Button("Terminar", action: finish).keyboardShortcut(.defaultAction)
+                Button(L("Finish"), action: finish).keyboardShortcut(.defaultAction)
                 // Espacio también termina (botón invisible con su propio atajo).
                 Button("", action: finish).keyboardShortcut(.space, modifiers: []).hidden().frame(width: 0)
             }
@@ -118,25 +118,25 @@ struct MeasureDPIView: View {
                     Text("\(DPIMath.rounded(last))").font(.system(size: 44, weight: .bold).monospacedDigit())
                     Text("DPI").font(.title2).foregroundStyle(.secondary)
                     Spacer()
-                    Text(String(format: "exacto: %.0f", last)).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                    Text(L("exact: %@", String(format: "%.0f", last))).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
                 }
             } else {
-                Label("No se registró movimiento. ¿Elegiste el mouse correcto?", systemImage: "exclamationmark.triangle")
+                Label(L("No movement was recorded. Did you choose the right mouse?"), systemImage: "exclamationmark.triangle")
             }
             if results.count > 1, let avg = DPIMath.average(results) {
-                Text("Promedio de \(results.count) mediciones: **\(DPIMath.rounded(avg)) DPI** (\(String(format: "%.0f", avg)))")
+                Text(LocalizedStringKey(L("Average of %@ measurements: **%@ DPI** (%@)", "\(results.count)", "\(DPIMath.rounded(avg))", String(format: "%.0f", avg))))
                 if let spread = DPIMath.spread(results), spread > 0.05 {
-                    Label("Las mediciones difieren más de 5 %: repite con más cuidado.", systemImage: "exclamationmark.triangle")
+                    Label(L("Measurements differ by more than 5 %: repeat more carefully."), systemImage: "exclamationmark.triangle")
                         .font(.callout).foregroundStyle(.orange)
                 }
             }
             if results.count < 3 {
-                Text("Consejo: haz 3 mediciones y usa el promedio.").font(.callout).foregroundStyle(.secondary)
+                Text(L("Tip: take 3 measurements and use the average.")).font(.callout).foregroundStyle(.secondary)
             }
             HStack {
-                Button("Borrar mediciones") { results.removeAll(); phase = .setup }
+                Button(L("Clear measurements")) { results.removeAll(); phase = .setup }
                 Spacer()
-                Button("Repetir", action: begin).keyboardShortcut(.defaultAction)
+                Button(L("Repeat"), action: begin).keyboardShortcut(.defaultAction)
             }
         }
     }

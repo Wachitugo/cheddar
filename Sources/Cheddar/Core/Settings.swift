@@ -6,9 +6,9 @@ enum IconStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .mouseLevel: return "Mouse con nivel"
-        case .systemSymbol: return "Símbolo del sistema"
-        case .textOnly: return "Solo texto"
+        case .mouseLevel: return L("Mouse with level")
+        case .systemSymbol: return L("System symbol")
+        case .textOnly: return L("Text only")
         }
     }
 }
@@ -17,7 +17,7 @@ enum IconStyle: String, CaseIterable, Identifiable {
 final class Settings: ObservableObject {
     static let shared = Settings()
     static let refreshOptions: [(seconds: Int, title: String)] = [
-        (30, "30 segundos"), (60, "1 minuto"), (120, "2 minutos"), (300, "5 minutos"),
+        (30, L("30 seconds")), (60, L("1 minute")), (120, L("2 minutes")), (300, L("5 minutes")),
     ]
 
     private let defaults: UserDefaults

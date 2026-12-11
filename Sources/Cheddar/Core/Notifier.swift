@@ -19,8 +19,8 @@ final class Notifier {
         guard enabled, !disarmed.contains(mouseID) else { return }
         disarmed.insert(mouseID)
         let content = UNMutableNotificationContent()
-        content.title = "Batería baja"
-        content.body = "\(name) está al \(reading.percent)%. Conéctalo para cargarlo."
+        content.title = L("Low battery")
+        content.body = L("%@ is at %@%%. Plug it in to charge.", name, "\(reading.percent)")
         content.sound = .default
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: "low-battery-\(mouseID)", content: content, trigger: nil))
@@ -33,8 +33,8 @@ final class Notifier {
         center.getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
             let content = UNMutableNotificationContent()
-            content.title = "Actualización de Cheddar disponible"
-            content.body = "La versión \(version) ya está lista. Ábrela desde el menú de Cheddar."
+            content.title = L("Cheddar update available")
+            content.body = L("Version %@ is ready. Open it from the Cheddar menu.", version)
             center.add(UNNotificationRequest(identifier: "update-\(version)", content: content, trigger: nil))
         }
     }

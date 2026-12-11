@@ -21,12 +21,12 @@ struct ConfigurationView: View {
             Divider()
             TabView {
                 SoftwareSettingsView(settings: settings, tap: tap, actions: actions, vidPid: vidPid)
-                    .tabItem { Label("Ajustes de Cheddar", systemImage: "slider.horizontal.3") }
-                tab("Rendimiento", symbol: "speedometer",
+                    .tabItem { Label(L("Cheddar settings"), systemImage: "slider.horizontal.3") }
+                tab(L("Performance"), symbol: "speedometer",
                     [.dpiStages, .pollingRate, .liftOffDistance, .motionSync, .angleSnapping, .rippleControl])
-                tab("Botones", symbol: "computermouse", [.buttonRemap, .debounce, .profiles])
-                tab("Iluminación", symbol: "lightbulb", [.rgb])
-                tab("Energía", symbol: "bolt", [.sleepTimer])
+                tab(L("Buttons"), symbol: "computermouse", [.buttonRemap, .debounce, .profiles])
+                tab(L("Lighting"), symbol: "lightbulb", [.rgb])
+                tab(L("Power"), symbol: "bolt", [.sleepTimer])
             }
             .padding(16)
         }
@@ -69,9 +69,9 @@ struct ConfigurationView: View {
                     }
                 }
             } header: {
-                Text("Ajustes del mouse (hardware)")
+                Text(L("Mouse settings (hardware)"))
             } footer: {
-                Text("Estos ajustes se guardan en la memoria del mouse y necesitan el protocolo del fabricante. Cheddar no envía comandos de escritura sin verificarlos en hardware real, para no desconfigurar tu mouse. Mientras tanto, revisa la pestaña «Ajustes de Cheddar».")
+                Text(L("These settings are stored in the mouse's memory and need the manufacturer's protocol. Cheddar never sends write commands that haven't been verified on real hardware, so your mouse can't be misconfigured. Meanwhile, check the “Cheddar settings” tab."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -81,8 +81,8 @@ struct ConfigurationView: View {
 
     private func measured(_ capability: MouseCapability) -> String? {
         switch capability {
-        case .dpiStages: return settings.measuredDPI[vidPid].map { "DPI medido: \($0)" }
-        case .pollingRate: return settings.measuredPollingHz[vidPid].map { "Polling medido: \($0) Hz" }
+        case .dpiStages: return settings.measuredDPI[vidPid].map { L("Measured DPI: %@", "\($0)") }
+        case .pollingRate: return settings.measuredPollingHz[vidPid].map { L("Measured polling: %@ Hz", "\($0)") }
         default: return nil
         }
     }
@@ -103,11 +103,11 @@ struct ConfigurationView: View {
         case .liftOffDistance: return config.liftOffDistanceMM.map { "\($0) mm" } ?? "—"
         case .debounce: return config.debounceMs.map { "\($0) ms" } ?? "—"
         case .sleepTimer: return config.sleepTimerSeconds.map { "\($0) s" } ?? "—"
-        case .angleSnapping: return config.angleSnapping.map { $0 ? "Sí" : "No" } ?? "—"
-        case .rippleControl: return config.rippleControl.map { $0 ? "Sí" : "No" } ?? "—"
-        case .motionSync: return config.motionSync.map { $0 ? "Sí" : "No" } ?? "—"
-        case .profiles: return config.activeProfile.map { "Perfil \($0 + 1)" } ?? "—"
-        case .buttonRemap: return config.buttons.map { "\($0.count) botones" } ?? "—"
+        case .angleSnapping: return config.angleSnapping.map { $0 ? L("On") : L("Off") } ?? "—"
+        case .rippleControl: return config.rippleControl.map { $0 ? L("On") : L("Off") } ?? "—"
+        case .motionSync: return config.motionSync.map { $0 ? L("On") : L("Off") } ?? "—"
+        case .profiles: return config.activeProfile.map { L("Profile %@", "\($0 + 1)") } ?? "—"
+        case .buttonRemap: return config.buttons.map { L("%@ buttons", "\($0.count)") } ?? "—"
         case .rgb: return config.rgb?.effect.rawValue ?? "—"
         }
     }
@@ -124,16 +124,16 @@ private struct HardwareRow: View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(capability.title)
-                Text("Requiere el protocolo del fabricante · "
-                     + (documented ? "Protocolo documentado, sin verificar" : "Sin protocolo para este modelo"))
+                Text(L("Requires the manufacturer's protocol") + " · "
+                     + (documented ? L("Documented protocol, unverified") : L("No protocol for this model")))
                     .font(.caption).foregroundStyle(.secondary)
-                Link("Ayuda a habilitarlo", destination: AppLinks.captureProtocol).font(.caption)
+                Link(L("Help enable it"), destination: AppLinks.captureProtocol).font(.caption)
             }
             Spacer()
             if let measure {
                 VStack(alignment: .trailing, spacing: 4) {
                     if let measured { Text(measured).font(.callout.monospacedDigit()).foregroundStyle(.secondary) }
-                    Button("Medir", action: measure).controlSize(.small)
+                    Button(L("Measure"), action: measure).controlSize(.small)
                 }
             } else {
                 Image(systemName: documented ? "doc.text.magnifyingglass" : "lock")

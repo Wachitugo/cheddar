@@ -19,7 +19,7 @@ import Foundation
 ///   driver de Pulsar, vía HaloBattery `providers/pulsar_models.py`).
 struct CompxDriver: BatteryDriver {
     var id: String { customID ?? "compx-\(brand.lowercased().replacingOccurrences(of: " ", with: "-"))" }
-    var displayName: String { "\(brand) (receptor Compx)" }
+    var displayName: String { "\(brand) (Compx receiver)" }
     let brand: String
     let status = DriverStatus.experimental
 
@@ -36,7 +36,7 @@ struct CompxDriver: BatteryDriver {
     static let pulsar = CompxDriver(brand: "Pulsar", models: [
         key(0x3710, 0x5406): "Pulsar (8K Dongle Gen.2)",
         key(0x3710, 0x5501): "Pulsar (8K Link)",
-        key(0x3710, 0x5504): "Pulsar (receptor inalámbrico)",
+        key(0x3710, 0x5504): "Pulsar (wireless receiver)",
         key(0x3710, 0x3414): "Pulsar X2 CrazyLight Mini",
         key(0x3710, 0x3415): "Pulsar TenZ",
         key(0x3710, 0x3510): "Pulsar X2N CrazyLight",
@@ -59,8 +59,8 @@ struct CompxDriver: BatteryDriver {
         key(0x373B, 0x101A): "ATK X1 Pro",
         key(0x373B, 0x1286): "ATK X1 Ultimate",
         key(0x373B, 0x101B): "ATK Fire X 8K",
-        key(0x373B, 0x1278): "ATK (receptor 8K)",
-        key(0x373B, 0x111A): "ATK U2 Ultra (receptor 8K)",
+        key(0x373B, 0x1278): "ATK (8K receiver)",
+        key(0x373B, 0x111A): "ATK U2 Ultra (8K receiver)",
         key(0x373B, 0x11B6): "ATK A9 Ultimate",
         key(0x373B, 0x11D9): "ATK A9 Ultimate",
         key(0x373B, 0x10C9): "ATK A9 SE",
@@ -145,7 +145,7 @@ struct CompxDriver: BatteryDriver {
         key(0x3554, 0xF5DC): "Cougar Revenger Pro",
         key(0x3554, 0xF57C): "Kysona M600",
         key(0x3554, 0xF57D): "Kysona M600",
-        // 3770:0300 (receptor 8K) lo lee SinowealthDriver.hitscan (trama medida por ferloom).
+        // 3770:0300 (8K receiver) lo lee SinowealthDriver.hitscan (trama medida por ferloom).
         key(0x3770, 0x0200): "Hitscan Hyperlight",
         key(0x3770, 0x0100): "Hitscan Hyperlight",
         key(0x35BB, 0xD3FA): "HECATE (cable)",
@@ -157,7 +157,7 @@ struct CompxDriver: BatteryDriver {
         key(0x3554, 0xF55D): "Redragon M916 Pro / M913",
         key(0x3554, 0xF55E): "Redragon M991 (cable)",
         key(0x3662, 0x2012): "Pwnage Symm 3",
-        key(0x046A, 0x0330): "CHERRY XTRFY (receptor Compx)",
+        key(0x046A, 0x0330): "CHERRY XTRFY (Compx receiver)",
         key(0x3299, 0x00A7): "ENDORFY LIV Plus Wireless",
         key(0x3738, 0x00B0): "ENDORFY LIV Wireless",
         key(0x3554, 0xF5BC): "Dark Project ME5 Pro",
@@ -176,10 +176,10 @@ struct CompxDriver: BatteryDriver {
         key(0x3554, 0xFB08): "IO Aurora",
         key(0x3554, 0xFB3F): "IO Aurora Pro",
         key(0x3554, 0xFB5A): "Red Square Kiro",
-        key(0x3554, 0xFB23): "DELUX (receptor Compx)",
-        key(0x3554, 0xFB2A): "Akko (receptor Compx)",
+        key(0x3554, 0xFB23): "DELUX (Compx receiver)",
+        key(0x3554, 0xFB2A): "Akko (Compx receiver)",
         key(0x3554, 0xF5AC): "MpandaMouse 4K",
-        key(0x3554, 0xF5E4): "Monka (receptor Compx)",
+        key(0x3554, 0xF5E4): "Monka (Compx receiver)",
     ], vendorIDs: [], customID: "compx-others")
 
     /// Cualquier otro receptor de estos fabricantes con la misma colección.
@@ -213,7 +213,7 @@ struct CompxDriver: BatteryDriver {
     }
 
     func modelName(for info: HIDDeviceInfo) -> String? {
-        models[Self.key(info.vendorID, info.productID)] ?? (models.isEmpty ? "Mouse con receptor Compx" : nil)
+        models[Self.key(info.vendorID, info.productID)] ?? (models.isEmpty ? "Mouse with Compx receiver" : nil)
     }
 
     func read(_ info: HIDDeviceInfo) -> BatteryReading? {

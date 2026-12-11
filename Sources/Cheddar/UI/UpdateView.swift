@@ -14,17 +14,17 @@ struct UpdateView: View {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable().frame(width: 64, height: 64)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Hay una nueva versión de Cheddar").font(.title3.weight(.semibold))
-                    Text("Cheddar \(release.version?.description ?? release.tagName) está disponible. Tienes la \(currentVersion).")
+                    Text(L("A new version of Cheddar is available")).font(.title3.weight(.semibold))
+                    Text(L("Cheddar %@ is available. You have %@.", release.version?.description ?? release.tagName, currentVersion))
                         .foregroundStyle(.secondary)
                     if let date = release.publishedAt {
-                        Text("Publicada el \(date.formatted(date: .long, time: .omitted))")
+                        Text(L("Released on %@", date.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLanguage.locale))))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
 
-            Text("Novedades").font(.headline)
+            Text(L("What's new")).font(.headline)
             ScrollView {
                 ReleaseNotesView(markdown: release.body ?? "")
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,10 +35,10 @@ struct UpdateView: View {
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(nsColor: .separatorColor)))
 
             HStack {
-                Button("Omitir esta versión", action: onSkip)
+                Button(L("Skip this version"), action: onSkip)
                 Spacer()
-                Button("Más tarde", action: onLater).keyboardShortcut(.cancelAction)
-                Button("Descargar", action: onDownload).keyboardShortcut(.defaultAction)
+                Button(L("Later"), action: onLater).keyboardShortcut(.cancelAction)
+                Button(L("Download"), action: onDownload).keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
@@ -53,7 +53,7 @@ struct ReleaseNotesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if lines.isEmpty {
-                Text("Este release no incluye notas.").foregroundStyle(.secondary)
+                Text(L("This release has no notes.")).foregroundStyle(.secondary)
             }
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                 switch line {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Pulsar X2 V3 Mini (receptor 8K `3710:5403`, cable `3710:3402`), con el protocolo de feature
+/// Pulsar X2 V3 Mini (8K `3710:5403`, cable `3710:3402` receiver), con el protocolo de feature
 /// reports Sonix de 64 bytes.
 ///
 /// Documentado por jonkristian/pulsar-x3-python y HaloBattery (MIT, `providers/pulsar.py`,

@@ -26,12 +26,12 @@ enum StatusIcon {
             return true
         }
         image.isTemplate = (color == nil)
-        image.accessibilityDescription = "Batería del mouse"
+        image.accessibilityDescription = L("Mouse battery")
         return image
     }
 
     static func symbol(color: NSColor? = nil) -> NSImage? {
-        let image = NSImage(systemSymbolName: "computermouse.fill", accessibilityDescription: "Batería del mouse")
+        let image = NSImage(systemSymbolName: "computermouse.fill", accessibilityDescription: L("Mouse battery"))
         guard let color else { return image }
         return image?.withSymbolConfiguration(.init(paletteColors: [color]))
     }
@@ -65,7 +65,7 @@ enum StatusIcon {
             return true
         }
         image.isTemplate = base.isTemplate
-        image.accessibilityDescription = (base.accessibilityDescription ?? "Cheddar") + ", actualización disponible"
+        image.accessibilityDescription = (base.accessibilityDescription ?? "Cheddar") + ", " + L("update available")
         return image
     }
 }

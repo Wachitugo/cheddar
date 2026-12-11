@@ -13,7 +13,7 @@ import Foundation
 ///   PIDs extra, de ferloom/Wireless-Device-Battery-Monitor (GPL-3.0, solo hechos):
 ///   output con report ID `0x50` (`50 02 00…`), respuesta con ID `0x51`:
 ///   `51 02 <nivel> <estado> …` (estado 0 no carga, 1 cargando, 2 llena, 3/FF desconocido).
-/// - **Pulsefire Dart** (receptor Kingston `0951:16E1`), consulta "heartbeat" documentada por
+/// - **Pulsefire Dart** (Kingston `0951:16E1` receiver), consulta "heartbeat" documentada por
 ///   santeri3700/hyperx_pulsefire_dart_reverse_engineering (CC0): output sin ID `51`, respuesta
 ///   `51 00 00 03 <nivel> <carga>` (carga 1 = cargando).
 struct HyperXDriver: BatteryDriver {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// AJAZZ AJ139 V2 MC (receptor `A8A5:2255`, cable `A8A4:2255`) y el receptor del VGN Dragonfly 3
+/// AJAZZ AJ139 V2 MC (`A8A5:2255`, cable `A8A4:2255` receiver) y el receptor del VGN Dragonfly 3
 /// Pro (`391D:1A03`), que responde la misma lectura.
 ///
 /// Protocolo de werquess/ajazz-aj139-macos (MIT, `PROTOCOL.md`, "checked against a real

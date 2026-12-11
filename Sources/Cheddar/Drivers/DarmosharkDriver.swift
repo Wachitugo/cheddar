@@ -14,7 +14,7 @@ import Foundation
 ///   respuesta `<op> 00 8C 01 00 <carga> <nivel> …`; cualquier `<carga>` distinto de 0 = cargando.
 struct DarmosharkDriver: BatteryDriver {
     let id = "darmoshark-nordic"
-    let displayName = "Darmoshark (receptor Nordic)"
+    let displayName = "Darmoshark (Nordic receiver)"
     let brand = "Darmoshark"
     let status = DriverStatus.experimental
 

@@ -12,7 +12,7 @@ import Foundation
 /// vendor `FF00:0001`. No se envía nada al dispositivo. El X6/R1 (MM = 0x10) informa en decenas.
 struct AttackSharkDriver: BatteryDriver {
     let id = "attack-shark-xenta"
-    let displayName = "Attack Shark (receptor Xenta)"
+    let displayName = "Attack Shark (Xenta receiver)"
     let brand = "Attack Shark"
     let status = DriverStatus.experimental
 

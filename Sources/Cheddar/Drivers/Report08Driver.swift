@@ -29,7 +29,7 @@ struct Report08Driver: BatteryDriver {
         id: "endgame-xm2we", displayName: "Endgame Gear XM2we", brand: "Endgame Gear",
         vendorID: 0x3367, models: [0x1961: "Endgame Gear XM2we"], tenthsPIDs: [])
     static let dareu = Report08Driver(
-        id: "dareu", displayName: "DAREU (receptor Compx)", brand: "DAREU",
+        id: "dareu", displayName: "DAREU (Compx receiver)", brand: "DAREU",
         vendorID: 0x260D, models: [0x1074: "DAREU A950", 0x1084: "Mouse DAREU (2.4G)"], tenthsPIDs: [])
     static let fantech = Report08Driver(
         id: "fantech", displayName: "Fantech / Redragon (report 0x08)", brand: "Fantech",

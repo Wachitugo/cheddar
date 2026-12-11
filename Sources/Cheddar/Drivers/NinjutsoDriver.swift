@@ -1,8 +1,8 @@
 import Foundation
 
 /// Ninjutso con el protocolo NinjaForce WebHID (feature report `0x06` en la colección `0xFF01`):
-/// Sora V3 (receptor `093A:EB02`, cable `093A:E010`) y Ten / Ten Air (receptor `093A:EB01`,
-/// cable `093A:E020`).
+/// Sora V3 (`093A:EB02`, cable `093A:E010` receiver) y Ten / Ten Air (`093A:EB01`,
+/// cable `093A:E020` receiver).
 ///
 /// Documentado por HaloBattery (MIT, probado en el Sora V3 por receptor y cable) a partir de los
 /// codecs de OpenMouse-Project/mouse-protocol, y por ninjutso-battery-tray (DrStopor) y
@@ -72,7 +72,7 @@ struct NinjutsoDriver: BatteryDriver {
     }
 }
 
-/// Ninjutso Sora V2 (receptor 1K `1915:AE1C`, cable `1915:AE11`) y Sprime PM1 (receptores
+/// Ninjutso Sora V2 (1K `1915:AE1C`, cable `1915:AE11` receiver) y Sprime PM1 (receptores
 /// `1915:AC1C` / `AD8C`, cables `AC11`…`AC13`): feature report `0x05` de 32 bytes en la colección
 /// `0xFFA0` / `0x0001`.
 ///
