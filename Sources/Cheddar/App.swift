@@ -11,6 +11,7 @@ enum CheddarMain {
             let next = args.dropFirst(index + 1).first.flatMap(Double.init)
             CLI.measureDPI(centimeters: next ?? 10)
         }
+        if args.contains("--check-updates") { CLI.checkUpdates() }
         if args.contains("--help") || args.contains("-h") { CLI.help() }
 
         let app = NSApplication.shared
@@ -39,6 +40,31 @@ enum CLI {
                         para la app de terminal.
           --help        Muestra esta ayuda
         """)
+        exit(0)
+    }
+
+    /// Oculto en la ayuda: consulta GitHub e imprime la versión local, la remota y si hay actualización.
+    static func checkUpdates() -> Never {
+        let current = UpdateChecker().currentVersion
+        print("Versión local:  \(current)")
+        var request = URLRequest(url: UpdateChecker.endpoint, timeoutInterval: 10)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("Cheddar/\(current)", forHTTPHeaderField: "User-Agent")
+        URLSession(configuration: .ephemeral).dataTask(with: request) { data, response, error in
+            if let error { print("Error: \(error.localizedDescription)"); exit(1) }
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            guard (200..<300).contains(code), let data, let release = try? ReleaseInfo.decode(data) else {
+                print("Error: respuesta inesperada de GitHub (HTTP \(code))"); exit(1)
+            }
+            print("Versión remota: \(release.tagName)")
+            if UpdateLogic.isUpdate(release, current: current) {
+                print("Hay una actualización → \(release.macDownloadURL.absoluteString)")
+            } else {
+                print("Estás al día.")
+            }
+            exit(0)
+        }.resume()
+        RunLoop.main.run()
         exit(0)
     }
 

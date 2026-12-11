@@ -25,4 +25,17 @@ final class Notifier {
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: "low-battery-\(mouseID)", content: content, trigger: nil))
     }
+
+    /// Avisa de una versión nueva, solo si el usuario ya autorizó las notificaciones
+    /// (no pide permiso por su cuenta para no molestar).
+    func notifyUpdate(version: String) {
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationSettings { settings in
+            guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "Actualización de Cheddar disponible"
+            content.body = "La versión \(version) ya está lista. Ábrela desde el menú de Cheddar."
+            center.add(UNNotificationRequest(identifier: "update-\(version)", content: content, trigger: nil))
+        }
+    }
 }

@@ -43,4 +43,29 @@ enum StatusIcon {
         case .textOnly: return nil
         }
     }
+
+    /// Agrega un puntito arriba a la derecha (hay una actualización disponible).
+    /// Mantiene el modo *template* del ícono original para que siga el tema de la barra.
+    static func withUpdateBadge(_ base: NSImage) -> NSImage {
+        let dot: CGFloat = 4.5
+        let size = NSSize(width: base.size.width + dot * 0.6, height: base.size.height)
+        let image = NSImage(size: size, flipped: false) { _ in
+            base.draw(in: NSRect(origin: .zero, size: base.size))
+            let rect = NSRect(x: size.width - dot, y: size.height - dot, width: dot, height: dot)
+            if base.isTemplate {
+                // Recorta un anillo alrededor del punto para que se lea sobre el contorno.
+                NSGraphicsContext.current?.compositingOperation = .clear
+                NSBezierPath(ovalIn: rect.insetBy(dx: -1, dy: -1)).fill()
+                NSGraphicsContext.current?.compositingOperation = .sourceOver
+                NSColor.black.setFill()
+            } else {
+                NSColor.systemBlue.setFill()
+            }
+            NSBezierPath(ovalIn: rect).fill()
+            return true
+        }
+        image.isTemplate = base.isTemplate
+        image.accessibilityDescription = (base.accessibilityDescription ?? "Cheddar") + ", actualización disponible"
+        return image
+    }
 }
