@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
-## [1.2.1] - 2026-12-10
+## [1.2.1] - 2026-12-11
 
 ### Added
 - 🧪 **Windows installer**: `Cheddar-Setup.exe` (x64) and `Cheddar-Setup-arm64.exe`. It installs **for your user only, without administrator rights**, in `%LOCALAPPDATA%\Programs\Cheddar`, adds Cheddar to the Start menu (optional desktop shortcut), can start it with Windows, closes the running copy when updating and appears in **Settings → Apps → Installed apps** to uninstall it. The wizard is in English, Español, Português (Brasil) and 简体中文. The portable zips are still published.
