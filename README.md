@@ -286,14 +286,11 @@ Cheddar es **gratis y open source**, y lo seguirá siendo. Nació porque quería
 - 🛠️ **Contribuye un driver** o una mejora ([cómo empezar](CONTRIBUTING.md)).
 - 📣 **Compártelo** en tu comunidad de mouses o de Mac.
 
-<!--
-Botones de donación: descomenta y completa con los usuarios reales (y también .github/FUNDING.yml).
+Y si quieres apoyarlo con un café, ¡muchas gracias! Ayuda a comprar mouses de otras marcas para probarlos y agregar soporte:
 
-<a href="https://github.com/sponsors/TU-USUARIO"><img src="https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?logo=githubsponsors&logoColor=white" alt="GitHub Sponsors"></a>
-<a href="https://ko-fi.com/TU-USUARIO"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&logoColor=white" alt="Ko-fi"></a>
-<a href="https://www.buymeacoffee.com/TU-USUARIO"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
-<a href="https://www.paypal.me/TU-USUARIO"><img src="https://img.shields.io/badge/PayPal-00457C?logo=paypal&logoColor=white" alt="PayPal"></a>
--->
+<p align="center">
+  <a href="https://ko-fi.com/wachitugo"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Invítame un café en Ko-fi"></a>
+</p>
 
 ## Licencia
 
