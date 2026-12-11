@@ -38,13 +38,14 @@ internal static class Program
         }
         if (!first)
         {
-            MessageBox.Show(L.T("Cheddar is already running: look for it in the system tray, next to the clock (it may be under the ^ arrow)."),
-                "Cheddar", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // Already running: bring its window to the front (unless this is the start-with-Windows launch).
+            if (!background) SingleInstance.SignalShow();
             return 0;
         }
 
         ApplicationConfiguration.Initialize();
-        Application.Run(new TrayApp());
+        var restarting = Environment.GetEnvironmentVariable(RestartVariable) == "1";
+        Application.Run(new TrayApp(showWindow: !background, splash: !restarting));
         return 0;
     }
 }

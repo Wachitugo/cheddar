@@ -19,6 +19,15 @@ public sealed class AppSettings
     public string NotifiedVersion { get; set; } = "";
     /// <summary>UI language ("en", "es", "pt-BR", "zh-Hans"); empty = follow Windows.</summary>
     public string Language { get; set; } = "";
+    /// <summary>Closing the main window keeps Cheddar running in the tray (otherwise it exits).</summary>
+    public bool CloseToTray { get; set; } = true;
+    public bool ShowTrayIcon { get; set; } = true;
+    /// <summary>The "Cheddar keeps running in the tray" notice was already shown once.</summary>
+    public bool TrayHintShown { get; set; }
+    public bool ShowSplash { get; set; } = true;
+    /// <summary>Main window bounds in screen pixels ("x,y,width,height"); empty = centered.</summary>
+    public string WindowBounds { get; set; } = "";
+    public bool WindowMaximized { get; set; }
 
     public static readonly int[] RefreshOptions = [30, 60, 120, 300];
 

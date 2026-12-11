@@ -5,7 +5,10 @@ using Cheddar.Windows.UI;
 
 namespace Cheddar.Windows;
 
-/// <summary>App de bandeja: ícono con la batería, menú con los mouses, avisos y actualizaciones.</summary>
+/// <summary>
+/// Cheddar's app context: tray icon with the battery, the main window, low-battery alerts and update checks.
+/// The tray menu is short (Open Cheddar, update, Refresh now, Exit); everything else lives in <see cref="MainForm"/>.
+/// </summary>
 public sealed class TrayApp : ApplicationContext
 {
     public const string RepositoryUrl = "https://github.com/Wachitugo/cheddar";
@@ -22,15 +25,22 @@ public sealed class TrayApp : ApplicationContext
     private ReleaseInfo? _availableUpdate;
     private bool _lastBalloonIsUpdate;
     private Icon? _currentIcon;
+    private volatile bool _firstReadDone;
 
-    private PreferencesForm? _preferences;
+    private MainForm? _main;
     private MeasureDpiForm? _dpiForm;
     private MeasurePollingForm? _pollingForm;
 
     /// <summary>The running tray context, so <see cref="Program.Restart"/> can close it cleanly.</summary>
     public static TrayApp? Current { get; private set; }
 
-    public TrayApp()
+    internal AppSettings Settings => _settings;
+    internal DeviceManager Devices => _devices;
+    internal ReleaseInfo? AvailableUpdate => _availableUpdate;
+
+    /// <param name="showWindow"><c>false</c> with <c>--background</c> (start with Windows): only the tray icon.</param>
+    /// <param name="splash">Show the animated splash before the window.</param>
+    public TrayApp(bool showWindow, bool splash)
     {
         Current = this;
         _ui.CreateControl();
@@ -38,12 +48,16 @@ public sealed class TrayApp : ApplicationContext
         _devices.Changed += () => OnUi(RenderAll);
         _devices.ReadingReceived += (mouse, reading) => OnUi(() => CheckLowBattery(mouse, reading));
 
-        _tray = new NotifyIcon { Text = "Cheddar", ContextMenuStrip = _menu, Visible = true };
+        _tray = new NotifyIcon { Text = "Cheddar", ContextMenuStrip = _menu, Visible = _settings.ShowTrayIcon };
         _tray.MouseUp += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left) ShowMenuAtCursor();
+            if (e.Button == MouseButtons.Left) ShowMainWindow();
         };
-        _tray.BalloonTipClicked += (_, _) => { if (_lastBalloonIsUpdate && _availableUpdate is not null) ShowUpdateWindow(_availableUpdate); };
+        _tray.BalloonTipClicked += (_, _) =>
+        {
+            if (_lastBalloonIsUpdate && _availableUpdate is not null) ShowUpdateWindow(_availableUpdate);
+            else ShowMainWindow();
+        };
         _menu.Opening += (_, _) => BuildMenu();
         BuildMenu();
         RenderIcon();
@@ -51,7 +65,7 @@ public sealed class TrayApp : ApplicationContext
         _refreshTimer.Tick += (_, _) => RefreshInBackground(redetect: false);
         ApplyRefreshInterval();
 
-        _deviceWindow = new DeviceChangeWindow(() => RefreshInBackground(redetect: true));
+        _deviceWindow = new DeviceChangeWindow(() => RefreshInBackground(redetect: true), () => OnUi(ShowMainWindow));
 
         _updateTimer.Interval = 10_000; // primer chequeo a los 10 s
         _updateTimer.Tick += (_, _) =>
@@ -62,6 +76,18 @@ public sealed class TrayApp : ApplicationContext
         _updateTimer.Start();
 
         RefreshInBackground(redetect: true);
+
+        if (!showWindow) return;
+        if (splash && _settings.ShowSplash)
+        {
+            var form = new SplashForm(() => _firstReadDone);
+            form.Revealing += () => OnUi(ShowMainWindow);
+            form.Show();
+        }
+        else
+        {
+            ShowMainWindow();
+        }
     }
 
     // ---- Lecturas ----
@@ -78,12 +104,19 @@ public sealed class TrayApp : ApplicationContext
                 if (redetect) _devices.Rebuild();
                 else _devices.Refresh();
             }
+            catch
+            {
+                // A failing driver must not kill the refresh loop.
+            }
             finally
             {
+                _firstReadDone = true;
                 Interlocked.Exchange(ref _busy, 0);
             }
         });
     }
+
+    internal void RefreshNow() => RefreshInBackground(redetect: true);
 
     private void ApplyRefreshInterval()
     {
@@ -101,7 +134,23 @@ public sealed class TrayApp : ApplicationContext
         }
         if (!_settings.LowBatteryNotification || reading.Charging == true || !_lowNotified.Add(mouse.Id)) return;
         _lastBalloonIsUpdate = false;
-        _tray.ShowBalloonTip(8000, L.T("Low battery"), L.T("{0}: {1} % left. Plug it in to charge.", mouse.Name, reading.Percent), ToolTipIcon.Warning);
+        ShowBalloon(8000, L.T("Low battery"), L.T("{0}: {1} % left. Plug it in to charge.", mouse.Name, reading.Percent), ToolTipIcon.Warning);
+    }
+
+    /// <summary>Balloons need a visible tray icon: when it is hidden, it is shown just for the notification.</summary>
+    private void ShowBalloon(int timeout, string title, string text, ToolTipIcon icon)
+    {
+        if (!_tray.Visible)
+        {
+            _tray.Visible = true;
+            void Hide(object? sender, EventArgs e)
+            {
+                _tray.BalloonTipClosed -= Hide;
+                _tray.Visible = _settings.ShowTrayIcon;
+            }
+            _tray.BalloonTipClosed += Hide;
+        }
+        _tray.ShowBalloonTip(timeout, title, text, icon);
     }
 
     // ---- Interfaz ----
@@ -116,7 +165,7 @@ public sealed class TrayApp : ApplicationContext
     private void RenderAll()
     {
         RenderIcon();
-        _preferences?.RefreshDevices(_devices);
+        _main?.RefreshDevices();
     }
 
     private void RenderIcon()
@@ -148,67 +197,22 @@ public sealed class TrayApp : ApplicationContext
 
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + "…";
 
-    private void ShowMenuAtCursor()
-    {
-        // NotifyIcon solo abre el menú con clic derecho; este truco lo abre también con el izquierdo.
-        var method = typeof(NotifyIcon).GetMethod("ShowContextMenu", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-        method?.Invoke(_tray, null);
-    }
-
     private void BuildMenu()
     {
         _menu.Items.Clear();
+        var open = new ToolStripMenuItem(L.T("Open Cheddar")) { Font = new Font(_menu.Font, FontStyle.Bold) };
+        open.Click += (_, _) => ShowMainWindow();
+        _menu.Items.Add(open);
         if (_availableUpdate is { } update)
         {
-            var item = new ToolStripMenuItem(L.T("🎉 Update available: v{0}", update.Version)) { Font = new Font(_menu.Font, FontStyle.Bold) };
+            var item = new ToolStripMenuItem(L.T("🎉 Update available: v{0}", update.Version));
             item.Click += (_, _) => ShowUpdateWindow(update);
             _menu.Items.Add(item);
-            _menu.Items.Add(new ToolStripSeparator());
         }
-
-        var mice = _devices.Mice;
-        if (mice.Count == 0)
-        {
-            _menu.Items.Add(new ToolStripMenuItem(L.T("No supported mouse found")) { Enabled = false });
-            var help = new ToolStripMenuItem(L.T("Mouse not listed? Report it…"));
-            help.Click += (_, _) => Open($"{RepositoryUrl}/issues/new?template=windows_beta.yml");
-            _menu.Items.Add(help);
-        }
-        var primaryId = _devices.PrimaryMouse(_settings.PrimaryMouseId)?.Id;
-        foreach (var mouse in mice)
-        {
-            var state = _devices.State(mouse.Id);
-            var pct = state?.Percent is { } p ? $"{p} %" : "--";
-            var extra = new List<string>();
-            if (state?.Charging == true) extra.Add(L.T("charging ⚡"));
-            if (state?.Stale == true) extra.Add(L.T("asleep"));
-            if (mouse.Status == DriverStatus.Experimental) extra.Add(L.T("Experimental"));
-            var suffix = extra.Count > 0 ? $"   ({string.Join(" · ", extra)})" : "";
-            var item = new ToolStripMenuItem($"{state?.ModelName ?? mouse.Name}  —  {pct}{suffix}")
-            {
-                Checked = mouse.Id == primaryId && mice.Count > 1,
-                ToolTipText = $"{mouse.Brand} · {mouse.Identifier} · driver {mouse.DriverId}"
-                    + (state?.Updated is { } u ? "\n" + L.T("Last reading: {0}", u.ToString("HH:mm")) : ""),
-            };
-            item.Click += (_, _) =>
-            {
-                _settings.PrimaryMouseId = mouse.Id;
-                _settings.Save();
-                RenderIcon();
-            };
-            _menu.Items.Add(item);
-        }
-
         _menu.Items.Add(new ToolStripSeparator());
-        Add(L.T("Refresh now"), () => RefreshInBackground(redetect: true));
-        Add(L.T("Measure DPI…"), ShowDpiWindow);
-        Add(L.T("Measure polling rate…"), ShowPollingWindow);
+        Add(L.T("Refresh now"), RefreshNow);
         _menu.Items.Add(new ToolStripSeparator());
-        Add(L.T("Preferences…"), ShowPreferences);
-        Add(L.T("Check for updates…"), () => _ = CheckForUpdatesAsync(manual: true));
-        Add(L.T("About Cheddar (beta)"), () => Open(RepositoryUrl));
-        _menu.Items.Add(new ToolStripSeparator());
-        Add(L.T("Quit"), ExitThread);
+        Add(L.T("Exit"), Quit);
 
         void Add(string text, Action action)
         {
@@ -226,6 +230,30 @@ public sealed class TrayApp : ApplicationContext
 
     // ---- Ventanas ----
 
+    internal void ShowMainWindow()
+    {
+        if (_main is null || _main.IsDisposed) _main = new MainForm(this);
+        if (!_main.Visible) _main.Show();
+        if (_main.WindowState == FormWindowState.Minimized) _main.WindowState = FormWindowState.Normal;
+        _main.Activate();
+        _main.BringToFront();
+        NativeMethods.SetForegroundWindow(_main.Handle);
+    }
+
+    internal void HideMainWindow()
+    {
+        if (_main is null) return;
+        _main.Hide();
+        if (!_settings.TrayHintShown && _settings.ShowTrayIcon)
+        {
+            _settings.TrayHintShown = true;
+            _settings.Save();
+            _lastBalloonIsUpdate = false;
+            ShowBalloon(6000, L.T("Cheddar is still running"),
+                L.T("It keeps watching your mouse's battery from the tray. You can change this in Preferences."), ToolTipIcon.Info);
+        }
+    }
+
     private static void Show<T>(ref T? form, Func<T> create) where T : Form
     {
         if (form is null || form.IsDisposed) form = create();
@@ -234,20 +262,14 @@ public sealed class TrayApp : ApplicationContext
         form.Activate();
     }
 
-    private void ShowDpiWindow() => Show(ref _dpiForm, () => new MeasureDpiForm());
-    private void ShowPollingWindow() => Show(ref _pollingForm, () => new MeasurePollingForm());
+    internal void ShowDpiWindow() => Show(ref _dpiForm, () => new MeasureDpiForm());
+    internal void ShowPollingWindow() => Show(ref _pollingForm, () => new MeasurePollingForm());
 
-    private void ShowPreferences() => Show(ref _preferences, () =>
-    {
-        var form = new PreferencesForm(_settings, _devices, () => _ = CheckForUpdatesAsync(manual: true));
-        form.SettingsChanged += OnSettingsChanged;
-        return form;
-    });
-
-    private void OnSettingsChanged()
+    internal void SettingsChanged()
     {
         _settings.Save();
         ApplyRefreshInterval();
+        _tray.Visible = _settings.ShowTrayIcon;
         if (_devices.IncludeExperimental != _settings.IncludeExperimental)
         {
             _devices.IncludeExperimental = _settings.IncludeExperimental;
@@ -256,9 +278,11 @@ public sealed class TrayApp : ApplicationContext
         RenderIcon();
     }
 
+    internal void Quit() => ExitThread();
+
     // ---- Actualizaciones ----
 
-    private async Task CheckForUpdatesAsync(bool manual)
+    internal async Task CheckForUpdatesAsync(bool manual)
     {
         ReleaseInfo? update = null;
         string? error = null;
@@ -274,47 +298,51 @@ public sealed class TrayApp : ApplicationContext
         {
             _settings.LastUpdateCheck = DateTime.Now;
             _settings.Save();
-            _preferences?.RefreshUpdateStatus();
             if (error is not null)
             {
+                _main?.RefreshUpdateState();
                 if (manual) MessageBox.Show(L.T("Couldn't check for updates.\n\n{0}", error), "Cheddar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (update is null || (!manual && update.Version.ToString() == _settings.SkippedVersion))
             {
                 _availableUpdate = update is not null && update.Version.ToString() != _settings.SkippedVersion ? update : null;
+                _main?.RefreshUpdateState();
                 if (manual)
                     MessageBox.Show(L.T("You have the latest version (v{0}).", UpdateChecker.CurrentVersion), "Cheddar", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             _availableUpdate = update;
+            _main?.RefreshUpdateState();
             if (manual) ShowUpdateWindow(update);
             else if (_settings.NotifiedVersion != update.Version.ToString())
             {
                 _settings.NotifiedVersion = update.Version.ToString();
                 _settings.Save();
                 _lastBalloonIsUpdate = true;
-                _tray.ShowBalloonTip(10000, L.T("Update available"),
+                ShowBalloon(10000, L.T("Update available"),
                     L.T("Cheddar v{0} is available. Click to see what's new.", update.Version), ToolTipIcon.Info);
             }
         });
     }
 
-    private void ShowUpdateWindow(ReleaseInfo update)
+    internal void ShowUpdateWindow(ReleaseInfo update)
     {
         using var form = new UpdateForm(update);
-        var result = form.ShowDialog();
+        form.ShowDialog();
         if (form.Choice == UpdateForm.UpdateChoice.Skip)
         {
             _settings.SkippedVersion = update.Version.ToString();
             _settings.Save();
             _availableUpdate = null;
+            _main?.RefreshUpdateState();
         }
-        _ = result;
     }
 
     protected override void ExitThreadCore()
     {
+        _main?.CloseForExit();
+        _main?.Dispose();
         _refreshTimer.Dispose();
         _updateTimer.Dispose();
         _deviceWindow.DestroyHandle();
@@ -326,14 +354,48 @@ public sealed class TrayApp : ApplicationContext
     }
 }
 
+internal static class NativeMethods
+{
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    public static extern bool SetForegroundWindow(IntPtr hwnd);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    public static extern bool AllowSetForegroundWindow(int processId);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    public static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    public static extern int RegisterWindowMessage(string name);
+}
+
+/// <summary>A second Cheddar.exe asks the running one to show its window (instead of a "already running" dialog).</summary>
+internal static class SingleInstance
+{
+    private const int ASFW_ANY = -1;
+    private static readonly IntPtr HWND_BROADCAST = new(0xFFFF);
+
+    public static readonly int ShowMessage = NativeMethods.RegisterWindowMessage("io.github.wachitugo.cheddar.show-window");
+
+    public static void SignalShow()
+    {
+        NativeMethods.AllowSetForegroundWindow(ASFW_ANY);
+        NativeMethods.PostMessage(HWND_BROADCAST, ShowMessage, IntPtr.Zero, IntPtr.Zero);
+    }
+}
+
 /// <summary>Ventana oculta que recibe <c>WM_DEVICECHANGE</c> (se conecta o desconecta un receptor) y avisa con retraso.</summary>
 internal sealed class DeviceChangeWindow : NativeWindow
 {
     private const int WM_DEVICECHANGE = 0x0219;
     private readonly System.Windows.Forms.Timer _debounce = new() { Interval = 1500 };
 
-    public DeviceChangeWindow(Action onChange)
+    private readonly Action _onShowRequest;
+
+    /// <param name="onShowRequest">Another instance asked to show the main window (<see cref="SingleInstance"/>).</param>
+    public DeviceChangeWindow(Action onChange, Action onShowRequest)
     {
+        _onShowRequest = onShowRequest;
         _debounce.Tick += (_, _) =>
         {
             _debounce.Stop();
@@ -344,6 +406,11 @@ internal sealed class DeviceChangeWindow : NativeWindow
 
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == SingleInstance.ShowMessage && SingleInstance.ShowMessage != 0)
+        {
+            _onShowRequest();
+            return;
+        }
         if (m.Msg == WM_DEVICECHANGE)
         {
             _debounce.Stop();
