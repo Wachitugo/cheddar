@@ -36,9 +36,9 @@ Marca lo que funcione y lo que no:
 2. Ejecuta y copia la salida completa de estos comandos:
 
    ```powershell
-   .\cheddar-cli.exe --version
-   .\cheddar-cli.exe --list
-   .\cheddar-cli.exe --print
+   .\Cheddar.exe --version | Out-Host
+   .\Cheddar.exe --list | Out-Host
+   .\Cheddar.exe --print | Out-Host
    ```
 
 3. Abre un issue con la plantilla **"Prueba de la beta de Windows"**: <https://github.com/Wachitugo/cheddar/issues/new?template=windows_beta.md> y pega ahí todo, junto con la marca y el modelo exactos de tu mouse y tu versión de Windows.
@@ -53,7 +53,7 @@ Esto sirve para que Cheddar aprenda a leer (y en el futuro configurar) mouses qu
 
 1. **Instala Wireshark** desde <https://www.wireshark.org/download.html>. Durante la instalación, marca **"Install USBPcap"** y reinicia el PC cuando lo pida.
 2. **Instala el programa oficial** de tu mouse (p. ej. el driver de AJAZZ para el AJ159 Pro) y comprueba que lo detecta.
-3. **Averigua el VID del mouse:** ejecuta `.\cheddar-cli.exe --list` y apunta el `VID:PID` de tu receptor (p. ej. `3151:402D` → VID `0x3151`).
+3. **Averigua el VID del mouse:** ejecuta `.\Cheddar.exe --list | Out-Host` y apunta el `VID:PID` de tu receptor (p. ej. `3151:402D` → VID `0x3151`).
 4. **Empieza a capturar:** abre Wireshark y haz doble clic en la interfaz **USBPcap1** (si hay varias, usa la que muestre tráfico al mover el mouse).
 5. **Encuentra tu mouse:** con la captura en marcha, **desconecta y vuelve a conectar el receptor** (así Windows vuelve a leer sus descriptores). Escribe en la barra de filtro `usb.idVendor == 0x3151` (cambia el número por tu VID) y pulsa Enter. En el paquete que aparece, mira el campo **Device address** (`usb.device_address`), por ejemplo `7`. Luego cambia el filtro a `usb.device_address == 7` para ver solo el tráfico de tu receptor.
 6. **Graba estas acciones, de una en una**, esperando ~3 segundos entre cada una y anotando la hora o el orden:

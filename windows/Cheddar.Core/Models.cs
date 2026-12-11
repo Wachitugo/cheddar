@@ -41,6 +41,8 @@ public sealed record HidDeviceInfo
     public string Transport { get; init; } = "";
     /// <summary>Clave del dispositivo físico (instancia USB/BT padre), para agrupar sus colecciones.</summary>
     public string ContainerKey { get; init; } = "";
+    /// <summary>Nodo del árbol de dispositivos (DEVINST) de la colección, para leer propiedades del sistema.</summary>
+    public int DevInst { get; init; }
     public int MaxInputReportSize { get; init; }
     public int MaxOutputReportSize { get; init; }
     public int MaxFeatureReportSize { get; init; }

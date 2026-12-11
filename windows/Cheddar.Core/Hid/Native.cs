@@ -99,6 +99,17 @@ internal static unsafe class Native
     [DllImport("cfgmgr32.dll")] internal static extern int CM_Get_Parent(out int parent, int devInst, int flags);
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)] internal static extern int CM_Get_Device_ID(int devInst, char[] buffer, int bufferLen, int flags);
 
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct DEVPROPKEY
+    {
+        public Guid fmtid;
+        public uint pid;
+    }
+
+    [DllImport("cfgmgr32.dll", EntryPoint = "CM_Get_DevNode_PropertyW")]
+    internal static extern int CM_Get_DevNode_Property(int devInst, ref DEVPROPKEY propertyKey, out uint propertyType,
+        byte[]? propertyBuffer, ref uint propertyBufferSize, uint flags);
+
     // ---- kernel32.dll ----
     internal const uint GENERIC_READ = 0x80000000;
     internal const uint GENERIC_WRITE = 0x40000000;

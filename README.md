@@ -123,7 +123,7 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 
 ## Windows (beta)
 
-Cheddar también tiene una versión para **Windows**: ícono en la bandeja del sistema con la batería de tus mouses, los **mismos drivers** que macOS (solo lectura), aviso de batería baja, Medir DPI y polling rate con Raw Input, inicio con Windows, aviso de actualizaciones y un modo terminal (`cheddar-cli.exe --print`, `--list`).
+Cheddar también tiene una versión para **Windows**: ícono en la bandeja del sistema con la batería de tus mouses, los **mismos drivers** que macOS (solo lectura), aviso de batería baja, Medir DPI y polling rate con Raw Input, inicio con Windows, aviso de actualizaciones y un modo terminal (`Cheddar.exe --print | more`, `--list`).
 
 1. Descarga [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) y descomprímelo.
 2. Abre `Cheddar.exe`. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**: la app no tiene una firma de pago de Microsoft.

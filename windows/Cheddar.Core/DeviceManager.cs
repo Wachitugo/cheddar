@@ -1,4 +1,3 @@
-using Cheddar.Core.Bluetooth;
 using Cheddar.Core.Drivers;
 using Cheddar.Core.Hid;
 
@@ -12,7 +11,7 @@ public sealed class DetectedMouse
     public required string Brand { get; init; }
     public required string DriverId { get; init; }
     public required DriverStatus Status { get; init; }
-    /// <summary>"VID:PID" o "Bluetooth LE".</summary>
+    /// <summary>"VID:PID" del dispositivo.</summary>
     public required string Identifier { get; init; }
     public HidDeviceInfo? Info { get; init; }
     public required Func<BatteryReading?> Reader { get; init; }
@@ -21,7 +20,7 @@ public sealed class DetectedMouse
 }
 
 /// <summary>
-/// Detecta mouses compatibles (HID + Bluetooth LE), les asigna un driver y mantiene sus lecturas.
+/// Detecta mouses compatibles, les asigna un driver y mantiene sus lecturas.
 /// Thread-safe: <see cref="Detect"/> y <see cref="Refresh"/> se pueden llamar desde cualquier hilo.
 /// </summary>
 public sealed class DeviceManager
@@ -48,7 +47,7 @@ public sealed class DeviceManager
     public static IReadOnlyList<HidDeviceInfo> AllDevices() => HidEnumerator.Enumerate();
 
     /// <summary>Detecta los mouses compatibles agrupando colecciones del mismo dispositivo físico.</summary>
-    public IReadOnlyList<DetectedMouse> Detect(bool includeBluetooth = true)
+    public IReadOnlyList<DetectedMouse> Detect()
     {
         var seen = new HashSet<string>();
         var result = new List<DetectedMouse>();
@@ -68,22 +67,6 @@ public sealed class DeviceManager
                 Info = info,
                 Reader = () => driver.Read(info),
             });
-        }
-        if (includeBluetooth && IncludeExperimental)
-        {
-            foreach (var mouse in BluetoothBattery.FindMice(TimeSpan.FromSeconds(4)))
-            {
-                result.Add(new DetectedMouse
-                {
-                    Id = $"ble:{mouse.Id}",
-                    Name = mouse.Name,
-                    Brand = "Bluetooth",
-                    DriverId = BluetoothBattery.DriverId,
-                    Status = DriverStatus.Experimental,
-                    Identifier = "Bluetooth LE",
-                    Reader = () => BluetoothBattery.Read(mouse, TimeSpan.FromSeconds(4)),
-                });
-            }
         }
         return result
             .OrderBy(m => m.Status == DriverStatus.Verified ? 0 : 1)

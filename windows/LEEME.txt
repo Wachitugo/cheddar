@@ -5,8 +5,8 @@ La batería de tu mouse gaming en la bandeja del sistema. Gratis y open source (
 https://github.com/Wachitugo/cheddar
 
 CONTENIDO
-  Cheddar.exe      App de la bandeja del sistema (junto al reloj). Ábrela con doble clic.
-  cheddar-cli.exe  Modo terminal para diagnóstico:  cheddar-cli.exe --print  |  --list  |  --measure-dpi 10
+  Cheddar.exe   App de la bandeja del sistema (junto al reloj). Ábrela con doble clic.
+                También funciona en la terminal:  Cheddar.exe --print | more   (o --list, --measure-dpi 10, --help)
 
 PRIMERA VEZ
   Windows SmartScreen puede decir "Windows protegió su PC" porque la app no tiene una firma de pago.
@@ -18,9 +18,9 @@ QUÉ HACE Y QUÉ NO
     (y desactiva "Abrir al iniciar Windows" en Preferencias si lo activaste).
 
 ESTA ES UNA BETA SIN PROBAR EN HARDWARE
-  Si la pruebas, abre una terminal en esta carpeta y ejecuta:
-      cheddar-cli.exe --list
-      cheddar-cli.exe --print
+  Si la pruebas, abre una terminal (cmd) en esta carpeta y ejecuta:
+      Cheddar.exe --list | more
+      Cheddar.exe --print | more
   y pega el resultado en un issue:
   https://github.com/Wachitugo/cheddar/issues/new?template=windows_beta.md
 

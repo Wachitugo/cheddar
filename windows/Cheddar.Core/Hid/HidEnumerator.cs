@@ -82,6 +82,7 @@ public static partial class HidEnumerator
                 Manufacturer = ReadString(handle, Native.HidD_GetManufacturerString),
                 Transport = TransportOf(path),
                 ContainerKey = ContainerKeyOf(path, devInst),
+                DevInst = devInst,
                 MaxInputReportSize = caps.InputReportByteLength,
                 MaxOutputReportSize = caps.OutputReportByteLength,
                 MaxFeatureReportSize = caps.FeatureReportByteLength,

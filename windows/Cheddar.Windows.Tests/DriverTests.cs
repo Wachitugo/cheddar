@@ -1,5 +1,4 @@
 using Cheddar.Core;
-using Cheddar.Core.Bluetooth;
 using Cheddar.Core.Drivers;
 using Cheddar.Core.Hid;
 using Cheddar.Core.Measurement;
@@ -225,11 +224,20 @@ public class DriverParserTests
     }
 
     [Fact]
-    public void BluetoothBatteryLevel()
+    public void BluetoothBatteryProperty()
     {
-        Assert.Equal(64, BluetoothBattery.ParseLevel([64])?.Percent);
-        Assert.Null(BluetoothBattery.ParseLevel([]));
-        Assert.Null(BluetoothBattery.ParseLevel([0xFF]));
+        // DEVPKEY_Bluetooth_Battery: DEVPROP_TYPE_BYTE (0x03) con un valor 0…100.
+        Assert.Equal(64, BluetoothBatteryDriver.ParseProperty(0x03, [64, 0, 0, 0], 1));
+        Assert.Null(BluetoothBatteryDriver.ParseProperty(0x03, [0xFF, 0, 0, 0], 1));
+        Assert.Null(BluetoothBatteryDriver.ParseProperty(0x07, [64, 0, 0, 0], 4));
+        Assert.Null(BluetoothBatteryDriver.ParseProperty(0x03, [64, 0, 0, 0], 0));
+    }
+
+    [Fact]
+    public void BluetoothDriverOnlyMatchesBluetoothMice()
+    {
+        var usbMouse = Info(0x3151, 0x402D, 0x01, 0x02) with { Transport = "USB" };
+        Assert.False(new BluetoothBatteryDriver().Matches(usbMouse));
     }
 
     [Fact]

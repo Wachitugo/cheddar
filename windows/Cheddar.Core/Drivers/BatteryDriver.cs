@@ -39,7 +39,7 @@ public static class DriverRegistry
         SinowealthDriver.LamzuMayaX,
         new NinjutsoDriver(),
         new DarmosharkDriver(),
-    }.Concat(CompxDriver.All).ToList();
+    }.Concat(CompxDriver.All).Append(new BluetoothBatteryDriver()).ToList();
 
     public static IBatteryDriver? DriverFor(HidDeviceInfo info, bool includeExperimental) =>
         All.FirstOrDefault(d => (includeExperimental || d.Status == DriverStatus.Verified) && d.Matches(info));

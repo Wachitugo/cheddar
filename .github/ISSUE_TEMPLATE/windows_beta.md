@@ -19,19 +19,19 @@ labels: windows, beta
 - [ ] Medir polling rate da un valor razonable
 - [ ] Preferencias funciona
 
-### `cheddar-cli.exe --version`
+### `Cheddar.exe --version | more`
 
 ```
 (pega aquí)
 ```
 
-### `cheddar-cli.exe --list`
+### `Cheddar.exe --list | more`
 
 ```
 (pega aquí)
 ```
 
-### `cheddar-cli.exe --print`
+### `Cheddar.exe --print | more`
 
 ```
 (pega aquí)

@@ -27,18 +27,18 @@ jobs:
       - name: Pruebas
         run: dotnet test windows/Cheddar.Windows.Tests/Cheddar.Windows.Tests.csproj -c Release --logger "console;verbosity=normal"
 
-      - name: Publicar (x64 y ARM64, un solo .exe autocontenido)
+      - name: Publicar (x64 y ARM64, un solo .exe autocontenido y comprimido)
         run: |
           foreach ($rid in @("win-x64", "win-arm64")) {
             $out = "dist/$rid"
             dotnet publish windows/Cheddar.Windows/Cheddar.Windows.csproj -c Release -r $rid -o $out
-            dotnet publish windows/Cheddar.Cli/Cheddar.Cli.csproj -c Release -r $rid -o $out
             Copy-Item windows/LEEME.txt $out/
-            Get-ChildItem $out -Exclude Cheddar.exe, cheddar-cli.exe, LEEME.txt | Remove-Item -Recurse -Force
+            Get-ChildItem $out -Exclude Cheddar.exe, LEEME.txt | Remove-Item -Recurse -Force
+            Get-ChildItem $out | Format-Table Name, @{n="MB"; e={[math]::Round($_.Length / 1MB, 1)}}
           }
           Compress-Archive -Path dist/win-x64/* -DestinationPath dist/Cheddar-Windows.zip -Force
           Compress-Archive -Path dist/win-arm64/* -DestinationPath dist/Cheddar-Windows-arm64.zip -Force
-          Get-ChildItem dist -File | Format-Table Name, Length
+          Get-ChildItem dist -File | Format-Table Name, @{n="MB"; e={[math]::Round($_.Length / 1MB, 1)}}
 
       - name: Subir artefacto
         uses: actions/upload-artifact@v4

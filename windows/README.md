@@ -27,18 +27,23 @@ No necesita instalar .NET, ni permisos de administrador, ni drivers del fabrican
 - ⚙️ Preferencias: intervalo de lectura, umbral, iniciar con Windows, drivers experimentales, mouse principal.
 - 📏 **Medir DPI** y **Medir polling rate** con Raw Input (no necesitan permisos).
 - 🎉 Aviso de actualizaciones desde GitHub Releases (una vez al día, desactivable).
-- ⌨️ `cheddar-cli.exe` para diagnóstico.
+- ⌨️ Modo terminal en el mismo `Cheddar.exe` para diagnóstico.
 
 ## Modo terminal
 
-`Cheddar.exe` es una app de bandeja (sin consola), así que el modo terminal es un exe aparte, **`cheddar-cli.exe`**, que viene en el mismo zip. Abre una terminal en la carpeta (clic derecho → *Abrir en Terminal*) y ejecuta:
+El mismo `Cheddar.exe` funciona en la terminal cuando le pasas una opción (un solo exe para que el zip sea pequeño). Abre una terminal en la carpeta (clic derecho → *Abrir en Terminal*) y ejecuta:
 
 ```powershell
-.\cheddar-cli.exe --print            # batería de todos los mouses compatibles
-.\cheddar-cli.exe --list             # todas las colecciones HID (para reportar mouses nuevos)
-.\cheddar-cli.exe --measure-dpi 10   # medir DPI deslizando el mouse 10 cm
-.\cheddar-cli.exe --measure-polling  # medir polling rate
+.\Cheddar.exe --print | Out-Host            # batería de todos los mouses compatibles
+.\Cheddar.exe --list | Out-Host             # todas las colecciones HID (para reportar mouses nuevos)
+.\Cheddar.exe --measure-dpi 10              # medir DPI deslizando el mouse 10 cm (abre su propia ventana)
+.\Cheddar.exe --measure-polling             # medir polling rate (abre su propia ventana)
+.\Cheddar.exe --help | Out-Host
 ```
+
+En `cmd` usa `Cheddar.exe --print | more` (o `start /wait Cheddar.exe --print`).
+
+> **¿Por qué `| Out-Host` / `| more`?** `Cheddar.exe` es una app de ventanas, y la terminal no espera a ese tipo de apps: sin la tubería el prompt puede aparecer antes que la salida. Con la tubería la terminal espera y la salida queda limpia (también sirve `> salida.txt`). Si haces doble clic en un acceso directo con `--print`, se abre una consola propia que espera Enter antes de cerrarse.
 
 ## Compatibilidad
 
@@ -48,13 +53,13 @@ Los mismos drivers que macOS (tabla completa en el [README principal](../README.
 |---|---|
 | AJAZZ receptor 2.4G 8K (`3151:402D` …) | 🧪 verificado en macOS, sin probar en Windows |
 | AJAZZ Compx / XCTECH, Attack Shark, Logitech, Razer, SteelSeries, HyperX, Glorious, LAMZU, Pulsar, VXE/ATK, VGN, Zaopin, Teevolution, Ninjutso, Darmoshark | 🧪 experimental |
-| Bluetooth LE (servicio GATT Battery `0x180F`) | 🧪 experimental |
+| Bluetooth (propiedad de batería de Windows) | 🧪 experimental |
 
 ## Diferencias técnicas con macOS
 
 - **Report ID:** en Windows los buffers de `HidD_SetFeature`/`HidD_GetFeature`/`WriteFile`/`ReadFile` siempre empiezan por el report ID (`0x00` si el dispositivo no usa IDs) y miden exactamente lo que dice `HidP_GetCaps`. `ReportCodec` convierte al formato de los drivers para que los parsers sean idénticos a los de macOS. Ejemplo AJAZZ: Windows devuelve `00 00 00 64 …` (el % en `buffer[3]`); sin el ID queda `00 00 64 …` y el parser lee `frame[2]`.
 - **Colecciones de mouse:** Windows abre en exclusiva las colecciones de mouse/teclado; Cheddar las abre sin acceso, lo que permite feature reports (Razer) pero no input/output reports.
-- **Bluetooth:** en vez de la propiedad `BatteryPercent` de macOS, se lee el servicio GATT Battery con las APIs de WinRT.
+- **Bluetooth:** el equivalente de la propiedad `BatteryPercent` de macOS es `DEVPKEY_Bluetooth_Battery`, el % que Windows obtiene del servicio GATT Battery (`0x180F`) y muestra en Configuración → Bluetooth. Se lee con `CM_Get_DevNode_Property` (cfgmgr32), sin WinRT: la proyección de WinRT añadía ~25 MB al exe.
 - **Sin ajustes por software** (botones, scroll, aceleración) todavía: están en el roadmap.
 
 ## Compilar
@@ -65,14 +70,12 @@ Requiere el SDK de .NET 8 en Windows:
 cd windows
 dotnet test Cheddar.Windows.Tests
 dotnet publish Cheddar.Windows -c Release -r win-x64 -o ..\dist\win-x64
-dotnet publish Cheddar.Cli     -c Release -r win-x64 -o ..\dist\win-x64
 ```
 
 | Proyecto | Qué es |
 |---|---|
-| `Cheddar.Core` | HID (SetupAPI + hid.dll por P/Invoke, sin NuGet), drivers, Bluetooth LE, Raw Input, actualizaciones |
-| `Cheddar.Windows` | App de bandeja (WinForms) → `Cheddar.exe` |
-| `Cheddar.Cli` | Modo terminal → `cheddar-cli.exe` |
+| `Cheddar.Core` | HID (SetupAPI + hid.dll + cfgmgr32 por P/Invoke, sin NuGet), drivers, Raw Input, actualizaciones |
+| `Cheddar.Windows` | App de bandeja (WinForms) y modo terminal → `Cheddar.exe` |
 | `Cheddar.Windows.Tests` | Pruebas xUnit de parsers, conversión de reports, medición y versiones |
 
 El ícono `Assets/Cheddar.ico` se genera en macOS con `scripts/make-ico.sh` desde `docs/images/app-icon.png`.
