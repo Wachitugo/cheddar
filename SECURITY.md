@@ -16,7 +16,7 @@ Cheddar se comunica con dispositivos USB/Bluetooth mediante IOKit HID:
 
 - No requiere permisos de administrador ni instala extensiones del kernel o drivers.
 - No abre las colecciones de teclado y no necesita el permiso de *Monitoreo de entrada*.
-- No se conecta a internet. Los únicos enlaces abren GitHub en tu navegador cuando haces clic.
+- Solo se conecta a `api.github.com` para buscar actualizaciones (una vez al día; se puede desactivar en Preferencias). No envía datos tuyos ni de tu mouse. Los demás enlaces abren GitHub en tu navegador cuando haces clic.
 - Los drivers son **de solo lectura**: envían consultas de estado y nunca escriben la configuración del mouse.
 
 Son de especial interés los reportes sobre drivers que envíen comandos inesperados a un dispositivo.

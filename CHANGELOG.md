@@ -7,6 +7,16 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
+### Agregado
+- **Aviso de actualizaciones**: Cheddar revisa GitHub Releases al abrirse y una vez al día. Si hay una versión nueva, aparece **🎉 Actualización disponible** arriba del menú (con un puntito en el ícono de la barra) y una ventana con las novedades y los botones *Descargar*, *Más tarde* y *Omitir esta versión*. Envía una notificación por versión si las notificaciones están permitidas.
+- **Buscar actualizaciones…** en el menú, y en *Preferencias → General*: opción *Buscar actualizaciones automáticamente* (activada por defecto), fecha de la última comprobación y botón *Buscar ahora*.
+- Las notas de cada release de GitHub se generan desde este CHANGELOG (`scripts/changelog-section.sh`).
+
+### Privacidad
+- La única conexión a internet es una consulta a `api.github.com` para buscar actualizaciones, que se puede desactivar. No envía datos tuyos ni de tu mouse.
+
 ## [1.1.0] - 2026-12-10
 
 ### Agregado
@@ -50,6 +60,7 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - Modo terminal: `--print`, `--list` y `--help`.
 - Pruebas de parsers y timeouts (`make test`), previews generadas (`make previews`), CI en GitHub Actions y documentación de protocolos.
 
-[Unreleased]: https://github.com/Wachitugo/cheddar/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Wachitugo/cheddar/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Wachitugo/cheddar/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Wachitugo/cheddar/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Wachitugo/cheddar/releases/tag/v1.0.0

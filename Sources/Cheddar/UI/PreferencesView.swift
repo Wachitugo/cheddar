@@ -6,6 +6,8 @@ struct PreferencesView: View {
     @ObservedObject var manager: DeviceManager
     @ObservedObject var tap: EventTapController
     var actions: SoftwareSettingsActions
+    @ObservedObject var updates: UpdateChecker
+    var onCheckUpdates: () -> Void
     var onRequestNotifications: () -> Void
 
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -87,6 +89,23 @@ struct PreferencesView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
+            Section {
+                Toggle("Buscar actualizaciones automáticamente", isOn: $settings.checkForUpdates)
+                LabeledContent("Última comprobación", value: lastCheckText)
+                HStack {
+                    Button("Buscar ahora", action: onCheckUpdates)
+                        .disabled(updates.status == .checking)
+                    if updates.status == .checking { ProgressView().controlSize(.small) }
+                    Spacer()
+                    Text(updateStatusText).font(.caption).foregroundStyle(updateStatusColor)
+                }
+            } header: {
+                Text("Actualizaciones")
+            } footer: {
+                Text("Cheddar solo se conecta a api.github.com para ver si hay una versión nueva, una vez al día. No envía datos tuyos ni de tu mouse.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             Section("Acerca de Cheddar") {
                 LabeledContent("Versión", value: version)
                 Link("Ver el proyecto en GitHub", destination: AppLinks.repository)
@@ -94,6 +113,29 @@ struct PreferencesView: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private var lastCheckText: String {
+        guard let date = updates.lastCheck else { return "Nunca" }
+        return date.formatted(date: .abbreviated, time: .shortened)
+    }
+
+    private var updateStatusText: String {
+        switch updates.status {
+        case .idle: return updates.available.map { "Disponible: v\($0.version?.description ?? $0.tagName)" } ?? ""
+        case .checking: return "Buscando…"
+        case .upToDate: return "Estás al día (v\(version))"
+        case .available(let release): return "Disponible: v\(release.version?.description ?? release.tagName)"
+        case .failed(let message): return message
+        }
+    }
+
+    private var updateStatusColor: Color {
+        switch updates.status {
+        case .failed: return .orange
+        case .available: return .accentColor
+        default: return updates.available == nil ? .secondary : .accentColor
+        }
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

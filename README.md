@@ -41,6 +41,7 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 - [Instalación](#instalación)
 - [Uso](#uso)
 - [Preferencias](#preferencias)
+- [Actualizaciones](#actualizaciones)
 - [Medir DPI](#medir-dpi)
 - [Uso por terminal](#uso-por-terminal)
 - [Ajustes por software](#ajustes-por-software)
@@ -60,10 +61,11 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 - 📊 **Varios mouses a la vez**: una tarjeta por dispositivo con nivel, estado de carga y hora de la última lectura.
 - 🎯 **Ícono propio en la barra**: un mouse que se llena según la carga, para que no se confunda con la batería de tu Mac. Se pone rojo cuando queda poca.
 - 🔔 **Aviso de batería baja** con umbral configurable (una notificación por mouse, sin spam).
+- 🎉 **Aviso de actualizaciones**: te avisa en el menú cuando sale una versión nueva, con sus novedades y un botón para descargarla.
 - 🔌 **Conexión en caliente**: detecta al instante cuando conectas o desconectas un receptor.
 - 😴 **Mouse en reposo**: conserva la última lectura y la muestra atenuada.
 - 📏 **Medir DPI**: calcula el DPI real de tu sensor con una regla, sin drivers del fabricante ([cómo funciona](#medir-dpi)).
-- 🔒 **Solo lectura y sin permisos especiales**: leer la batería no pide *Monitoreo de entrada* ni contraseña de administrador, y la app no se conecta a internet. Las mediciones y los ajustes de botones y scroll piden permiso solo cuando los usas.
+- 🔒 **Solo lectura y sin permisos especiales**: leer la batería no pide *Monitoreo de entrada* ni contraseña de administrador, y la app solo se conecta a `api.github.com` para buscar actualizaciones (se puede desactivar). No envía datos tuyos ni de tu mouse. Las mediciones y los ajustes de botones y scroll piden permiso solo cuando los usas.
 - 🪶 **Liviana**: Swift nativo (AppKit + SwiftUI), binario universal (Apple Silicon + Intel) y cero dependencias.
 - ⌨️ **Modo terminal** (`--print`, `--list`) para diagnosticar y reportar mouses nuevos.
 - 🎛️ **Ajustes por software para cualquier mouse**: desactivar la aceleración, sensibilidad, botones laterales (Atrás/Adelante, Mission Control, atajos…), invertir el scroll solo en el mouse y scroll lineal ([detalles](#ajustes-por-software)).
@@ -179,6 +181,21 @@ La batería se lee al abrir la app, al abrir el menú, al despertar la Mac y cad
 | **General** | Abrir al iniciar sesión e intervalo de actualización (30 s, 1, 2 o 5 min) |
 | **Barra de menú** | Estilo del ícono (mouse con nivel, símbolo del sistema o solo texto) y mostrar u ocultar el porcentaje |
 | **Batería baja** | Umbral (5–50 %) y notificación. Se usa rojo por debajo del umbral y naranja por debajo del doble |
+| **Actualizaciones** | Buscar actualizaciones automáticamente (activado por defecto), fecha de la última comprobación y botón *Buscar ahora* |
+
+## Actualizaciones
+
+Cheddar revisa si hay una versión nueva **al abrirse y una vez al día** (también al despertar la Mac, si ya pasaron 24 h). Cuando la hay:
+
+- Aparece **🎉 Actualización disponible: vX.Y.Z** arriba del menú y un puntito en el ícono de la barra.
+- Al hacer clic se abre una ventana con las **novedades** del release y los botones **Descargar** (baja el `.dmg`), **Más tarde** y **Omitir esta versión**.
+- Si tienes las notificaciones permitidas, recibes **un solo aviso** por versión.
+
+Para instalarla, abre el `.dmg` descargado y arrastra Cheddar a Aplicaciones, reemplazando la versión anterior. También puedes buscar a mano con **Buscar actualizaciones…** en el menú.
+
+> 🔒 **Privacidad:** esta es la única conexión a internet de Cheddar. Solo consulta `https://api.github.com/repos/Wachitugo/cheddar/releases/latest`, sin cookies ni identificadores, y no envía datos tuyos ni de tu mouse. Puedes desactivarla en *Preferencias → General → Buscar actualizaciones automáticamente*.
+
+> 👀 ¿Prefieres enterarte por GitHub? Haz clic en **Watch → Custom → Releases** en el repositorio.
 
 ## Medir DPI
 
@@ -208,6 +225,8 @@ $APP --list    # lista todas las colecciones HID (para reportar mouses nuevos)
 
 $APP --measure-dpi 10   # mide el DPI moviendo el mouse 10 cm (Enter para empezar y terminar)
 # DPI ≈ 800 (exacto: 803)
+
+$APP --check-updates   # muestra la versión local, la última publicada y si hay actualización
 ```
 
 > [!NOTE]

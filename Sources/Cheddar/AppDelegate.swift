@@ -18,6 +18,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         measurePolling: { [weak self] in self?.openMeasurePolling(vidPid: $0) },
         reset: { [weak self] in self?.resetSoftwareSettings() })
     private var cancellables = Set<AnyCancellable>()
+    private let updates = UpdateChecker()
+    private var updateTimer: Timer?
+    private var updateWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
@@ -43,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .sink { [weak self] _ in DispatchQueue.main.async { self?.render() } }.store(in: &cancellables)
         render()
         setUpSoftwareSettings()
+        setUpUpdates()
     }
 
     /// Los ajustes por software solo rigen mientras Cheddar está abierto.
@@ -54,6 +58,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        if let release = updates.available {
+            let version = release.version?.description ?? release.tagName
+            let update = item("Actualización disponible: v\(version)", symbol: "sparkles", key: "", action: #selector(showUpdateWindow))
+            update.attributedTitle = NSAttributedString(
+                string: "🎉 Actualización disponible: v\(version)",
+                attributes: [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)])
+            update.image = nil
+            menu.addItem(update)
+            menu.addItem(.separator())
+        }
         if manager.mice.isEmpty {
             menu.addItem(hosted(EmptyStateView()))
             let help = item("¿Tu mouse no aparece?", symbol: "questionmark.circle", key: "", action: #selector(reportDevice))
@@ -71,6 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item("Actualizar ahora", symbol: "arrow.clockwise", key: "r", action: #selector(refresh)))
         menu.addItem(item("Medir DPI…", symbol: "ruler", key: "d", action: #selector(showMeasureDPI)))
         menu.addItem(item("Preferencias…", symbol: "gearshape", key: ",", action: #selector(showPreferences)))
+        menu.addItem(item("Buscar actualizaciones…", symbol: "arrow.down.circle", key: "", action: #selector(checkForUpdatesManually)))
         menu.addItem(.separator())
         let quit = NSMenuItem(title: "Salir", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.image = NSImage(systemSymbolName: "xmark.square", accessibilityDescription: nil)
@@ -132,6 +147,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let color { attributes[.foregroundColor] = color }
         button.attributedTitle = NSAttributedString(string: text, attributes: attributes)
         button.alphaValue = state.stale ? 0.6 : 1
+        if updates.available != nil, let image = button.image {
+            button.image = StatusIcon.withUpdateBadge(image)
+        }
         if let primary {
             button.toolTip = "\(primary.name): " + (percent.map { "\($0)%" } ?? "sin lectura")
         } else {
@@ -217,11 +235,89 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         tap.update(settings.tapConfig)
     }
 
+    // MARK: - Actualizaciones
+
+    private func setUpUpdates() {
+        updates.$available.receive(on: RunLoop.main)
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.render() } }.store(in: &cancellables)
+        // Primera comprobación con retraso, para no competir con el arranque.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.automaticUpdateCheck(force: true) }
+        updateTimer = Timer.scheduledTimer(withTimeInterval: 60 * 60, repeats: true) { [weak self] _ in
+            self?.automaticUpdateCheck(force: false)
+        }
+        updateTimer?.tolerance = 300
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(wakeUpdateCheck), name: NSWorkspace.didWakeNotification, object: nil)
+    }
+
+    @objc private func wakeUpdateCheck() { automaticUpdateCheck(force: false) }
+
+    /// Comprobación automática: al iniciar, y luego cuando hayan pasado 24 h.
+    private func automaticUpdateCheck(force: Bool) {
+        guard settings.checkForUpdates, force || updates.isDue else { return }
+        updates.check { [weak self] status in
+            guard let self, case .available(let release) = status else { return }
+            let version = release.version?.description ?? release.tagName
+            if self.updates.notifiedVersion != version {
+                self.updates.notifiedVersion = version
+                self.notifier.notifyUpdate(version: version)
+            }
+        }
+    }
+
+    @objc private func checkForUpdatesManually() {
+        updates.check(manual: true) { [weak self] status in
+            guard let self else { return }
+            switch status {
+            case .available: self.showUpdateWindow()
+            case .upToDate:
+                self.alert("Estás al día", "Tienes la última versión de Cheddar (v\(self.updates.currentVersion)).")
+            case .failed(let message):
+                self.alert("No se pudo buscar actualizaciones", message + " Vuelve a intentarlo más tarde.")
+            default: break
+            }
+        }
+    }
+
+    @objc private func showUpdateWindow() {
+        guard let release = updates.available else { return }
+        updateWindow?.close()
+        let view = UpdateView(
+            release: release, currentVersion: updates.currentVersion,
+            onDownload: { [weak self] in
+                NSWorkspace.shared.open(release.macDownloadURL)
+                self?.updateWindow?.close()
+            },
+            onLater: { [weak self] in self?.updateWindow?.close() },
+            onSkip: { [weak self] in
+                self?.updates.skip(release)
+                self?.updateWindow?.close()
+            })
+        let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+        window.title = "Actualización de Cheddar"
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.center()
+        updateWindow = window
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func alert(_ title: String, _ message: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.runModal()
+    }
+
     // MARK: - Preferencias
 
     @objc private func showPreferences() {
         if preferencesWindow == nil {
-            let view = PreferencesView(settings: settings, manager: manager, tap: tap, actions: softwareActions) { [weak self] in
+            let view = PreferencesView(settings: settings, manager: manager, tap: tap, actions: softwareActions,
+                                       updates: updates,
+                                       onCheckUpdates: { [weak self] in self?.checkForUpdatesManually() }) { [weak self] in
                 self?.notifier.requestAuthorization { granted in
                     if !granted { self?.settings.notifyLowBattery = false }
                 }
