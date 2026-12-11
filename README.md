@@ -74,8 +74,23 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 | **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6 (receptor Xenta) | `1D57:FA60`, `1D57:FA65` | 🧪 |
 | **Logitech** | Receptores Unifying, Bolt y Lightspeed; mouses HID++ 2.0 | `046D:*` | 🧪 |
 | **Razer** | Mouses inalámbricos con el protocolo de 90 bytes | `1532:*` | 🧪 |
+| **SteelSeries** | Aerox 3 / 5 / 9 Wireless, Prime (Mini) Wireless | `1038:1838`, `183A`, `1878`, `187A`, `1852`, `1854`, `185C`, `185E`, `1860`, `1862`, `1858`, `185A`, `1874`, `1876`, `1840`, `1842`, `1848`, `184A` | 🧪 |
+| SteelSeries | Rival 3 Wireless (Gen 1 y 2), Rival 650 Wireless | `1038:1830`, `1872`, `1726`, `172B` | 🧪 |
+| **HyperX** | Pulsefire Haste Wireless (receptor / cable) | `03F0:028E`, `03F0:048E` | 🧪 |
+| HyperX | Pulsefire Haste 2 Wireless | `03F0:0D97`, `03F0:0F98` | 🧪 |
+| **Glorious** | Model O, O-, D y D- Wireless (receptor y cable) | `258A:2022`, `2024`, `2023`, `2025`, `2011`, `2013`, `2012`, `2014` | 🧪 |
+| **Pulsar** | X2 V2 Mini, X2 CrazyLight Mini, X2N CrazyLight, 8K Dongle Gen.2 | `3710:5406`, `3414`, `3510`, `3554:F508`, `F507` | 🧪 |
+| **VXE / ATK** | VXE R1 Pro / Pro Max / SE+, ATK X1 Pro, ATK Fire X 8K | `3554:F58A`, `F58C`, `F58F`, `373B:1272`, `1273`, `1085`, `101A`, `101B` | 🧪 |
+| **LAMZU** | Atlantis V2 (receptor Compx) | `3554:F50D`, `F50F` | 🧪 |
+| LAMZU | Maya X (8K dongle / cable) | `373E:001E`, `001C` | 🧪 |
+| **VGN** | Dragonfly 4K | `3554:F505`, `F506` | 🧪 |
+| **Zaopin** | Z2 4K | `3554:F527`, `F526` | 🧪 |
+| **Teevolution** | Terra Pro | `3554:F523`, `F520` | 🧪 |
+| Otros receptores Compx | Cualquier mouse de `3554` / `373B` / `3710` con la colección `FF02:0002` | `3554:*`, `373B:*`, `3710:*` | 🧪 genérico |
+| **Ninjutso** | Sora V3 | `093A:EB02`, `093A:E010` | 🧪 |
+| **Darmoshark** | N5 y otros con receptor "1K NRF Receiver" | `1915:0723`, `1915:073C` | 🧪 |
 | **Bluetooth** | Magic Mouse y mouses que macOS ya reconoce (`BatteryPercent`) | — | ✅ mecanismo nativo de macOS |
-| SteelSeries, HyperX, Glorious, Pulsar, Lamzu, VXE… | — | — | 🔜 |
+| Darmoshark (chip Telink `248A:FF**`), Ninjutso Sora V2, WLmouse, G-Wolves, LAMZU Tachi, Endgame Gear, VAXEE… | — | — | 🔜 hay protocolos documentados, faltan pruebas y PIDs confirmados |
 
 > [!NOTE]
 > Los drivers experimentales vienen activados. Si alguno te da problemas, puedes desactivarlos en **Preferencias → Dispositivos**.
@@ -272,9 +287,16 @@ Cheddar **reimplementa** protocolos que otros proyectos documentaron públicamen
 | [Attack-Shark-Battery-KDE](https://gitlab.com/kxinha/Attack-Shark-Battery-KDE) y [daeoxide/attackshark-battery-windows](https://github.com/daeoxide/attackshark-battery-windows) | MIT | Frames pasivos `03 MM 40 ST NN` de Attack Shark |
 | [Solaar](https://github.com/pwr-Solaar/Solaar) | GPL-2.0 | Referencia de las features de batería de Logitech HID++ 2.0 |
 | [openrazer](https://github.com/openrazer/openrazer) | GPL-2.0 (driver) | Formato de los reports de 90 bytes de Razer |
+| [flozz/rivalcfg](https://github.com/flozz/rivalcfg) | WTFPL | Comandos de batería `0x92`/`0xD2` y `AA 01` de SteelSeries y sus PIDs |
+| [3F3Feng/trafficmonitor-mousemonitor](https://github.com/3F3Feng/trafficmonitor-mousemonitor) | MIT | Colección `0xFFC0` y decodificación del nivel en SteelSeries |
+| [okms/haste-control](https://github.com/okms/haste-control) | MIT | Protocolo del HyperX Pulsefire Haste Wireless (heartbeat `0x51`), verificado en macOS |
+| [HeyOkay/HaloBattery](https://github.com/HeyOkay/HaloBattery) | MIT | Notas de protocolo y confirmaciones en hardware: HyperX Haste 2, Glorious, LAMZU, Pulsar/VXE/ATK/VGN/Zaopin/Teevolution, Ninjutso Sora V3, Darmoshark, SteelSeries |
+| [sizzlins/vxe-mouse-battery](https://github.com/sizzlins/vxe-mouse-battery) | MIT | Paquete Compx de 16 bytes (report `0x08`) y su checksum, verificado en VXE R1 PRO |
+| [Ryu-CZ/hid-glorious-battery](https://github.com/Ryu-CZ/hid-glorious-battery) y [korkje/mxw](https://github.com/korkje/mxw) | GPL-2.0 / — | Consulta `00 00 02 02 00 83` de Glorious (Sinowealth) |
+| [ayasaki-exs/darmoshark-battery](https://github.com/ayasaki-exs/darmoshark-battery) | GPL-2.0 | Consulta de energía y formatos de respuesta de Darmoshark (Nordic) |
 
 > [!IMPORTANT]
-> Este proyecto **no está afiliado ni respaldado** por AJAZZ, Attack Shark, Logitech, Razer ni Apple. Las marcas mencionadas pertenecen a sus respectivos dueños.
+> Este proyecto **no está afiliado ni respaldado** por AJAZZ, Attack Shark, Logitech, Razer, SteelSeries, HyperX, Glorious, Pulsar, LAMZU, VXE, ATK, VGN, Zaopin, Teevolution, Ninjutso, Darmoshark ni Apple. Las marcas mencionadas pertenecen a sus respectivos dueños.
 
 ## 💖 Apoya el proyecto
 

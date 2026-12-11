@@ -1,0 +1,66 @@
+import Foundation
+
+/// Receptores Sinowealth con la consulta de batería por feature report de 64 bytes:
+/// Glorious Model O / O- / D / D- Wireless (VID `0x258A`) y LAMZU Maya X (VID `0x373E`).
+///
+/// Documentado por HaloBattery (MIT, confirmado en Model O, O- y Maya X), Ryu-CZ/
+/// hid-glorious-battery y korkje/mxw; reimplementado desde la descripción:
+/// - SET_FEATURE report 0: `00 00 02 02 00 83` + ceros (64 bytes), esperar ~100 ms.
+/// - GET_FEATURE report 0: `A1 00 02 02 00 83 <carga> <nivel> …`.
+///   Byte 0: `A1` despierto, `A2` despertando, `A4` dormido; solo `A1` es una lectura válida.
+/// - El feature report es un buzón compartido: si otra app (p. ej. SignalRGB) escribe en él,
+///   la respuesta no trae `83` y se descarta.
+struct SinowealthDriver: BatteryDriver {
+    var id: String { "sinowealth-\(brand.lowercased())" }
+    let displayName = "Glorious / LAMZU (Sinowealth)"
+    let brand: String
+    let status = DriverStatus.experimental
+
+    let vendorID: Int
+    let models: [Int: String]
+    let usagePages: Set<Int>
+
+    static let glorious = SinowealthDriver(brand: "Glorious", vendorID: 0x258A, models: [
+        0x2022: "Glorious Model O Wireless", 0x2011: "Glorious Model O Wireless",
+        0x2024: "Glorious Model O- Wireless", 0x2013: "Glorious Model O- Wireless",
+        0x2023: "Glorious Model D Wireless", 0x2012: "Glorious Model D Wireless",
+        0x2025: "Glorious Model D- Wireless", 0x2014: "Glorious Model D- Wireless",
+    ], usagePages: [0xFFFF, 0xFFA0])
+
+    static let lamzuMayaX = SinowealthDriver(brand: "LAMZU", vendorID: 0x373E, models: [
+        0x001E: "LAMZU Maya X", 0x001C: "LAMZU Maya X",
+    ], usagePages: [0xFFFF])
+
+    static let reportLength = 64
+
+    func matches(_ info: HIDDeviceInfo) -> Bool {
+        info.vendorID == vendorID && models[info.productID] != nil
+            && usagePages.contains(info.usagePage) && info.maxFeatureReportSize >= Self.reportLength
+    }
+
+    func modelName(for info: HIDDeviceInfo) -> String? { models[info.productID] }
+
+    func read(_ info: HIDDeviceInfo) -> BatteryReading? {
+        guard let channel = HIDChannel(info) else { return nil }
+        var request = [UInt8](repeating: 0, count: Self.reportLength)
+        request.replaceSubrange(0..<6, with: [0x00, 0x00, 0x02, 0x02, 0x00, 0x83])
+        for _ in 0..<2 {
+            guard channel.setFeature(reportID: 0, request) else { return nil }
+            usleep(100_000)
+            for _ in 0..<3 {
+                if let r = channel.getFeature(reportID: 0, length: Self.reportLength), let reading = Self.parse(r) {
+                    return reading
+                }
+                usleep(80_000)
+            }
+        }
+        return nil
+    }
+
+    static func parse(_ raw: [UInt8]) -> BatteryReading? {
+        // Tolerar un report ID 00 delante (según la plataforma).
+        let r = raw.count > 8 && raw[0] == 0 && raw[1] == 0xA1 && raw[6] == 0x83 ? Array(raw.dropFirst()) : raw
+        guard r.count >= 8, r[0] == 0xA1, r[5] == 0x83, r[7] <= 100 else { return nil }
+        return BatteryReading(percent: Int(r[7]), charging: r[6] != 0)
+    }
+}

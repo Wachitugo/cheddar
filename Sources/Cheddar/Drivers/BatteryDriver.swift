@@ -35,6 +35,13 @@ enum DriverRegistry {
         AttackSharkDriver(),
         LogitechHIDPPDriver(),
         RazerDriver(),
+        SteelSeriesDriver(),
+        HyperXDriver(),
+        SinowealthDriver.glorious,
+        SinowealthDriver.lamzuMayaX,
+        NinjutsoDriver(),
+        DarmosharkDriver(),
+    ] + CompxDriver.all.map { $0 as any BatteryDriver } + [
         GenericHIDBatteryDriver(),
     ]
 

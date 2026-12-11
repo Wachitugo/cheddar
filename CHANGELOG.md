@@ -7,6 +7,17 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
+### Agregado
+- Drivers experimentales (solo lectura de batería):
+  - 🧪 **SteelSeries** (`1038`): Aerox 3/5/9 Wireless y Prime (Mini) Wireless (comando `0x92`/`0xD2`), Rival 3 Wireless (Gen 1 y 2) y Rival 650 Wireless (comando `AA 01`).
+  - 🧪 **HyperX** (`03F0`): Pulsefire Haste Wireless (heartbeat `0x51`) y Pulsefire Haste 2 Wireless (protocolo NGENUITY `50 02`).
+  - 🧪 **Glorious** Model O/O-/D/D- Wireless (`258A`) y **LAMZU Maya X** (`373E`): consulta Sinowealth por feature report.
+  - 🧪 **Receptores Compx** (report `0x08`, comando `0x04`): Pulsar, VXE / ATK, LAMZU Atlantis, VGN Dragonfly, Zaopin Z2, Teevolution Terra Pro y un driver genérico para otros receptores `3554`/`373B`/`3710`.
+  - 🧪 **Ninjutso** Sora V3 (`093A`) y **Darmoshark** con receptor Nordic (`1915`).
+- Pruebas de los parsers nuevos con frames citados de sus fuentes.
+
 ## [1.0.0] - 2026-12-10
 
 ### Agregado
@@ -23,5 +34,6 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 - Modo terminal: `--print`, `--list` y `--help`.
 - Pruebas de parsers y timeouts (`make test`), previews generadas (`make previews`), CI en GitHub Actions y documentación de protocolos.
 
-[Unreleased]: https://github.com/Wachitugo/cheddar/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Wachitugo/cheddar/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Wachitugo/cheddar/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Wachitugo/cheddar/releases/tag/v1.0.0

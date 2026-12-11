@@ -129,3 +129,50 @@ Referencia: formato documentado por [openrazer](https://github.com/openrazer/ope
 
 macOS publica la propiedad `BatteryPercent` en el IORegistry para el Magic Mouse y otros mouses Bluetooth que reconoce.
 Cheddar la lee con `IORegistryEntrySearchCFProperty` sin comunicarse con el dispositivo.
+
+## SteelSeries (VID `0x1038`) · 🧪 experimental
+
+Fuentes: [flozz/rivalcfg](https://github.com/flozz/rivalcfg) (WTFPL), [3F3Feng/trafficmonitor-mousemonitor](https://github.com/3F3Feng/trafficmonitor-mousemonitor) (MIT), [HaloBattery](https://github.com/HeyOkay/HaloBattery) (MIT).
+
+- Colección vendor `0xFFC0`. Output report sin ID de 64 bytes; la respuesta llega como input report.
+- **Aerox 3/5/9 y Prime**: `92` por cable, `D2` (= `92 | 0x40`) por el receptor. Respuesta `<eco> <nivel>`: bit 7 = cargando, bits 0–6 = paso 1–21 → `(v − 1) × 5` %. Si el valor es mayor que 21, ya es el porcentaje. `0` = mouse dormido. Ejemplo confirmado: `d2 04` = 15 %.
+- **Rival 3 Wireless / Rival 650**: `AA 01`. Respuesta `<nivel> ? <carga>` (rivalcfg) o `AA <nivel> ? <carga>` (steel-mouse).
+
+## HyperX (VID `0x03F0`) · 🧪 experimental
+
+- **Pulsefire Haste Wireless** (`028E` receptor, `048E` cable), de [okms/haste-control](https://github.com/okms/haste-control) (MIT, verificado en macOS). Colección `0xFF00`/`0x01`, output sin ID de 64 bytes `51 00…`. Respuesta `51 00 00 09 <nivel> <carga> <umbral> … <mV LE>`. La respuesta `51 … 02 EC AC` significa "sin datos" (mouse dormido).
+- **Pulsefire Haste 2 Wireless** (`0D97`, `0F98`), protocolo NGENUITY documentado por HaloBattery. Output con report ID `0x50`: `50 02 00…`. Respuesta con ID `0x51`: `51 02 <nivel> <estado> <temp i16> <mV u16>`. Estado: 0 no carga, 1 cargando, 2 llena, 3 error, `FF` desconocido.
+
+## Glorious y LAMZU Maya X (Sinowealth) · 🧪 experimental
+
+Fuentes: HaloBattery (MIT, confirmado en Model O, O- y Maya X), [Ryu-CZ/hid-glorious-battery](https://github.com/Ryu-CZ/hid-glorious-battery) y [korkje/mxw](https://github.com/korkje/mxw).
+
+- Feature report 0 de 64 bytes (colección `0xFFFF` o `0xFFA0`).
+- `SET_FEATURE`: `00 00 02 02 00 83` + ceros. Espera ~100 ms.
+- `GET_FEATURE`: `A1 00 02 02 00 83 <carga> <nivel>`. El primer byte indica el estado: `A1` despierto, `A2` despertando, `A4` dormido. Solo `A1` con `83` es una lectura válida.
+- El report es un buzón compartido. Si SignalRGB u otra app escribe en él, la respuesta no trae `83` y se descarta.
+
+## Receptores Compx: Pulsar, VXE / ATK, LAMZU Atlantis, VGN, Zaopin, Teevolution · 🧪 experimental
+
+Fuentes: [sizzlins/vxe-mouse-battery](https://github.com/sizzlins/vxe-mouse-battery) (MIT, verificado en VXE R1 PRO) y HaloBattery (MIT, confirmado en varios modelos), a partir de andrewrabert/python-pulsar-mouse-tool.
+
+- Colección `0xFF02`/`0x0002`, report ID `0x08`, paquete de 16 bytes en el output y en el input.
+- Paquete: `<cmd> <status> <addr lo> <addr hi> <len> <payload ×10> <checksum>`, con `checksum = 0x55 − (0x08 + suma(bytes 0…14))`.
+- `GetBatteryLevel` = `0x04`. Petición: `08 04 00…00 49`.
+- Respuesta: `08 04 00 00 00 02 <nivel> <carga> <mV hi> <mV lo> … <checksum>`. Ejemplo: `… 5F 01 10 3B` = 95 %, cargando, 4155 mV. Si el checksum no coincide, la respuesta se descarta.
+
+## Ninjutso Sora V3 (VID `0x093A`) · 🧪 experimental
+
+Fuente: HaloBattery (MIT), a partir de OpenMouse-Project/mouse-protocol.
+
+- Colección `0xFF01`, feature report `0x06`.
+- Batería: `06 12 00 00 01 00…`. Carga: `06 11 00 00 01 00…`.
+- Respuesta: `06 <cmd> 00 00 01 00 01 00 <valor>`.
+
+## Darmoshark, receptor Nordic (VID `0x1915`) · 🧪 experimental
+
+Fuentes: [ayasaki-exs/darmoshark-battery](https://github.com/ayasaki-exs/darmoshark-battery) (GPL-2.0, solo se usó la descripción) y HaloBattery (MIT, confirmado en N5).
+
+- Colección `0xFF0A`/`0x0001`, output e input sin ID de 64 bytes.
+- Petición: `41 00 81 01` por el receptor o `01 00 81 01` por cable, seguida de ceros. El checksum en el byte 63 hace que la suma del report completo sea `0xA1`.
+- Respuesta: `(r[0] & 0x3F) == 1` y `r[3] == 1`. Si `r[6..7] == 15 19`, el nivel está en `r[11]`; si no, en `r[6]`. El byte de carga todavía no está descifrado.

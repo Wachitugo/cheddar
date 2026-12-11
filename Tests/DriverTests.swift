@@ -47,6 +47,63 @@ enum DriverTests {
         check(r.count == 90 && r[1] == 0x1F && r[6] == 0x07 && r[7] == 0x80, "estructura del report")
         check(r[88] == r[2..<88].reduce(0, ^), "CRC = XOR bytes 2…87")
 
+        print("SteelSeries (rivalcfg / HaloBattery)")
+        check(SteelSeriesDriver.parseAerox([0xD2, 0x04], command: 0xD2) == BatteryReading(percent: 15, charging: false),
+              "Aerox 9 'd2 04' → 15 % (captura de HaloBattery #79)")
+        check(SteelSeriesDriver.parseAerox([0x92, 0x95], command: 0x92) == BatteryReading(percent: 100, charging: true),
+              "bit 7 = cargando, paso 21 → 100 %")
+        check(SteelSeriesDriver.parseAerox([0x00, 0xD2, 0x0B], command: 0xD2)?.percent == 50, "report ID 00 delante tolerado")
+        check(SteelSeriesDriver.parseAerox([0xD2, 0x00], command: 0xD2) == nil, "nivel 0 = dormido, no 0 %")
+        check(SteelSeriesDriver.parseAerox([0x92, 0x05], command: 0xD2) == nil, "eco de otro comando rechazado")
+        check(SteelSeriesDriver.parseRival([50, 0, 1]) == BatteryReading(percent: 50, charging: true), "Rival 3 (forma rivalcfg)")
+        check(SteelSeriesDriver.parseRival([0xAA, 70, 0, 0]) == BatteryReading(percent: 70, charging: false), "Rival 3 (forma con eco)")
+        check(SteelSeriesDriver.parseRival([50, 0, 7]) == nil, "byte de carga inválido rechazado")
+        check(SteelSeriesDriver.models[0x1838]?.name == "SteelSeries Aerox 3 Wireless", "PID 1038:1838 → Aerox 3 Wireless")
+
+        print("HyperX")
+        let haste: [UInt8] = [0x51, 0, 0, 0x09, 0x4E, 0x00, 0x0A, 0x1B, 0x00, 0x92, 0x0F, 0x02, 0x04]
+        check(HyperXDriver.parseHaste(haste) == BatteryReading(percent: 78, charging: false), "Haste: heartbeat 51 … 4e 00 → 78 %")
+        check(HyperXDriver.parseHaste([0x51, 0, 0, 0x02, 0xEC, 0xAC]) == nil, "Haste: '02 ec ac' = sin datos")
+        check(HyperXDriver.parseNgenuity([0x51, 0x02, 85, 1]) == BatteryReading(percent: 85, charging: true), "Haste 2: 51 02 85 01")
+        check(HyperXDriver.parseNgenuity([0x51, 0x02, 85, 0xFF])?.charging == nil, "Haste 2: estado FF = carga desconocida")
+        check(HyperXDriver.models[0x028E] != nil && HyperXDriver.models[0x0F98] != nil, "PIDs 03F0:028E y 03F0:0F98")
+
+        print("Glorious / LAMZU Maya X (Sinowealth)")
+        check(SinowealthDriver.parse([0xA1, 0, 2, 2, 0, 0x83, 0, 41]) == BatteryReading(percent: 41, charging: false),
+              "a1 … 83 00 29 → 41 %")
+        check(SinowealthDriver.parse([0, 0xA1, 0, 2, 2, 0, 0x83, 1, 36])?.charging == true, "con report ID delante, cargando")
+        check(SinowealthDriver.parse([0xA4, 0, 2, 2, 0, 0x83, 0, 50]) == nil, "A4 dormido rechazado")
+        check(SinowealthDriver.parse([0xA1, 0, 2, 8, 2, 0, 1, 0xFF]) == nil, "frame de SignalRGB (sin 83) rechazado")
+        check(SinowealthDriver.glorious.models[0x2022] == "Glorious Model O Wireless", "PID 258A:2022 → Model O")
+        check(SinowealthDriver.lamzuMayaX.models[0x001E] == "LAMZU Maya X", "PID 373E:001E → Maya X")
+
+        print("Compx (Pulsar / VXE / ATK / LAMZU / VGN / Zaopin)")
+        let request = CompxDriver.makeRequest(command: 0x04)
+        check(request.count == 17 && request[0] == 0x08 && request[1] == 0x04 && request[16] == 0x49,
+              "petición 08 04 … 49 (0x55 − 0x0C)")
+        let pulsarID: [UInt8] = [0x10, 0, 0, 0, 0x03, 0x57, 0x1A, 0xE4, 0, 0, 0, 0, 0, 0, 0]
+        check(CompxDriver.checksum(pulsarID[...]) == 0xE5, "checksum del frame real de Pulsar (… e5)")
+        var reply: [UInt8] = [0x04, 0, 0, 0, 0x02, 0x5F, 0x01, 0x10, 0x3B, 0, 0, 0, 0, 0, 0]
+        reply.append(CompxDriver.checksum(reply[...]))
+        check(CompxDriver.parse([0x08] + reply) == BatteryReading(percent: 95, charging: true), "VXE R1 PRO: 95 % cargando")
+        var bad = reply; bad[15] &+= 1
+        check(CompxDriver.parse([0x08] + bad) == nil, "checksum incorrecto rechazado")
+        check(CompxDriver.vxe.models[CompxDriver.key(0x3554, 0xF58A)] != nil, "PID 3554:F58A → VXE")
+        check(CompxDriver.pulsar.models[CompxDriver.key(0x3710, 0x5406)] != nil, "PID 3710:5406 → Pulsar")
+
+        print("Ninjutso Sora V3")
+        check(NinjutsoDriver.parseValue([6, 0x12, 0, 0, 1, 0, 1, 0, 80], command: 0x12) == 80, "06 12 … 50 → 80 %")
+        check(NinjutsoDriver.parseValue([6, 0x11, 0, 0, 1, 0, 1, 0, 1], command: 0x12) == nil, "comando distinto rechazado")
+
+        print("Darmoshark (Nordic)")
+        check(DarmosharkDriver.makeRequest(wireless: false)[63] == 30, "checksum cable = 30 (doc)")
+        let rx = DarmosharkDriver.makeRequest(wireless: true)
+        check(rx[0] == 0x41 && rx.reduce(0) { $0 + Int($1) } % 256 == 0xA1, "receptor: 0x41 y suma 0xA1")
+        var dms = [UInt8](repeating: 0, count: 64); dms[0] = 0x41; dms[3] = 1; dms[6] = 63
+        check(DarmosharkDriver.parse(dms)?.percent == 63, "formato legacy: nivel en byte 6")
+        dms[6] = 0x15; dms[7] = 0x19; dms[11] = 63
+        check(DarmosharkDriver.parse(dms)?.percent == 63, "formato v2: nivel en byte 11")
+
         print("Sin dispositivos / timeouts")
         let manager = DeviceManager(includeExperimental: true)
         let start = Date()
