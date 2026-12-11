@@ -472,7 +472,7 @@ internal sealed class MainForm : Form
         var primaryId = _app.Devices.PrimaryMouse(_app.Settings.PrimaryMouseId)?.Id;
         var mouse = mice.FirstOrDefault(m => m.Id == primaryId) ?? mice.FirstOrDefault();
         page.Controls.Add(Header(L.T("Mouse configuration"),
-            mouse is null ? L.T("Connect a supported mouse to see its settings.") : $"{mouse.DisplayName(_app.Devices.State(mouse.Id))} · {mouse.Brand} · {mouse.Identifier}"));
+            mouse is null ? L.T("Connect a supported mouse to see its settings.") : $"{mouse.Name} · {mouse.Brand} · {mouse.Identifier}"));
 
         var card = NewCard(new TextBlock(L.T("Mouse settings (hardware)"), Theme.Semibold(11f), _theme.Text, _theme.Card));
         foreach (var (title, measure) in new (string, Action?)[]
