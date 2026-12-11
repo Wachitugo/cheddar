@@ -180,6 +180,10 @@ Cheddar también tiene una versión para **Windows**: una aplicación con ventan
 
 La ventana tiene una barra lateral con **Dispositivos** (una tarjeta por mouse con su batería, una barra de nivel que se pone roja cuando está baja, si está cargando y la última lectura), **Herramientas** (Medir DPI y polling rate), **Configuración del mouse** (ajustes de hardware y cómo ayudar a habilitarlos), **Preferencias** y **Acerca de**. Sigue el tema claro/oscuro de Windows y recuerda su tamaño y posición. Al cerrarla, Cheddar sigue en la bandeja (haz clic en el ícono para volver a abrirla) o se cierra, como prefieras; cuando se inicia con Windows queda solo en la bandeja.
 
+**Siempre a la vista:** la batería aparece en el botón de Cheddar en la barra de tareas (barra de color + globo con el número) y en el ícono de la bandeja. Si Windows esconde el ícono detrás de **^**, Cheddar te muestra cómo fijarlo. También hay un widget experimental dibujado sobre la barra de tareas (Preferencias → Barra de tareas).
+
+<p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="Batería en la barra de tareas de Windows: globo en el botón de Cheddar y el widget experimental"></p>
+
 1. Descarga el instalador: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) o [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows en ARM).
 2. Ábrelo. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**: Cheddar todavía no tiene una firma de pago de Microsoft.
 3. Sigue el asistente (English, Español, Português o 简体中文). Se instala **solo para tu usuario, sin permisos de administrador**, en `%LOCALAPPDATA%\Programs\Cheddar`, agrega Cheddar al **menú Inicio** y, si quieres, un acceso directo en el escritorio y el **inicio con Windows**.

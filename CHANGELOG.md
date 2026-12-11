@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - **Low battery on the Dock icon**: a badge with the primary mouse's percentage when it's at or below the low battery threshold and not charging. It can be turned off with **Show low battery on the Dock icon**.
 - **Keep in Dock**: with the Dock icon set to **Always**, *Preferences → General → Dock* can pin Cheddar in the Dock (so the icon stays after quitting) or remove it. It only changes the Dock when you click (the Dock reloads for a second).
 - App menus (Cheddar, Edit, View, Window) while Cheddar is in the Dock, with the usual shortcuts (⌘, ⌘W, ⌘M, ⌘Q, copy and paste).
+- 🧪 **Windows: battery on the taskbar button**: Cheddar's taskbar button shows a colored progress bar (green, yellow when low, red when critical) and a badge with the primary mouse's percentage. On by default (*Preferences → Taskbar*).
+- 🧪 **Windows: pin the icon**: if Windows hides Cheddar's icon behind the **^** arrow, Cheddar explains how to pin it (one-time notice, a banner in **Devices** and *Preferences → Taskbar → How to pin it*), with a button that opens the taskbar settings.
+- 🧪 **Windows: "Minimize to the taskbar"** option when closing the window, so the button with the battery stays in sight.
+- 🧪 **Windows: experimental taskbar widget** (off by default): a small mouse icon and percentage drawn on the taskbar next to the tray. It hides in full-screen apps and with an auto-hidden taskbar. It isn't an official Windows API, so it may misplace itself with some taskbar layouts.
+- README: **Always in sight** paragraph and taskbar capture in the Windows section.
 - README: **Main window** section with light and dark previews (`make previews`).
 
 ### Changed
@@ -24,6 +29,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - **⌘Q keeps Cheddar in the menu bar**: ⌘Q (Cheddar → Quit Cheddar) and Dock → Quit close the window instead of quitting (and, by default, take Cheddar out of the Dock), so the battery stays in the menu bar; the first time, a bubble under the menu bar icon explains it. **Quit Cheddar** in the menu bar menu (⌥⌘Q) really quits, and so do log out, restart, shut down and installers. A new **⌘Q keeps Cheddar in the menu bar** switch in *Preferences → General* (on by default) brings back the classic behavior.
 - The menu bar menu is shorter: mouse cards, **Open Cheddar** (⌘O), **Refresh now** (⌘R), **Measure DPI…** (⌘D), **Preferences…** (⌘,), **Check for Updates…** and **Quit Cheddar**. Configure…, Measure DPI… and Preferences… open the matching section of the main window instead of separate windows.
 - The **About** section replaces the About block in Preferences.
+- 🧪 Windows: sharper tray icon: big bold digits drawn at the taskbar's DPI, contrast chosen from the taskbar's actual color and a level bar; redrawn when the theme, DPI or Explorer change. **Number** is now the default icon style.
+- Windows version is now 1.3.0, the same as macOS.
+
+### Fixed
+- Windows: UI updates (tray icon, window) could run off the UI thread, so the icon didn't always refresh.
+- Windows: closing the window could close the taskbar widget instead.
 
 ## [1.2.1] - 2026-12-11
 

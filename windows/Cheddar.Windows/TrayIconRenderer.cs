@@ -85,47 +85,32 @@ public static class TrayIconRenderer
         Prepare(g);
         using (var hit = new SolidBrush(Color.FromArgb(1, 0, 0, 0))) g.FillRectangle(hit, 0, 0, bitmap.Width, bitmap.Height);
         var ink = Ink(darkTaskbar);
-        var band = TaskbarLogic.Band(percent, threshold);
-        var level = charging == true ? (darkTaskbar ? Color.FromArgb(0x4C, 0xC2, 0xFF) : Color.FromArgb(0x00, 0x67, 0xC0)) : LevelColor(band, darkTaskbar);
         var text = percent is { } p ? TaskbarLogic.IconText(p) + " %" : "--";
         var w = bitmap.Width;
         var h = bitmap.Height;
 
-        RectangleF battery, label;
+        // Same mouse glyph as the tray icon, filled with the level color.
+        float iconSize;
+        PointF iconAt;
+        RectangleF label;
         if (horizontal)
         {
-            var bh = h * 0.42f;
-            var bw = bh * 1.9f;
-            battery = new RectangleF(h * 0.18f, (h - bh) / 2, bw, bh);
-            label = new RectangleF(battery.Right + h * 0.2f, h * 0.2f, w - battery.Right - h * 0.3f, h * 0.6f);
+            iconSize = h * 0.62f;
+            iconAt = new PointF(h * 0.12f, (h - iconSize) / 2);
+            label = new RectangleF(iconAt.X + iconSize + h * 0.1f, h * 0.2f, w - iconAt.X - iconSize - h * 0.2f, h * 0.6f);
         }
         else
         {
-            var bw = w * 0.5f;
-            var bh = bw * 0.52f;
-            battery = new RectangleF((w - bw) / 2, h * 0.1f, bw, bh);
-            label = new RectangleF(w * 0.08f, battery.Bottom + h * 0.1f, w * 0.84f, h - battery.Bottom - h * 0.18f);
+            iconSize = Math.Min(w * 0.5f, h * 0.42f);
+            iconAt = new PointF((w - iconSize) / 2, h * 0.06f);
+            label = new RectangleF(w * 0.08f, iconAt.Y + iconSize + h * 0.06f, w * 0.84f, h - iconAt.Y - iconSize - h * 0.14f);
         }
-        DrawBattery(g, battery, percent, ink, level);
+        var saved = g.Save();
+        g.TranslateTransform(iconAt.X, iconAt.Y);
+        DrawMouse(g, (int)Math.Round(iconSize), percent, threshold, Color.FromArgb(220, ink), stale: false, darkTaskbar);
+        g.Restore(saved);
         FillDigits(g, text, label, percent is null ? Color.FromArgb(160, ink) : ink, alignLeft: horizontal);
         return bitmap;
-    }
-
-    private static void DrawBattery(Graphics g, RectangleF r, int? percent, Color ink, Color level)
-    {
-        var stroke = Math.Max(1f, r.Height / 8f);
-        var nub = r.Width * 0.08f;
-        var body = new RectangleF(r.X, r.Y, r.Width - nub, r.Height);
-        using (var pen = new Pen(Color.FromArgb(220, ink), stroke))
-        using (var path = Rounded(body, r.Height / 4f))
-            g.DrawPath(pen, path);
-        using (var brush = new SolidBrush(Color.FromArgb(220, ink)))
-            g.FillRectangle(brush, body.Right, r.Y + r.Height * 0.32f, nub, r.Height * 0.36f);
-        if (percent is not { } p) return;
-        var inner = RectangleF.Inflate(body, -stroke * 1.5f, -stroke * 1.5f);
-        var width = Math.Max(stroke, inner.Width * Math.Clamp(p, 0, 100) / 100f);
-        using var fill = new SolidBrush(level);
-        g.FillRectangle(fill, inner.X, inner.Y, width, inner.Height);
     }
 
     /// <summary>Fills <paramref name="text"/> in bold, scaled to the box: full height, squeezed horizontally when too wide.</summary>
