@@ -236,7 +236,7 @@ public sealed class TrayApp : ApplicationContext
     {
         if (_settings.TaskbarWidget && _widget is null)
         {
-            _widget = new TaskbarWidget(() => OnUi(ShowMainWindow));
+            _widget = new TaskbarWidget(() => OnUi(ShowMainWindow), _deviceWindow.Handle);
             var (percent, charging, _) = PrimaryReading();
             _widget.SetState(percent, charging, _settings.LowBatteryThreshold, (WidgetPosition)_settings.TaskbarWidgetPosition);
         }

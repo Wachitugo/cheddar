@@ -23,7 +23,11 @@ internal sealed class TaskbarWidget : NativeWindow, IDisposable
     private bool _shown;
 
     /// <param name="onClick">Left click on the widget (opens the main window).</param>
-    public TaskbarWidget(Action onClick)
+    /// <param name="owner">
+    /// Hidden owner window: an owned window is never taken as the process' "main window", so tools that close
+    /// an app politely (WM_CLOSE to its main window) close Cheddar's window and not the widget.
+    /// </param>
+    public TaskbarWidget(Action onClick, IntPtr owner)
     {
         _onClick = onClick;
         CreateHandle(new CreateParams
@@ -31,6 +35,7 @@ internal sealed class TaskbarWidget : NativeWindow, IDisposable
             Caption = "CheddarTaskbarWidget",
             Style = unchecked((int)WS_POPUP),
             ExStyle = WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE,
+            Parent = owner,
         });
         _timer.Tick += (_, _) => Update();
         _timer.Start();
@@ -111,6 +116,8 @@ internal sealed class TaskbarWidget : NativeWindow, IDisposable
     {
         switch (m.Msg)
         {
+            case WM_CLOSE:
+                return; // Only Cheddar removes the widget (Preferences or exit).
             case WM_MOUSEACTIVATE:
                 m.Result = (IntPtr)MA_NOACTIVATE;
                 return;
@@ -144,6 +151,7 @@ internal sealed class TaskbarWidget : NativeWindow, IDisposable
     private const uint SWP_NOMOVE = 0x2;
     private const uint SWP_NOACTIVATE = 0x10;
     private const uint SWP_SHOWWINDOW = 0x40;
+    private const int WM_CLOSE = 0x10;
     private const int WM_SETCURSOR = 0x20;
     private const int WM_MOUSEACTIVATE = 0x21;
     private const int WM_LBUTTONUP = 0x202;
