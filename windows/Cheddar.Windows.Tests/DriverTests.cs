@@ -364,4 +364,60 @@ public class UpdateTests
     [InlineData("""{"tag_name":"v9.0.0","draft":true,"prerelease":false}""")]
     [InlineData("""{"tag_name":"v9.0.0","draft":false,"prerelease":true}""")]
     public void DraftsAndPrereleasesAreIgnored(string json) => Assert.Null(UpdateChecker.ParseRelease(json));
+
+public class ReleaseAssetTests
+{
+    private static readonly (string, string)[] All =
+    {
+        ("Cheddar.dmg", "https://x/Cheddar.dmg"),
+        ("Cheddar-Windows.zip", "https://x/zip"),
+        ("Cheddar-Windows-arm64.zip", "https://x/zip-arm64"),
+        ("Cheddar-Setup.exe", "https://x/setup"),
+        ("Cheddar-Setup-arm64.exe", "https://x/setup-arm64"),
+    };
+
+    [Theory]
+    [InlineData(Distribution.Installer, false, "https://x/setup")]
+    [InlineData(Distribution.Installer, true, "https://x/setup-arm64")]
+    [InlineData(Distribution.Portable, false, "https://x/zip")]
+    [InlineData(Distribution.Portable, true, "https://x/zip-arm64")]
+    public void PicksTheAssetForTheDistributionAndArchitecture(Distribution distribution, bool arm64, string expected) =>
+        Assert.Equal(expected, ReleaseAssets.Choose(All, distribution, arm64));
+
+    [Fact]
+    public void InstalledCopyFallsBackToTheZipWhenThereIsNoInstaller()
+    {
+        var onlyZips = new[] { ("Cheddar-Windows.zip", "https://x/zip"), ("Cheddar-Windows-arm64.zip", "https://x/zip-arm64") };
+        Assert.Equal("https://x/zip", ReleaseAssets.Choose(onlyZips, Distribution.Installer, arm64: false));
+        Assert.Equal("https://x/zip-arm64", ReleaseAssets.Choose(onlyZips, Distribution.Installer, arm64: true));
+    }
+
+    [Fact]
+    public void Arm64FallsBackToX64AssetsAndMacOnlyReleasesHaveNone()
+    {
+        var x64Only = new[] { ("Cheddar-Setup.exe", "https://x/setup") };
+        Assert.Equal("https://x/setup", ReleaseAssets.Choose(x64Only, Distribution.Portable, arm64: true));
+        Assert.Null(ReleaseAssets.Choose(new[] { ("Cheddar.dmg", "https://x/dmg") }, Distribution.Installer, arm64: false));
+    }
+
+    [Theory]
+    [InlineData(@"C:\Users\a\AppData\Local\Programs\Cheddar\Cheddar.exe", @"C:\Users\a\AppData\Local\Programs\Cheddar", Distribution.Installer)]
+    [InlineData(@"C:\Users\a\AppData\Local\Programs\Cheddar\Cheddar.exe", @"c:\users\a\appdata\local\programs\cheddar\", Distribution.Installer)]
+    [InlineData(@"C:\Users\a\Downloads\Cheddar-Windows\Cheddar.exe", @"C:\Users\a\AppData\Local\Programs\Cheddar", Distribution.Portable)]
+    [InlineData(@"C:\Users\a\Downloads\Cheddar.exe", null, Distribution.Portable)]
+    public void DetectsAnInstalledCopy(string processPath, string? installDir, Distribution expected) =>
+        Assert.Equal(expected, ReleaseAssets.Detect(processPath, installDir));
+
+    [Fact]
+    public void ParseReleaseUsesTheInstallerForInstalledCopies()
+    {
+        const string json = """
+            {"tag_name":"v1.2.1","html_url":"https://h","draft":false,"prerelease":false,
+             "assets":[{"name":"Cheddar-Windows.zip","browser_download_url":"https://x/zip"},
+                       {"name":"Cheddar-Setup.exe","browser_download_url":"https://x/setup"}]}
+            """;
+        Assert.Equal("https://x/setup", UpdateChecker.ParseRelease(json, Distribution.Installer, arm64: false)?.DownloadUrl);
+        Assert.Equal("https://x/zip", UpdateChecker.ParseRelease(json, Distribution.Portable, arm64: false)?.DownloadUrl);
+    }
+}
 }

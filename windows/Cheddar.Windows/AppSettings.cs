@@ -71,7 +71,7 @@ public static class StartupRegistration
     public static void Set(bool enabled)
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (enabled && Environment.ProcessPath is { } path) key.SetValue(ValueName, $"\"{path}\"");
+        if (enabled && Environment.ProcessPath is { } path) key.SetValue(ValueName, $"\"{path}\" {Program.BackgroundArgument}");
         else key.DeleteValue(ValueName, false);
     }
 }

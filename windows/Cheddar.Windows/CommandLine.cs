@@ -55,7 +55,7 @@ internal static class CommandLine
     private static int Dispatch(string[] args, List<string> arguments)
     {
         if (arguments.Contains("--help") || arguments.Contains("-h") || arguments.Contains("/?")) return Help();
-        if (arguments.Contains("--version")) { Console.WriteLine($"Cheddar for Windows v{UpdateChecker.CurrentVersion}"); return 0; }
+        if (arguments.Contains("--version")) { Console.WriteLine($"Cheddar for Windows v{UpdateChecker.CurrentVersion} ({(UpdateChecker.CurrentDistribution == Distribution.Installer ? "installed" : "portable")}, {(UpdateChecker.IsArm64 ? "arm64" : "x64")})"); return 0; }
         if (arguments.Contains("--list")) return List();
         if (arguments.Contains("--print")) return Print();
         var dpiIndex = arguments.IndexOf("--measure-dpi");

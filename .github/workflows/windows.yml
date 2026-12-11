@@ -2,7 +2,7 @@ name: Windows (beta)
 
 on:
   push:
-    branches: [main, windows-beta, "release/**"]
+    branches: [main, windows-beta, windows-installer, "release/**"]
     tags: ["v*"]
     paths-ignore: ["Sources/**", "Tests/**", "Resources/**"]
   pull_request:
@@ -56,11 +56,59 @@ jobs:
           Stop-Process -Id $tray.Id -Force
           Write-Host "La app de bandeja arrancó bien."
 
+      - name: Instalar Inno Setup (6.5 o posterior, incluye chino simplificado)
+        run: |
+          choco upgrade innosetup -y --no-progress
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "No se encontró ISCC.exe" }
+          (Get-Item $iscc).VersionInfo | Format-List ProductVersion
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Crear instaladores (Cheddar-Setup.exe y Cheddar-Setup-arm64.exe)
+        run: |
+          [xml]$props = Get-Content windows/Directory.Build.props
+          $version = $props.Project.PropertyGroup.Version
+          foreach ($arch in @("x64", "arm64")) {
+            & $env:ISCC /Qp "/DMyAppVersion=$version" "/DMyArch=$arch" windows/installer/Cheddar.iss
+            if ($LASTEXITCODE -ne 0) { throw "ISCC falló para $arch" }
+          }
+          Get-ChildItem dist -File | Format-Table Name, Length, @{n="MiB"; e={[math]::Round($_.Length / 1MB, 1)}}
+          foreach ($f in @("dist/Cheddar-Setup.exe", "dist/Cheddar-Setup-arm64.exe")) {
+            if ((Get-Item $f).Length -gt 45MB) { throw "$f supera 45 MB" }
+          }
+
+      - name: Probar el instalador (instalar, ejecutar y desinstalar en silencio)
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA "Programs\Cheddar"
+          $p = Start-Process dist/Cheddar-Setup.exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/LOG=install.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 40; throw "La instalación falló ($($p.ExitCode))" }
+          $exe = Join-Path $dir "Cheddar.exe"
+          if (-not (Test-Path $exe)) { throw "No se instaló $exe" }
+          $lnk = Join-Path ([Environment]::GetFolderPath("Programs")) "Cheddar.lnk"
+          if (-not (Test-Path $lnk)) { throw "Falta el acceso del menú Inicio: $lnk" }
+          $installDir = (Get-ItemProperty "HKCU:\Software\Cheddar").InstallDir
+          $run = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run").Cheddar
+          Write-Host "InstallDir = $installDir"; Write-Host "Run = $run"
+          if ($run -notlike "*--background*") { throw "La tarea de inicio no escribió la clave Run" }
+          $v = Start-Process $exe -ArgumentList "--version" -RedirectStandardOutput ver.txt -Wait -PassThru -NoNewWindow
+          Get-Content ver.txt
+          if ($v.ExitCode -ne 0 -or -not (Select-String ver.txt -Pattern "installed" -Quiet)) { throw "--version no detectó la instalación" }
+          # Desinstalar
+          $u = Start-Process (Join-Path $dir "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          Start-Sleep -Seconds 3
+          if (Test-Path $exe) { throw "La desinstalación no borró $exe" }
+          if (Test-Path $lnk) { throw "La desinstalación no borró el acceso del menú Inicio" }
+          $left = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -ErrorAction SilentlyContinue).Cheddar
+          if ($left) { throw "Quedó la clave Run después de desinstalar" }
+          Write-Host "Instalar, ejecutar y desinstalar: OK"
+
       - name: Subir artefacto
         uses: actions/upload-artifact@v4
         with:
           name: Cheddar-Windows
           path: |
+            dist/Cheddar-Setup.exe
+            dist/Cheddar-Setup-arm64.exe
             dist/Cheddar-Windows.zip
             dist/Cheddar-Windows-arm64.zip
 
@@ -78,4 +126,4 @@ jobs:
             Write-Host "Esperando a que exista el release $tag… ($i)"; Start-Sleep -Seconds 20
           }
           if ($LASTEXITCODE -ne 0) { throw "El release $tag no apareció en 20 minutos" }
-          gh release upload $tag dist/Cheddar-Windows.zip dist/Cheddar-Windows-arm64.zip --clobber --repo "${{ github.repository }}"
+          gh release upload $tag dist/Cheddar-Setup.exe dist/Cheddar-Setup-arm64.exe dist/Cheddar-Windows.zip dist/Cheddar-Windows-arm64.zip --clobber --repo "${{ github.repository }}"
