@@ -28,6 +28,18 @@ public sealed class AppSettings
     /// <summary>Main window bounds in screen pixels ("x,y,width,height"); empty = centered.</summary>
     public string WindowBounds { get; set; } = "";
     public bool WindowMaximized { get; set; }
+    /// <summary>Closing the main window minimizes it to the taskbar (its button keeps showing the battery).</summary>
+    public bool CloseToTaskbar { get; set; }
+    /// <summary>Progress bar and percentage badge on Cheddar's taskbar button.</summary>
+    public bool ShowOnTaskbarButton { get; set; } = true;
+    /// <summary>Experimental battery widget drawn over the taskbar.</summary>
+    public bool TaskbarWidget { get; set; }
+    /// <summary>0 = next to the notification area, 1 = start of the taskbar (<see cref="Cheddar.Core.Display.WidgetPosition"/>).</summary>
+    public int TaskbarWidgetPosition { get; set; }
+    /// <summary>The user dismissed the "pin the tray icon" guide.</summary>
+    public bool PinGuideDismissed { get; set; }
+    /// <summary>The "pin the tray icon" notification was already shown once.</summary>
+    public bool PinGuideNotified { get; set; }
 
     public static readonly int[] RefreshOptions = [30, 60, 120, 300];
 

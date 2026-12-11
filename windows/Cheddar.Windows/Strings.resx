@@ -153,4 +153,30 @@
   <data name="for Windows · beta" xml:space="preserve"><value>for Windows · beta</value></data>
   <data name="installed" xml:space="preserve"><value>installed</value></data>
   <data name="portable" xml:space="preserve"><value>portable</value></data>
+  <data name="A colored progress bar and a badge with the percentage, while the window is open or minimized." xml:space="preserve"><value>A colored progress bar and a badge with the percentage, while the window is open or minimized.</value></data>
+  <data name="Battery widget on the taskbar (experimental)" xml:space="preserve"><value>Battery widget on the taskbar (experimental)</value></data>
+  <data name="Battery: {0} %" xml:space="preserve"><value>Battery: {0} %</value></data>
+  <data name="Cheddar's icon is hidden behind the ^ arrow" xml:space="preserve"><value>Cheddar's icon is hidden behind the ^ arrow</value></data>
+  <data name="Don't show again" xml:space="preserve"><value>Don't show again</value></data>
+  <data name="How to pin it" xml:space="preserve"><value>How to pin it</value></data>
+  <data name="Keep the battery in sight" xml:space="preserve"><value>Keep the battery in sight</value></data>
+  <data name="Minimize to the taskbar" xml:space="preserve"><value>Minimize to the taskbar</value></data>
+  <data name="Next to the notification area" xml:space="preserve"><value>Next to the notification area</value></data>
+  <data name="Open taskbar settings" xml:space="preserve"><value>Open taskbar settings</value></data>
+  <data name="Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar." xml:space="preserve"><value>Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar.</value></data>
+  <data name="Pin the icon so it's always visible" xml:space="preserve"><value>Pin the icon so it's always visible</value></data>
+  <data name="Show the battery on Cheddar's taskbar button" xml:space="preserve"><value>Show the battery on Cheddar's taskbar button</value></data>
+  <data name="Start of the taskbar" xml:space="preserve"><value>Start of the taskbar</value></data>
+  <data name="Taskbar" xml:space="preserve"><value>Taskbar</value></data>
+  <data name="Widget position" xml:space="preserve"><value>Widget position</value></data>
+  <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps and may overlap other icons." xml:space="preserve"><value>Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps and may overlap other icons.</value></data>
+  <data name="Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar." xml:space="preserve"><value>Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar.</value></data>
+  <data name="Windows hides new tray icons behind the ^ arrow." xml:space="preserve"><value>Windows hides new tray icons behind the ^ arrow.</value></data>
+  <data name="Windows hides new tray icons behind the ^ arrow. To always see the battery:&#10;&#10;• Drag Cheddar's icon from the ^ menu onto the taskbar, or&#10;• Windows 11: Settings › Personalization › Taskbar › Other system tray icons › turn on Cheddar.&#10;• Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.&#10;&#10;Open the taskbar settings now?" xml:space="preserve"><value>Windows hides new tray icons behind the ^ arrow. To always see the battery:
+
+• Drag Cheddar's icon from the ^ menu onto the taskbar, or
+• Windows 11: Settings › Personalization › Taskbar › Other system tray icons › turn on Cheddar.
+• Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.
+
+Open the taskbar settings now?</value></data>
 </root>
