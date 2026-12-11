@@ -13,6 +13,65 @@ enum DriverStatus: String {
     var cliTitle: String { self == .verified ? "Verified" : "Experimental" }
 }
 
+/// Qué tipo de dispositivo es (para el ícono, los textos y la agrupación en Dispositivos).
+enum DeviceKind: String, CaseIterable, Comparable {
+    case mouse, keyboard, other
+
+    /// SF Symbol del tipo.
+    var symbol: String {
+        switch self {
+        case .mouse: return "computermouse.fill"
+        case .keyboard: return "keyboard.fill"
+        case .other: return "dot.radiowaves.left.and.right"
+        }
+    }
+    /// Variante sin relleno (estado vacío, menús).
+    var outlineSymbol: String {
+        switch self {
+        case .mouse: return "computermouse"
+        case .keyboard: return "keyboard"
+        case .other: return "dot.radiowaves.left.and.right"
+        }
+    }
+    var title: String {
+        switch self {
+        case .mouse: return L("Mouse")
+        case .keyboard: return L("Keyboard")
+        case .other: return L("Other device")
+        }
+    }
+    /// Encabezado de grupo en Dispositivos.
+    var groupTitle: String {
+        switch self {
+        case .mouse: return L("Mice")
+        case .keyboard: return L("Keyboards")
+        case .other: return L("Other devices")
+        }
+    }
+    /// Fixed English label for the CLI.
+    var cliTitle: String { rawValue }
+
+    static func < (a: DeviceKind, b: DeviceKind) -> Bool {
+        allCases.firstIndex(of: a)! < allCases.firstIndex(of: b)!
+    }
+
+    /// Tipo a partir del nombre del producto y de las colecciones HID de la interfaz.
+    ///
+    /// Un receptor de mouse gaming suele declarar también una colección de teclado (macros), y un
+    /// receptor combinado de teclado puede declarar un mouse: el nombre manda si lo dice claro
+    /// ("Keyboard", "Keys", "Mouse"); si no, mouse antes que teclado.
+    static func infer(product: String, pairs: [HIDUsagePair]) -> DeviceKind? {
+        let name = product.lowercased()
+        let keyboardWords = ["keyboard", "keeb", "keys", "teclado"]
+        let mouseWords = ["mouse", "mice", "trackball", "rat\u{f3}n", "raton"]
+        if keyboardWords.contains(where: name.contains) && !mouseWords.contains(where: name.contains) { return .keyboard }
+        if mouseWords.contains(where: name.contains) { return .mouse }
+        if pairs.contains(HIDUsagePair(page: 0x01, usage: 0x02)) { return .mouse }
+        if pairs.contains(HIDUsagePair(page: 0x01, usage: 0x06)) { return .keyboard }
+        return nil
+    }
+}
+
 /// Resultado de una consulta de batería.
 struct BatteryReading: Equatable {
     /// Porcentaje de carga (0…100).
@@ -154,10 +213,15 @@ struct HIDDeviceInfo {
     var service: io_service_t { device.map(IOHIDDeviceGetService) ?? IO_OBJECT_NULL }
     var isVendorDefined: Bool { usagePage >= 0xFF00 }
     var isMouse: Bool { usagePage == 0x01 && usage == 0x02 }
+    var isKeyboard: Bool { usagePage == 0x01 && usage == 0x06 }
+    /// Transportes de los dispositivos internos de la Mac (teclado/trackpad integrados, sensores).
+    var isInternal: Bool { ["FIFO", "SPI", "SPU", "SPMI"].contains(transport) }
+    var isBluetooth: Bool { transport.hasPrefix("Bluetooth") }
     var vidPid: String { String(format: "%04X:%04X", vendorID, productID) }
 }
 
-/// Un mouse detectado: el dispositivo físico (agrupado) y el driver que sabe leerlo.
+/// Un dispositivo detectado (mouse, teclado…): el dispositivo físico (agrupado) y el driver que sabe leerlo.
+/// Se llama `DetectedMouse` por historia; cubre cualquier `DeviceKind`.
 struct DetectedMouse: Identifiable {
     let id: String
     let info: HIDDeviceInfo
@@ -166,7 +230,11 @@ struct DetectedMouse: Identifiable {
     var name: String {
         driver.modelName(for: info) ?? (info.product.isEmpty ? driver.displayName : info.product)
     }
-    var brand: String { driver.brand }
+    var brand: String { driver.brand(for: info) }
+    /// Mouse, teclado u otro: lo dice el driver o se deduce del nombre y las colecciones HID.
+    var kind: DeviceKind { driver.kind(for: info) ?? DeviceKind.infer(product: info.product, pairs: info.usagePairs) ?? .mouse }
+    /// Dispositivo reconocido cuya batería aún no se sabe leer: enlace al issue donde ayudar.
+    var helpURL: URL? { driver.helpURL }
 
     /// Nombre a mostrar: el modelo identificado por el driver va primero; si no, el nombre del receptor.
     func displayName(_ state: MouseState?) -> String {
@@ -180,12 +248,19 @@ struct DetectedMouse: Identifiable {
 
     /// Línea de `--print` (siempre en inglés):
     /// `[Verified] Attack Shark X8 Plus (Attack Shark, 1D57:FA60): 100% · receiver: 2.4G Wireless Device`
+    /// Línea de `--print` para un dispositivo reconocido sin lectura de batería (ver `helpURL`).
+    var cliUnsupportedLine: String? {
+        guard let helpURL else { return nil }
+        return "[Needs data] \(name) (\(brand), \(info.vidPid)): battery not supported yet, help us at \(helpURL.absoluteString)"
+    }
+
     func cliLine(_ r: BatteryReading) -> String {
         var state = MouseState()
         state.modelName = r.deviceName
         state.verified = r.verified
         let shown = displayName(state)
         var line = "[\(status(state).cliTitle)] \(shown) (\(brand), \(info.vidPid)): \(r.percent)%"
+        if kind != .mouse { line += " · \(kind.cliTitle)" }
         if r.charging == true { line += " · charging" }
         if r.deviceName != nil, !info.product.isEmpty, info.product != shown { line += " · receiver: \(info.product)" }
         return line
@@ -211,4 +286,15 @@ struct MouseState: Equatable {
     var updated: Date?
     /// La última consulta falló y se muestra un valor guardado (mouse dormido o apagado).
     var stale = false
+}
+
+/// Dispositivos agrupados por tipo para la sección Dispositivos (mouses, teclados, otros).
+enum DeviceGroups {
+    struct Group { let kind: DeviceKind; let devices: [DetectedMouse] }
+
+    static func group(_ devices: [DetectedMouse]) -> [Group] {
+        Dictionary(grouping: devices, by: \.kind)
+            .sorted { $0.key < $1.key }
+            .map { Group(kind: $0.key, devices: $0.value) }
+    }
 }

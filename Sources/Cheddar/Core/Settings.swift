@@ -6,7 +6,7 @@ enum IconStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .mouseLevel: return L("Mouse with level")
+        case .mouseLevel: return L("Device with level")
         case .systemSymbol: return L("System symbol")
         case .textOnly: return L("Text only")
         }
@@ -26,6 +26,10 @@ final class Settings: ObservableObject {
     @Published var showPercentage: Bool { didSet { defaults.set(showPercentage, forKey: Keys.showPercentage) } }
     @Published var iconStyle: IconStyle { didSet { defaults.set(iconStyle.rawValue, forKey: Keys.iconStyle) } }
     @Published var lowThreshold: Int { didSet { defaults.set(lowThreshold, forKey: Keys.lowThreshold) } }
+    /// Umbral de batería baja propio de algunos dispositivos (id → %); el resto usa `lowThreshold`.
+    @Published var lowThresholdOverrides: [String: Int] {
+        didSet { defaults.set(lowThresholdOverrides, forKey: Keys.lowThresholdOverrides) }
+    }
     @Published var notifyLowBattery: Bool { didSet { defaults.set(notifyLowBattery, forKey: Keys.notifyLowBattery) } }
     @Published var enableExperimental: Bool { didSet { defaults.set(enableExperimental, forKey: Keys.enableExperimental) } }
     /// Id del mouse que se muestra en la barra; vacío = automático.
@@ -110,6 +114,7 @@ final class Settings: ObservableObject {
         showPercentage = defaults.bool(forKey: Keys.showPercentage)
         iconStyle = IconStyle(rawValue: defaults.string(forKey: Keys.iconStyle) ?? "") ?? .mouseLevel
         lowThreshold = defaults.integer(forKey: Keys.lowThreshold)
+        lowThresholdOverrides = (defaults.dictionary(forKey: Keys.lowThresholdOverrides) as? [String: Int]) ?? [:]
         notifyLowBattery = defaults.bool(forKey: Keys.notifyLowBattery)
         enableExperimental = defaults.bool(forKey: Keys.enableExperimental)
         primaryMouseID = defaults.string(forKey: Keys.primaryMouseID) ?? ""
@@ -136,9 +141,15 @@ final class Settings: ObservableObject {
     }
 
     /// Nivel visual para un porcentaje según el umbral configurado.
-    func level(for percent: Int) -> BatteryLevel {
-        if percent <= lowThreshold { return .critical }
-        if percent <= lowThreshold * 2 { return .low }
+    /// Umbral de batería baja de un dispositivo: el suyo si lo tiene, si no el general.
+    func threshold(for deviceID: String?) -> Int {
+        deviceID.flatMap { lowThresholdOverrides[$0] } ?? lowThreshold
+    }
+
+    func level(for percent: Int, threshold: Int? = nil) -> BatteryLevel {
+        let low = threshold ?? lowThreshold
+        if percent <= low { return .critical }
+        if percent <= low * 2 { return .low }
         return .normal
     }
 
@@ -147,6 +158,7 @@ final class Settings: ObservableObject {
         static let showPercentage = "showPercentage"
         static let iconStyle = "iconStyle"
         static let lowThreshold = "lowThreshold"
+        static let lowThresholdOverrides = "lowThresholdOverrides"
         static let notifyLowBattery = "notifyLowBattery"
         static let enableExperimental = "enableExperimental"
         static let primaryMouseID = "primaryMouseID"

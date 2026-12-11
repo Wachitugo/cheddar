@@ -8,7 +8,6 @@
 "Check for Updates…" = "Verificar atualizações…";
 "Quit Cheddar" = "Sair do Cheddar";
 "no reading" = "sem leitura";
-"Cheddar: no supported mice" = "Cheddar: nenhum mouse compatível";
 "Measure DPI" = "Medir DPI";
 "Measure polling rate" = "Medir polling rate";
 "You're up to date" = "Você está atualizado";
@@ -23,8 +22,6 @@
 "just now" = "agora mesmo";
 "Asleep · last reading %@" = "Em repouso · última leitura %@";
 "%@ · charging" = "%@ · carregando";
-"No supported mice" = "Nenhum mouse compatível";
-"Connect the receiver or turn on the mouse." = "Conecte o receptor ou ligue o mouse.";
 "Cheddar settings" = "Ajustes do Cheddar";
 "Performance" = "Desempenho";
 "Buttons" = "Botões";
@@ -80,7 +77,6 @@
 "The value depends on movement: when idle or moving slowly the mouse sends fewer reports. Some USB ports, hubs or receivers limit the rate, and macOS may group reports above 1000 Hz." = "O valor depende do movimento: parado ou com movimentos lentos o mouse envia menos reports. Algumas portas USB, hubs ou receptores limitam a frequência, e o macOS pode agrupar reports acima de 1000 Hz.";
 "Measure again" = "Medir de novo";
 "General" = "Geral";
-"No supported mouse detected." = "Nenhum mouse compatível detectado.";
 "Show in menu bar" = "Mostrar na barra";
 "Automatic (lowest battery)" = "Automático (menor bateria)";
 "Use experimental drivers" = "Usar drivers experimentais";
@@ -111,7 +107,6 @@
 "Automatic (system)" = "Automático (sistema)";
 "Restart Cheddar to apply the new language." = "Reinicie o Cheddar para aplicar o novo idioma.";
 "Restart Cheddar" = "Reiniciar o Cheddar";
-"Mouse with level" = "Mouse com nível";
 "System symbol" = "Símbolo do sistema";
 "Text only" = "Somente texto";
 "30 seconds" = "30 segundos";
@@ -250,3 +245,24 @@
 "⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu." = "⌘Q fecha a janela e o Cheddar continua lendo a bateria. Para encerrar de verdade, use Sair do Cheddar no menu da barra de menus.";
 "Cheddar is still in the menu bar. To quit, use Quit in its menu." = "O Cheddar continua na barra de menus. Para encerrar, use Sair no menu dele.";
 "Only while the window is open (default)" = "Só com a janela aberta (padrão)";
+
+/* 1.4.0: keyboards and Bluetooth */
+"Battery" = "Bateria";
+"Battery not supported yet" = "Bateria ainda não suportada";
+"Cheddar only reads the battery of keyboards. It never changes their settings." = "O Cheddar só lê a bateria dos teclados. Nunca altera as configurações deles.";
+"Cheddar: no supported devices" = "Cheddar: nenhum dispositivo compatível";
+"Connect the receiver or turn on the mouse or keyboard." = "Conecte o receptor ou ligue o mouse ou o teclado.";
+"Custom low battery threshold for this device" = "Limite de bateria baixa próprio para este dispositivo";
+"Device not listed? Report it" = "Seu dispositivo não aparece? Informe";
+"Device with level" = "Dispositivo com nível";
+"General (%@)" = "Geral (%@)";
+"Help us add it" = "Ajude-nos a adicioná-lo";
+"Keyboard" = "Teclado";
+"Keyboard battery" = "Bateria do teclado";
+"Keyboards" = "Teclados";
+"Mice" = "Mouses";
+"No supported device detected." = "Nenhum dispositivo compatível detectado.";
+"No supported devices" = "Nenhum dispositivo compatível";
+"Other device" = "Outro dispositivo";
+"Other devices" = "Outros dispositivos";
+"Used for the low battery notice, the red and orange colors and the Dock badge." = "Usado para o aviso de bateria baixa, as cores vermelha e laranja e o selo do Dock.";

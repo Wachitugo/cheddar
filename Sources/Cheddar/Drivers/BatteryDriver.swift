@@ -24,11 +24,23 @@ protocol BatteryDriver {
     /// Ajustes de hardware cuyo protocolo está documentado por otros proyectos pero
     /// **no verificado** en Cheddar (solo informativo: no se escriben).
     var documentedCapabilities: Set<MouseCapability> { get }
+
+    /// Marca a mostrar para este dispositivo (por defecto, la del driver).
+    func brand(for info: HIDDeviceInfo) -> String
+
+    /// Tipo de dispositivo si el driver lo sabe; `nil` = deducirlo del nombre y las colecciones HID.
+    func kind(for info: HIDDeviceInfo) -> DeviceKind?
+
+    /// Dispositivo reconocido cuya batería todavía no se sabe leer: enlace al issue donde ayudar.
+    var helpURL: URL? { get }
 }
 
 extension BatteryDriver {
     func modelName(for info: HIDDeviceInfo) -> String? { nil }
     var documentedCapabilities: Set<MouseCapability> { [] }
+    func brand(for info: HIDDeviceInfo) -> String { brand }
+    func kind(for info: HIDDeviceInfo) -> DeviceKind? { nil }
+    var helpURL: URL? { nil }
 }
 
 /// Lista de drivers en orden de prioridad (el primero que coincide gana).
@@ -67,6 +79,9 @@ enum DriverRegistry {
     ] + Report08Driver.all.map { $0 as any BatteryDriver }
       + CompxDriver.all.map { $0 as any BatteryDriver } + [
         GenericHIDBatteryDriver(),
+        StandardHIDBatteryDriver(),
+        // Al final: si un driver de arriba sabe leerlo, gana ese.
+        KnownUnsupportedDriver.keychronLink,
     ]
 
     static func driver(for info: HIDDeviceInfo, includeExperimental: Bool) -> (any BatteryDriver)? {

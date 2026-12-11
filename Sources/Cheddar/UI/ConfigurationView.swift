@@ -20,13 +20,19 @@ struct ConfigurationView: View {
             header
             Divider()
             TabView {
-                SoftwareSettingsView(settings: settings, tap: tap, actions: actions, vidPid: vidPid)
-                    .tabItem { Label(L("Cheddar settings"), systemImage: "slider.horizontal.3") }
-                tab(L("Performance"), symbol: "speedometer",
-                    [.dpiStages, .pollingRate, .liftOffDistance, .motionSync, .angleSnapping, .rippleControl])
-                tab(L("Buttons"), symbol: "computermouse", [.buttonRemap, .debounce, .profiles])
-                tab(L("Lighting"), symbol: "lightbulb", [.rgb])
-                tab(L("Power"), symbol: "bolt", [.sleepTimer])
+                if mouse.kind == .mouse {
+                    SoftwareSettingsView(settings: settings, tap: tap, actions: actions, vidPid: vidPid)
+                        .tabItem { Label(L("Cheddar settings"), systemImage: "slider.horizontal.3") }
+                }
+                BatteryAlertView(deviceID: mouse.id, kind: mouse.kind, settings: settings)
+                    .tabItem { Label(L("Battery"), systemImage: "battery.75percent") }
+                if mouse.kind == .mouse {
+                    tab(L("Performance"), symbol: "speedometer",
+                        [.dpiStages, .pollingRate, .liftOffDistance, .motionSync, .angleSnapping, .rippleControl])
+                    tab(L("Buttons"), symbol: "computermouse", [.buttonRemap, .debounce, .profiles])
+                    tab(L("Lighting"), symbol: "lightbulb", [.rgb])
+                    tab(L("Power"), symbol: "bolt", [.sleepTimer])
+                }
             }
             .padding(16)
         }
@@ -40,7 +46,7 @@ struct ConfigurationView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Image(systemName: "computermouse.fill").font(.system(size: 24)).foregroundStyle(.secondary)
+            Image(systemName: mouse.kind.symbol).font(.system(size: 24)).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(mouse.name).font(.headline)
                 Text("\(mouse.brand) · \(vidPid) · \(mouse.driver.displayName)")
@@ -140,5 +146,51 @@ private struct HardwareRow: View {
                     .foregroundStyle(.tertiary)
             }
         }
+    }
+}
+
+/// Aviso de batería baja de un dispositivo: el umbral general o uno propio.
+struct BatteryAlertView: View {
+    let deviceID: String
+    let kind: DeviceKind
+    @ObservedObject var settings: Settings
+
+    private var custom: Binding<Bool> {
+        Binding(get: { settings.lowThresholdOverrides[deviceID] != nil },
+                set: { settings.lowThresholdOverrides[deviceID] = $0 ? settings.lowThreshold : nil })
+    }
+
+    private var value: Binding<Int> {
+        Binding(get: { settings.lowThresholdOverrides[deviceID] ?? settings.lowThreshold },
+                set: { settings.lowThresholdOverrides[deviceID] = min(50, max(5, $0)) })
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(L("Custom low battery threshold for this device"), isOn: custom)
+                if custom.wrappedValue {
+                    Stepper(value: value, in: 5...50, step: 5) {
+                        HStack {
+                            Text(L("Low battery threshold"))
+                            Spacer()
+                            Text("\(value.wrappedValue)%").monospacedDigit().foregroundStyle(.secondary)
+                        }
+                    }
+                } else {
+                    LabeledContent(L("Low battery threshold"), value: L("General (%@)", "\(settings.lowThreshold)%"))
+                }
+            } footer: {
+                Text(L("Used for the low battery notice, the red and orange colors and the Dock badge."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if kind != .mouse {
+                Section {
+                    Text(L("Cheddar only reads the battery of keyboards. It never changes their settings."))
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .formStyle(.grouped)
     }
 }

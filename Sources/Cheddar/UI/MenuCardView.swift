@@ -6,6 +6,11 @@ struct MouseCardModel {
     var brand: String
     var experimental: Bool
     var state: MouseState
+    var kind: DeviceKind = .mouse
+    /// Dispositivo reconocido sin lectura de batería: enlace al issue donde ayudar.
+    var helpURL: URL? = nil
+    /// Umbral de batería baja de este dispositivo (`nil` = el general).
+    var threshold: Int? = nil
 }
 
 /// Tarjeta de un mouse en el menú: nombre, marca, porcentaje, barra y estado.
@@ -20,7 +25,7 @@ struct MenuCardView: View {
         HStack(spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.quaternary)
-                Image(systemName: "computermouse.fill").font(.system(size: 19)).foregroundStyle(tint)
+                Image(systemName: model.kind.symbol).font(.system(size: model.kind == .keyboard ? 16 : 19)).foregroundStyle(tint)
                 if model.state.charging == true {
                     Image(systemName: "bolt.fill").font(.system(size: 9, weight: .bold))
                         .foregroundStyle(.yellow).offset(x: 12, y: 12)
@@ -81,7 +86,7 @@ extension MouseCardModel {
     func tint(_ settings: Settings) -> Color {
         guard let p = state.percent else { return .secondary }
         if state.charging == true { return .green }
-        switch settings.level(for: p) {
+        switch settings.level(for: p, threshold: threshold) {
         case .critical: return .red
         case .low: return .orange
         case .normal: return .green
@@ -90,6 +95,7 @@ extension MouseCardModel {
 
     /// "AJAZZ · 2 min ago", "AJAZZ · charging", "Asleep · last reading …".
     func statusText(now: Date) -> String {
+        if helpURL != nil, state.percent == nil { return L("Battery not supported yet") }
         guard state.percent != nil, let updated = state.updated else {
             return L("%@ · waiting for a reading…", brand)
         }
@@ -119,14 +125,15 @@ struct LiveMouseCard: View {
             let state = manager.states[mouse.id]
             MenuCardView(model: MouseCardModel(name: mouse.displayName(state), brand: mouse.brand,
                                                experimental: mouse.status(state) == .experimental,
-                                               state: state ?? MouseState()),
+                                               state: state ?? MouseState(), kind: mouse.kind, helpURL: mouse.helpURL,
+                                               threshold: settings.lowThresholdOverrides[mouse.id]),
                          settings: settings,
                          onConfigure: { onConfigure(mouse) })
         }
     }
 }
 
-/// Estado vacío cuando no se detecta ningún mouse compatible.
+/// Estado vacío cuando no se detecta ningún dispositivo compatible.
 struct EmptyStateView: View {
     var body: some View {
         HStack(spacing: 12) {
@@ -136,8 +143,8 @@ struct EmptyStateView: View {
             }
             .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 3) {
-                Text(L("No supported mice")).font(.system(size: 13, weight: .semibold))
-                Text(L("Connect the receiver or turn on the mouse."))
+                Text(L("No supported devices")).font(.system(size: 13, weight: .semibold))
+                Text(L("Connect the receiver or turn on the mouse or keyboard."))
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
