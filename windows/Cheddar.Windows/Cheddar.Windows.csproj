@@ -22,4 +22,24 @@
   <ItemGroup>
     <EmbeddedResource Include="Assets\Cheddar.ico" LogicalName="Cheddar.ico" />
   </ItemGroup>
+  <!--
+    El runtime de escritorio autocontenido incluye WPF completo aunque la app solo use WinForms.
+    Cheddar no usa WPF: se excluye del exe (~20 MB menos). CI arranca el exe publicado para comprobarlo.
+  -->
+  <Target Name="ExcludeWpfFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_CheddarWpf Include="@(ResolvedFileToPublish)" Condition="
+        $([System.String]::Copy('%(Filename)').StartsWith('Presentation')) Or
+        $([System.String]::Copy('%(Filename)').StartsWith('UIAutomation')) Or
+        '%(Filename)' == 'ReachFramework' Or '%(Filename)' == 'System.Xaml' Or
+        '%(Filename)' == 'System.Windows.Controls.Ribbon' Or '%(Filename)' == 'System.Windows.Input.Manipulations' Or
+        '%(Filename)' == 'System.Windows.Presentation' Or '%(Filename)' == 'System.Printing' Or
+        '%(Filename)' == 'WindowsFormsIntegration' Or '%(Filename)' == 'DirectWriteForwarder' Or
+        '%(Filename)' == 'PenImc_cor3' Or '%(Filename)' == 'wpfgfx_cor3' Or
+        '%(Filename)' == 'D3DCompiler_47_cor3' Or '%(Filename)' == 'PresentationNative_cor3' Or
+        $([System.String]::Copy('%(RelativePath)').Contains('PresentationFramework'))" />
+      <ResolvedFileToPublish Remove="@(_CheddarWpf)" />
+    </ItemGroup>
+    <Message Importance="high" Text="Cheddar: excluidos @(_CheddarWpf->Count()) archivos de WPF del exe." />
+  </Target>
 </Project>

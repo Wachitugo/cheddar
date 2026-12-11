@@ -38,7 +38,23 @@ jobs:
           }
           Compress-Archive -Path dist/win-x64/* -DestinationPath dist/Cheddar-Windows.zip -Force
           Compress-Archive -Path dist/win-arm64/* -DestinationPath dist/Cheddar-Windows-arm64.zip -Force
-          Get-ChildItem dist -File | Format-Table Name, @{n="MB"; e={[math]::Round($_.Length / 1MB, 1)}}
+          Get-ChildItem dist -File | Format-Table Name, Length, @{n="MiB"; e={[math]::Round($_.Length / 1MB, 1)}}
+
+      - name: Probar el exe publicado (x64)
+        run: |
+          $exe = "dist/win-x64/Cheddar.exe"
+          foreach ($arg in @("--version", "--list", "--print")) {
+            $p = Start-Process $exe -ArgumentList $arg -RedirectStandardOutput "smoke.txt" -RedirectStandardError "smoke-err.txt" -Wait -PassThru -NoNewWindow
+            Write-Host "== Cheddar.exe $arg (código $($p.ExitCode))"; Get-Content smoke.txt, smoke-err.txt
+            if ($arg -ne "--print" -and $p.ExitCode -ne 0) { throw "Cheddar.exe $arg falló" }
+          }
+          if (-not (Select-String -Path smoke.txt, smoke-err.txt -Pattern "mouse" -Quiet)) { throw "--print no escribió nada" }
+          # La app de bandeja debe arrancar y seguir abierta (detecta ensamblados faltantes).
+          $tray = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 10
+          if ($tray.HasExited) { throw "La app de bandeja se cerró con código $($tray.ExitCode)" }
+          Stop-Process -Id $tray.Id -Force
+          Write-Host "La app de bandeja arrancó bien."
 
       - name: Subir artefacto
         uses: actions/upload-artifact@v4
