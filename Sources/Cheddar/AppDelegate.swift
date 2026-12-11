@@ -2,30 +2,35 @@ import AppKit
 import Combine
 import SwiftUI
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let settings = Settings.shared
     private lazy var manager = DeviceManager(includeExperimental: settings.enableExperimental)
     private let notifier = Notifier()
     private var timer: Timer?
-    private var preferencesWindow: NSWindow?
-    private var configurationWindows: [String: NSWindow] = [:]
-    private var measureWindow: NSWindow?
+    private var mainWindow: NSWindow?
+    private let router = MainRouter()
     private let pointer = PointerController()
     private let tap = EventTapController()
     private lazy var softwareActions = SoftwareSettingsActions(
-        measureDPI: { [weak self] in self?.openMeasureDPI(vidPid: $0) },
-        measurePolling: { [weak self] in self?.openMeasurePolling(vidPid: $0) },
+        measureDPI: { [weak self] in self?.openTool(.dpi, vidPid: $0) },
+        measurePolling: { [weak self] in self?.openTool(.polling, vidPid: $0) },
         reset: { [weak self] in self?.resetSoftwareSettings() })
     private var cancellables = Set<AnyCancellable>()
     private let updates = UpdateChecker()
     private var updateTimer: Timer?
     private var updateWindow: NSWindow?
     private var splash: SplashController?
+    /// Silent launches (login item, `--background`) ignore the "reopen" event LaunchServices may
+    /// send right after launching, so the window doesn't pop up at login.
+    private var ignoreReopenUntil = Date.distantPast
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Read before anything else: the launch Apple Event is only available during this call.
         let launchedAsLoginItem = Self.launchedAsLoginItem()
+
+        NSApp.mainMenu = buildMainMenu()
+        applyDockPolicy()
 
         let menu = NSMenu()
         menu.delegate = self
@@ -44,6 +49,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         settings.$refreshInterval.dropFirst().receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.scheduleTimer() }.store(in: &cancellables)
+        settings.$dockIconMode.dropFirst().receive(on: RunLoop.main)
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.applyDockPolicy() } }.store(in: &cancellables)
         settings.$enableExperimental.dropFirst().receive(on: RunLoop.main)
             .sink { [weak self] in self?.manager.includeExperimental = $0 }.store(in: &cancellables)
         settings.objectWillChange.merge(with: manager.objectWillChange).receive(on: RunLoop.main)
@@ -51,11 +58,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         render()
         setUpSoftwareSettings()
         setUpUpdates()
-        showSplashIfNeeded(launchedAsLoginItem: launchedAsLoginItem)
+        router.$section.receive(on: RunLoop.main)
+            .sink { [weak self] in self?.mainWindow?.subtitle = $0.title }.store(in: &cancellables)
+        let context = launchContext(launchedAsLoginItem: launchedAsLoginItem)
+        var opensWindow = DockPolicy.opensWindowAtLaunch(context)
+        // Hidden: `--section tools` opens the window at a section (used for screenshots).
+        if !opensWindow { ignoreReopenUntil = Date().addingTimeInterval(3) }
+        if let index = CommandLine.arguments.firstIndex(of: "--section"),
+           let section = CommandLine.arguments.dropFirst(index + 1).first.flatMap(MainSection.init(rawValue:)) {
+            router.section = section
+            opensWindow = true
+        }
+        showSplashIfNeeded(context) { [weak self] in
+            if opensWindow { self?.showMainWindow() }
+        }
     }
 
-    /// Reopening Cheddar (double-click in Finder, Spotlight) must not replay the splash.
-    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { false }
+    /// Clicking the Dock icon or opening Cheddar again (Finder, Spotlight) brings the window back,
+    /// without replaying the splash.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if splash == nil, Date() >= ignoreReopenUntil { showMainWindow() }
+        return false
+    }
+
+    /// Closing the window keeps Cheddar running in the menu bar (and in the Dock, depending on the setting).
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// Right-click on the Dock icon: primary mouse battery (informative), Open Cheddar, Refresh now.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        if let primary = manager.primaryMouse(preferredID: settings.primaryMouseID) {
+            let state = manager.states[primary.id]
+            let percent = state?.percent.map { "\($0)%" } ?? L("no reading")
+            let info = NSMenuItem(title: "\(primary.displayName(state)): \(percent)" + (state?.charging == true ? " ⚡︎" : ""),
+                                  action: nil, keyEquivalent: "")
+            info.isEnabled = false
+            info.image = NSImage(systemSymbolName: "computermouse", accessibilityDescription: nil)
+            menu.addItem(info)
+        } else {
+            let info = NSMenuItem(title: L("No supported mice"), action: nil, keyEquivalent: "")
+            info.isEnabled = false
+            menu.addItem(info)
+        }
+        menu.addItem(.separator())
+        menu.addItem(item(L("Open Cheddar"), symbol: "macwindow", key: "", action: #selector(openMainWindow)))
+        menu.addItem(item(L("Refresh now"), symbol: "arrow.clockwise", key: "", action: #selector(refresh)))
+        return menu
+    }
 
     /// Los ajustes por software solo rigen mientras Cheddar está abierto.
     func applicationWillTerminate(_ notification: Notification) {
@@ -90,6 +139,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
         menu.addItem(.separator())
+        menu.addItem(item(L("Open Cheddar"), symbol: "macwindow", key: "o", action: #selector(openMainWindow)))
         menu.addItem(item(L("Refresh now"), symbol: "arrow.clockwise", key: "r", action: #selector(refresh)))
         menu.addItem(item(L("Measure DPI…"), symbol: "ruler", key: "d", action: #selector(showMeasureDPI)))
         menu.addItem(item(L("Preferences…"), symbol: "gearshape", key: ",", action: #selector(showPreferences)))
@@ -158,6 +208,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if updates.available != nil, let image = button.image {
             button.image = StatusIcon.withUpdateBadge(image)
         }
+        NSApp.dockTile.badgeLabel = DockPolicy.badge(
+            percent: percent, charging: state.charging, threshold: settings.lowThreshold,
+            enabled: settings.showLowBatteryInDock, inDock: NSApp.activationPolicy() == .regular)
         if let primary {
             button.toolTip = "\(primary.displayName(manager.states[primary.id])): " + (percent.map { "\($0)%" } ?? L("no reading"))
         } else {
@@ -176,18 +229,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
     }
 
-    private func showSplashIfNeeded(launchedAsLoginItem: Bool) {
-        let context = SplashContext(
+    private func launchContext(launchedAsLoginItem: Bool) -> SplashContext {
+        SplashContext(
             enabled: settings.showLaunchAnimation,
             launchedAsLoginItem: launchedAsLoginItem,
             backgroundArgument: CommandLine.arguments.contains("--background"),
             systemUptime: ProcessInfo.processInfo.systemUptime,
             reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+    }
+
+    /// Plays the splash when it applies; `completion` runs when it ends (or right away without splash).
+    private func showSplashIfNeeded(_ context: SplashContext, completion: @escaping () -> Void) {
         let mode = SplashPolicy.mode(for: context)
-        guard mode != .none else { return }
+        guard mode != .none else { completion(); return }
         let splash = SplashController(mode: mode, status: { [weak self] in self?.splashStatus() ?? .none }) { [weak self] in
             self?.splash = nil
             if mode == .full { self?.flashStatusItem() }
+            completion()
         }
         self.splash = splash
         splash.show()
@@ -207,46 +265,144 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    // MARK: - Configuración por dispositivo
+    // MARK: - Ventana principal
 
-    private func showConfiguration(for mouse: DetectedMouse) {
-        let window = configurationWindows[mouse.id] ?? {
-            let view = ConfigurationView(mouse: mouse, settings: settings, tap: tap, actions: softwareActions)
-            let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = L("Configure %@", mouse.displayName(manager.states[mouse.id]))
-            window.styleMask = [.titled, .closable]
-            window.isReleasedWhenClosed = false
-            window.center()
-            configurationWindows[mouse.id] = window
-            return window
-        }()
+    @objc private func openMainWindow() { showMainWindow() }
+
+    private func showConfiguration(for mouse: DetectedMouse) { showMainWindow(router.configure(mouseID: mouse.id)) }
+
+    @objc private func showMeasureDPI() { openTool(.dpi, vidPid: nil) }
+
+    private func openTool(_ tool: MainRouter.Tool, vidPid: String?) { showMainWindow(router.open(tool: tool, vidPid: vidPid)) }
+
+    @objc private func showPreferences() { showMainWindow(router.section = .preferences) }
+
+    @objc private func showAbout() { showMainWindow(router.section = .about) }
+
+    /// Shows (creating it if needed) the main window. The argument is evaluated first, so callers can
+    /// route to a section: `showMainWindow(router.section = .tools)`.
+    private func showMainWindow(_ route: @autoclosure () -> Void = ()) {
+        route()
+        let window = mainWindow ?? makeMainWindow()
+        mainWindow = window
+        applyDockPolicy(windowVisible: true)
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
 
-    // MARK: - Medir DPI
-
-    @objc private func showMeasureDPI() { openMeasureDPI(vidPid: nil) }
-
-    private func openMeasureDPI(vidPid: String?) {
-        showMeasureWindow(MeasureDPIView(settings: settings, preselectedVidPid: vidPid), title: L("Measure DPI"))
-    }
-
-    private func openMeasurePolling(vidPid: String?) {
-        showMeasureWindow(MeasurePollingView(settings: settings, preselectedVidPid: vidPid), title: L("Measure polling rate"))
-    }
-
-    /// Crea la ventana cada vez: al cerrarla, la vista se destruye y el monitor HID se cierra.
-    private func showMeasureWindow<V: View>(_ view: V, title: String) {
-        measureWindow?.close()
+    private func makeMainWindow() -> NSWindow {
+        let actions = MainActions(
+            refresh: { [weak self] in self?.refresh() },
+            checkForUpdates: { [weak self] in self?.checkForUpdatesManually() },
+            showUpdate: { [weak self] in self?.showUpdateWindow() },
+            requestNotifications: { [weak self] in
+                self?.notifier.requestAuthorization { granted in
+                    if !granted { self?.settings.notifyLowBattery = false }
+                }
+            },
+            software: softwareActions)
+        let view = MainView(router: router, manager: manager, settings: settings, tap: tap, updates: updates, actions: actions)
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-        window.title = title
-        window.styleMask = [.titled, .closable]
+        window.title = "Cheddar"
+        window.subtitle = router.section.title
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        window.toolbarStyle = .unified
         window.isReleasedWhenClosed = false
-        window.center()
-        measureWindow = window
-        NSApp.activate(ignoringOtherApps: true)
-        window.makeKeyAndOrderFront(nil)
+        window.delegate = self
+        window.setContentSize(NSSize(width: 880, height: 580))
+        window.contentMinSize = NSSize(width: 720, height: 480)
+        window.tabbingMode = .disallowed
+        if !window.setFrameUsingName(Self.mainWindowAutosave) { window.center() }
+        window.setFrameAutosaveName(Self.mainWindowAutosave)
+        return window
+    }
+
+    private static let mainWindowAutosave = "CheddarMainWindow"
+
+    /// The window is destroyed on close: its views (and any HID monitor of the measuring tools) go
+    /// away, and the router keeps the last section for next time.
+    func windowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow, window === mainWindow else { return }
+        window.saveFrame(usingName: Self.mainWindowAutosave)
+        DispatchQueue.main.async { [weak self] in
+            window.contentViewController = nil
+            self?.mainWindow = nil
+            self?.applyDockPolicy(windowVisible: false)
+        }
+    }
+
+    // MARK: - Dock
+
+    private func applyDockPolicy(windowVisible: Bool? = nil) {
+        let visible = windowVisible ?? (mainWindow?.isVisible ?? false)
+        let policy: NSApplication.ActivationPolicy =
+            DockPolicy.showsInDock(mode: settings.dockIconMode, windowVisible: visible) ? .regular : .accessory
+        if NSApp.activationPolicy() != policy {
+            NSApp.setActivationPolicy(policy)
+            // Leaving the Dock hides the window of an inactive app; keep it in front.
+            if policy == .accessory, visible, let mainWindow {
+                DispatchQueue.main.async {
+                    NSApp.activate(ignoringOtherApps: true)
+                    mainWindow.makeKeyAndOrderFront(nil)
+                }
+            }
+        }
+        render()
+    }
+
+    /// App menu, Edit (text fields need it for copy and paste) and Window. Only visible while
+    /// Cheddar is a regular app (icon in the Dock).
+    private func buildMainMenu() -> NSMenu {
+        let main = NSMenu()
+        func submenu(_ title: String, _ items: [NSMenuItem]) {
+            let holder = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            let menu = NSMenu(title: title)
+            items.forEach(menu.addItem)
+            holder.submenu = menu
+            main.addItem(holder)
+        }
+        func entry(_ title: String, _ action: Selector?, _ key: String = "", target: AnyObject? = nil,
+                   modifiers: NSEvent.ModifierFlags = .command) -> NSMenuItem {
+            let menuItem = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            menuItem.keyEquivalentModifierMask = modifiers
+            menuItem.target = target
+            return menuItem
+        }
+        submenu("Cheddar", [
+            entry(L("About Cheddar"), #selector(showAbout), target: self),
+            entry(L("Check for Updates…"), #selector(checkForUpdatesManually), target: self),
+            .separator(),
+            entry(L("Preferences…"), #selector(showPreferences), ",", target: self),
+            .separator(),
+            entry(L("Hide Cheddar"), #selector(NSApplication.hide(_:)), "h"),
+            entry(L("Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", modifiers: [.command, .option]),
+            entry(L("Show All"), #selector(NSApplication.unhideAllApplications(_:))),
+            .separator(),
+            entry(L("Quit Cheddar"), #selector(NSApplication.terminate(_:)), "q"),
+        ])
+        submenu(L("Edit"), [
+            entry(L("Undo"), Selector(("undo:")), "z"),
+            entry(L("Redo"), Selector(("redo:")), "z", modifiers: [.command, .shift]),
+            .separator(),
+            entry(L("Cut"), #selector(NSText.cut(_:)), "x"),
+            entry(L("Copy"), #selector(NSText.copy(_:)), "c"),
+            entry(L("Paste"), #selector(NSText.paste(_:)), "v"),
+            entry(L("Select All"), #selector(NSText.selectAll(_:)), "a"),
+        ])
+        submenu(L("View"), [
+            entry(L("Devices"), #selector(openMainWindow), "o", target: self),
+            entry(L("Tools"), #selector(showMeasureDPI), "d", target: self),
+            .separator(),
+            entry(L("Refresh now"), #selector(refresh), "r", target: self),
+        ])
+        let windowMenu = [
+            entry(L("Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"),
+            entry(L("Zoom"), #selector(NSWindow.performZoom(_:))),
+            entry(L("Close"), #selector(NSWindow.performClose(_:)), "w"),
+        ]
+        submenu(L("Window"), windowMenu)
+        NSApp.windowsMenu = main.items.last?.submenu
+        return main
     }
 
     // MARK: - Ajustes por software
@@ -359,27 +515,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.messageText = title
         alert.informativeText = message
         alert.runModal()
-    }
-
-    // MARK: - Preferencias
-
-    @objc private func showPreferences() {
-        if preferencesWindow == nil {
-            let view = PreferencesView(settings: settings, manager: manager, tap: tap, actions: softwareActions,
-                                       updates: updates,
-                                       onCheckUpdates: { [weak self] in self?.checkForUpdatesManually() }) { [weak self] in
-                self?.notifier.requestAuthorization { granted in
-                    if !granted { self?.settings.notifyLowBattery = false }
-                }
-            }
-            let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = L("Cheddar Preferences")
-            window.styleMask = [.titled, .closable]
-            window.isReleasedWhenClosed = false
-            window.center()
-            preferencesWindow = window
-        }
-        NSApp.activate(ignoringOtherApps: true)
-        preferencesWindow?.makeKeyAndOrderFront(nil)
     }
 }

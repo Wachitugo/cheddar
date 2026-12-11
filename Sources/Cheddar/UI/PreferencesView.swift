@@ -26,7 +26,8 @@ struct PreferencesView: View {
                 .tabItem { Label(L("Mouse"), systemImage: "computermouse") }
         }
         .padding(.top, 8)
-        .frame(width: 500, height: 620)
+        .frame(minWidth: 480, maxWidth: 640, minHeight: 420)
+        .frame(maxWidth: .infinity)
     }
 
     private var general: some View {
@@ -76,6 +77,19 @@ struct PreferencesView: View {
                 }
             }
 
+            Section {
+                Picker(L("Dock icon"), selection: $settings.dockIconMode) {
+                    ForEach(DockIconMode.allCases) { Text($0.title).tag($0) }
+                }
+                Toggle(L("Show low battery on the Dock icon"), isOn: $settings.showLowBatteryInDock)
+                    .disabled(settings.dockIconMode == .never)
+            } header: {
+                Text(L("Dock"))
+            } footer: {
+                Text(L("Closing the window never quits Cheddar: it keeps reading the battery from the menu bar. Use Quit Cheddar to close it."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             Section(L("Menu bar")) {
                 Picker(L("Icon style"), selection: $settings.iconStyle) {
                     ForEach(IconStyle.allCases) { Text($0.title).tag($0) }
@@ -122,11 +136,6 @@ struct PreferencesView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Section(L("About Cheddar")) {
-                LabeledContent(L("Version"), value: version)
-                Link(L("View the project on GitHub"), destination: AppLinks.repository)
-                Link(L("Mouse not listed? Report it"), destination: AppLinks.newDevice)
-            }
         }
         .formStyle(.grouped)
     }
@@ -192,5 +201,7 @@ enum AppLinks {
     static let repository = URL(string: "https://github.com/Wachitugo/cheddar")!
     static let addingDriver = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/docs/ADDING_A_DRIVER.md")!
     static let newDevice = URL(string: "https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml")!
+    static let kofi = URL(string: "https://ko-fi.com/wachitugo")!
+    static func github(_ user: String) -> URL { URL(string: "https://github.com/\(user)")! }
     static let captureProtocol = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/CONTRIBUTING.md#capturar-protocolo")!
 }

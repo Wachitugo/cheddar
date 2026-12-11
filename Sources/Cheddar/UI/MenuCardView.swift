@@ -72,9 +72,15 @@ struct MenuCardView: View {
         .frame(width: 330)
     }
 
-    private var tint: Color {
-        guard let p = model.state.percent else { return .secondary }
-        if model.state.charging == true { return .green }
+    private var tint: Color { model.tint(settings) }
+    private var statusText: String { model.statusText(now: now) }
+}
+
+extension MouseCardModel {
+    /// Green / orange / red by battery level (green while charging, grey without a reading).
+    func tint(_ settings: Settings) -> Color {
+        guard let p = state.percent else { return .secondary }
+        if state.charging == true { return .green }
         switch settings.level(for: p) {
         case .critical: return .red
         case .low: return .orange
@@ -82,10 +88,10 @@ struct MenuCardView: View {
         }
     }
 
-    private var statusText: String {
-        let state = model.state
+    /// "AJAZZ · 2 min ago", "AJAZZ · charging", "Asleep · last reading …".
+    func statusText(now: Date) -> String {
         guard state.percent != nil, let updated = state.updated else {
-            return L("%@ · waiting for a reading…", model.brand)
+            return L("%@ · waiting for a reading…", brand)
         }
         let when: String
         if now.timeIntervalSince(updated) < 60 {
@@ -97,8 +103,7 @@ struct MenuCardView: View {
             when = f.localizedString(for: updated, relativeTo: now)
         }
         if state.stale { return L("Asleep · last reading %@", when) }
-        let label = model.brand
-        return state.charging == true ? L("%@ · charging", label) : "\(label) · \(when)"
+        return state.charging == true ? L("%@ · charging", brand) : "\(brand) · \(when)"
     }
 }
 

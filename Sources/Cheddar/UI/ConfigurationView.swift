@@ -30,7 +30,7 @@ struct ConfigurationView: View {
             }
             .padding(16)
         }
-        .frame(width: 580, height: 620)
+        .frame(minWidth: 520, minHeight: 420)
         .task {
             guard let driver = mouse.driver as? any ConfigurableDriver else { return }
             let info = mouse.info
