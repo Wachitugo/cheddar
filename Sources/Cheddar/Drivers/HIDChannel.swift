@@ -44,6 +44,16 @@ final class HIDChannel {
         return Array(buffer.prefix(Int(size)))
     }
 
+    /// `GET_REPORT` de un input report (lectura; no todos los dispositivos lo admiten).
+    func getInput(reportID: UInt8, length: Int) -> [UInt8]? {
+        var buffer = [UInt8](repeating: 0, count: length)
+        if reportID != 0 { buffer[0] = reportID }
+        var size = CFIndex(length)
+        guard IOHIDDeviceGetReport(device, kIOHIDReportTypeInput, CFIndex(reportID), &buffer, &size) == kIOReturnSuccess,
+              size > 0 else { return nil }
+        return Array(buffer.prefix(Int(size)))
+    }
+
     @discardableResult
     func setOutput(reportID: UInt8, _ data: [UInt8]) -> Bool {
         IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, CFIndex(reportID), data, data.count) == kIOReturnSuccess

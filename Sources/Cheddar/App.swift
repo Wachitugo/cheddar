@@ -33,8 +33,8 @@ enum CLI {
 
         Usage: Cheddar [option]
           (no option)   Open the menu bar app
-          --print       Read the battery of every supported mouse and exit
-          --list        List every connected HID collection (to report new mice)
+          --print       Read the battery of every supported mouse and keyboard and exit
+          --list        List every connected HID collection (to report new mice and keyboards)
           --list --verbose
                         Also print each interface's report descriptor in hex
           --measure-dpi [cm]
@@ -132,12 +132,17 @@ enum CLI {
         let manager = DeviceManager(includeExperimental: true)
         let mice = manager.detect()
         guard !mice.isEmpty else {
-            print("No supported mouse detected. Run with --list to see the HID devices.")
+            print("No supported device detected. Run with --list to see the HID devices.")
             exit(2)
         }
         var failures = 0
         for mouse in mice {
+            if let line = mouse.cliUnsupportedLine {
+                print(line)
+                continue
+            }
             let baseTag = "[\(mouse.driver.status.cliTitle)] \(mouse.name) (\(mouse.brand), \(mouse.info.vidPid))"
+                + (mouse.kind != .mouse ? " · \(mouse.kind.cliTitle)" : "")
             HIDChannel.lastOpenResult = kIOReturnSuccess
             if let r = mouse.driver.read(mouse.info) {
                 print(mouse.cliLine(r))
@@ -147,7 +152,7 @@ enum CLI {
                 if HIDChannel.lastOpenResult == kIOReturnNotPermitted {
                     print("\(tag): macOS did not allow opening the interface. Give the \"Input Monitoring\" permission to your terminal app (or to Cheddar).")
                 } else {
-                    print("\(tag): no response (mouse asleep or off?)")
+                    print("\(tag): no response (device asleep or off?)")
                 }
             }
         }

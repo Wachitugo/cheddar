@@ -30,16 +30,51 @@ enum StatusIcon {
         return image
     }
 
-    static func symbol(color: NSColor? = nil) -> NSImage? {
-        let image = NSImage(systemSymbolName: "computermouse.fill", accessibilityDescription: L("Mouse battery"))
+    /// Silueta de un teclado (rectángulo con teclas) cuya fila inferior se llena según el porcentaje.
+    static func keyboard(percent: Int?, color: NSColor? = nil) -> NSImage {
+        let image = NSImage(size: NSSize(width: 20, height: 14), flipped: false) { _ in
+            let ink = color ?? .black
+            let body = NSRect(x: 0.75, y: 1.75, width: 18.5, height: 11.5)
+            let outline = NSBezierPath(roundedRect: body, xRadius: 2.5, yRadius: 2.5)
+            outline.lineWidth = 1.5
+            ink.setStroke()
+            outline.stroke()
+            ink.setFill()
+            // Dos filas de teclas.
+            for row in 0..<2 {
+                for column in 0..<5 {
+                    let key = NSRect(x: 3.25 + CGFloat(column) * 2.9, y: 9 - CGFloat(row) * 2.6, width: 1.6, height: 1.4)
+                    NSBezierPath(rect: key).fill()
+                }
+            }
+            // Barra espaciadora = nivel de batería (contorno fino + relleno).
+            let track = NSRect(x: 3.25, y: 3.4, width: 13.5, height: 2.4)
+            let outlineTrack = NSBezierPath(roundedRect: track, xRadius: 1.2, yRadius: 1.2)
+            outlineTrack.lineWidth = 0.8
+            outlineTrack.stroke()
+            if let percent {
+                NSBezierPath(roundedRect: NSRect(x: track.minX, y: track.minY,
+                                                 width: max(1.2, track.width * CGFloat(percent) / 100), height: track.height),
+                             xRadius: 1.2, yRadius: 1.2).fill()
+            }
+            return true
+        }
+        image.isTemplate = (color == nil)
+        image.accessibilityDescription = L("Keyboard battery")
+        return image
+    }
+
+    static func symbol(kind: DeviceKind = .mouse, color: NSColor? = nil) -> NSImage? {
+        let description = kind == .keyboard ? L("Keyboard battery") : L("Mouse battery")
+        let image = NSImage(systemSymbolName: kind.symbol, accessibilityDescription: description)
         guard let color else { return image }
         return image?.withSymbolConfiguration(.init(paletteColors: [color]))
     }
 
-    static func image(style: IconStyle, percent: Int?, color: NSColor?) -> NSImage? {
+    static func image(style: IconStyle, kind: DeviceKind = .mouse, percent: Int?, color: NSColor?) -> NSImage? {
         switch style {
-        case .mouseLevel: return mouse(percent: percent, color: color)
-        case .systemSymbol: return symbol(color: color)
+        case .mouseLevel: return kind == .keyboard ? keyboard(percent: percent, color: color) : mouse(percent: percent, color: color)
+        case .systemSymbol: return symbol(kind: kind, color: color)
         case .textOnly: return nil
         }
     }

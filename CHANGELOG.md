@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-11
+
+### Added
+- **Keyboards**: Cheddar now shows keyboards next to mice, with a keyboard icon in the cards, the menu bar (macOS), the Dock menu and notifications. The **Devices** section groups them by type (Mice, Keyboards) when there are both. Like mice, keyboards are **read-only**: Cheddar never changes their settings.
+- **Bluetooth keyboards** (macOS and 🧪 Windows): the battery the system already knows (macOS `BatteryPercent`, Windows `DEVPKEY_Bluetooth_Battery`), the same one shown in the Bluetooth menu, now also covers keyboards (Keychron, Logitech MX Keys, Apple Magic Keyboard, NuPhy, Lofree… when they're connected over Bluetooth). Nothing is sent to the device.
+- **Standard HID battery** (experimental, macOS and 🧪 Windows): a new read-only driver for mice and keyboards that report their battery with the standard HID usages (Battery Strength `0x06:0x20`, or Battery System `0x85` AbsoluteStateOfCharge / RemainingCapacity, plus the Charging bit on macOS). It only uses `GET_REPORT` or waits for the device to send the report; it never sends `SET_REPORT`.
+- **Keychron Link receiver** (`3434:D031`) is recognized as a keyboard but its battery isn't supported yet: its card links to [#2](https://github.com/Wachitugo/cheddar/issues/2), where you can help by sharing `--list --verbose`.
+- **Low battery threshold per device**: *Configure… → Battery* (macOS) or *Device configuration → Low battery alert per device* (🧪 Windows). It's used for the low battery notice, the red and orange colors and the Dock badge / taskbar button; devices without their own threshold keep the general one.
+- `--print` adds `· keyboard` to keyboard lines and prints `[Needs data] …` for recognized devices whose battery can't be read yet.
+
+### Changed
+- The **Mouse configuration** section is now **Device configuration**, since it also covers keyboards.
+- "Show in menu bar" / tray icon: **Automatic (lowest battery)** now picks between mice and keyboards.
+- Texts that said "mouse" where any device applies now say "device" (empty states, tooltips, `--print`). The menu bar icon style **Mouse with level** is now **Device with level** and draws a keyboard when the device shown is a keyboard.
+- 🧪 Windows: when a device exposes several HID collections, the driver with the highest priority wins (same rule as macOS), instead of the first collection found.
+
 ## [1.3.1] - 2026-12-11
 
 ### Changed

@@ -89,6 +89,9 @@ public static partial class HidEnumerator
                 InputUsesReportIds = UsesReportIds(preparsed, Native.HIDP_REPORT_TYPE.Input, caps.NumberInputButtonCaps, caps.NumberInputValueCaps),
                 OutputUsesReportIds = UsesReportIds(preparsed, Native.HIDP_REPORT_TYPE.Output, caps.NumberOutputButtonCaps, caps.NumberOutputValueCaps),
                 FeatureUsesReportIds = UsesReportIds(preparsed, Native.HIDP_REPORT_TYPE.Feature, caps.NumberFeatureButtonCaps, caps.NumberFeatureValueCaps),
+                StandardBattery = StandardBatteryCaps.Choose(
+                    BatteryCaps(preparsed, Native.HIDP_REPORT_TYPE.Feature, caps.NumberFeatureValueCaps)
+                        .Concat(BatteryCaps(preparsed, Native.HIDP_REPORT_TYPE.Input, caps.NumberInputValueCaps))),
             };
         }
         finally
@@ -138,6 +141,44 @@ public static partial class HidEnumerator
             }
         }
         return AnyNonZero(buttonCount, buttons: true) || AnyNonZero(valueCount, buttons: false);
+    }
+
+    /// <summary>
+    /// Campos de batería estándar en las value caps (<c>HIDP_VALUE_CAPS</c>, 72 bytes: UsagePage @0, ReportID @2,
+    /// IsRange @12, BitSize @18, LogicalMin @40, LogicalMax @44, Usage/UsageMin @56, UsageMax @58).
+    /// </summary>
+    private static IEnumerable<StandardBatteryCaps> BatteryCaps(IntPtr preparsed, Native.HIDP_REPORT_TYPE type, ushort count)
+    {
+        if (count == 0) return [];
+        var result = new List<StandardBatteryCaps>();
+        var buffer = Marshal.AllocHGlobal(count * Native.CapsEntrySize);
+        try
+        {
+            var length = count;
+            if (Native.HidP_GetValueCaps(type, buffer, ref length, preparsed) != Native.HIDP_STATUS_SUCCESS) return [];
+            for (var i = 0; i < length; i++)
+            {
+                var entry = buffer + i * Native.CapsEntrySize;
+                int page = (ushort)Marshal.ReadInt16(entry, 0);
+                var reportId = Marshal.ReadByte(entry, 2);
+                var isRange = Marshal.ReadByte(entry, 12) != 0;
+                int bitSize = (ushort)Marshal.ReadInt16(entry, 18);
+                var min = Marshal.ReadInt32(entry, 40);
+                var max = StandardBatteryCaps.FixLogicalMax(min, Marshal.ReadInt32(entry, 44), bitSize);
+                int usageMin = (ushort)Marshal.ReadInt16(entry, 56);
+                int usageMax = isRange ? (ushort)Marshal.ReadInt16(entry, 58) : usageMin;
+                foreach (var (wantedPage, wantedUsage) in StandardBatteryCaps.LevelUsages)
+                {
+                    if (page == wantedPage && wantedUsage >= usageMin && wantedUsage <= usageMax)
+                        result.Add(new StandardBatteryCaps(type == Native.HIDP_REPORT_TYPE.Feature, reportId, page, wantedUsage, min, max, bitSize));
+                }
+            }
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+        return result;
     }
 
     internal static string TransportOf(string path)

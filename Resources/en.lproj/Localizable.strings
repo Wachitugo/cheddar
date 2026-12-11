@@ -8,7 +8,6 @@
 "Check for Updates…" = "Check for Updates…";
 "Quit Cheddar" = "Quit Cheddar";
 "no reading" = "no reading";
-"Cheddar: no supported mice" = "Cheddar: no supported mice";
 "Measure DPI" = "Measure DPI";
 "Measure polling rate" = "Measure polling rate";
 "You're up to date" = "You're up to date";
@@ -23,8 +22,6 @@
 "just now" = "just now";
 "Asleep · last reading %@" = "Asleep · last reading %@";
 "%@ · charging" = "%@ · charging";
-"No supported mice" = "No supported mice";
-"Connect the receiver or turn on the mouse." = "Connect the receiver or turn on the mouse.";
 "Cheddar settings" = "Cheddar settings";
 "Performance" = "Performance";
 "Buttons" = "Buttons";
@@ -80,7 +77,6 @@
 "The value depends on movement: when idle or moving slowly the mouse sends fewer reports. Some USB ports, hubs or receivers limit the rate, and macOS may group reports above 1000 Hz." = "The value depends on movement: when idle or moving slowly the mouse sends fewer reports. Some USB ports, hubs or receivers limit the rate, and macOS may group reports above 1000 Hz.";
 "Measure again" = "Measure again";
 "General" = "General";
-"No supported mouse detected." = "No supported mouse detected.";
 "Show in menu bar" = "Show in menu bar";
 "Automatic (lowest battery)" = "Automatic (lowest battery)";
 "Use experimental drivers" = "Use experimental drivers";
@@ -111,7 +107,6 @@
 "Automatic (system)" = "Automatic (system)";
 "Restart Cheddar to apply the new language." = "Restart Cheddar to apply the new language.";
 "Restart Cheddar" = "Restart Cheddar";
-"Mouse with level" = "Mouse with level";
 "System symbol" = "System symbol";
 "Text only" = "Text only";
 "30 seconds" = "30 seconds";
@@ -217,7 +212,7 @@
 "Hide Others" = "Hide Others";
 "License" = "License";
 "Minimize" = "Minimize";
-"Mouse configuration" = "Mouse configuration";
+"Mouse configuration" = "Device configuration";
 "Open Cheddar" = "Open Cheddar";
 "Paste" = "Paste";
 "Preferences" = "Preferences";
@@ -250,3 +245,24 @@
 "⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu." = "⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu.";
 "Cheddar is still in the menu bar. To quit, use Quit in its menu." = "Cheddar is still in the menu bar. To quit, use Quit in its menu.";
 "Only while the window is open (default)" = "Only while the window is open (default)";
+
+/* 1.4.0: keyboards and Bluetooth */
+"Battery" = "Battery";
+"Battery not supported yet" = "Battery not supported yet";
+"Cheddar only reads the battery of keyboards. It never changes their settings." = "Cheddar only reads the battery of keyboards. It never changes their settings.";
+"Cheddar: no supported devices" = "Cheddar: no supported devices";
+"Connect the receiver or turn on the mouse or keyboard." = "Connect the receiver or turn on the mouse or keyboard.";
+"Custom low battery threshold for this device" = "Custom low battery threshold for this device";
+"Device not listed? Report it" = "Device not listed? Report it";
+"Device with level" = "Device with level";
+"General (%@)" = "General (%@)";
+"Help us add it" = "Help us add it";
+"Keyboard" = "Keyboard";
+"Keyboard battery" = "Keyboard battery";
+"Keyboards" = "Keyboards";
+"Mice" = "Mice";
+"No supported device detected." = "No supported device detected.";
+"No supported devices" = "No supported devices";
+"Other device" = "Other device";
+"Other devices" = "Other devices";
+"Used for the low battery notice, the red and orange colors and the Dock badge." = "Used for the low battery notice, the red and orange colors and the Dock badge.";

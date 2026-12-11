@@ -1,19 +1,28 @@
 import Foundation
 import IOKit
 
-/// Mouses que macOS ya conoce (Bluetooth, Magic Mouse…): el sistema publica la propiedad
-/// `BatteryPercent` en el IORegistry. No se envía nada al dispositivo.
+/// Mouses y teclados que macOS ya conoce (Bluetooth, Magic Mouse/Keyboard, Logitech/Keychron por
+/// Bluetooth…): el sistema publica la propiedad `BatteryPercent` en el IORegistry, la misma que
+/// muestra el menú de Bluetooth. No se envía nada al dispositivo.
 struct GenericHIDBatteryDriver: BatteryDriver {
     let id = "generic-hid-battery"
-    let displayName = "macOS native battery"
+    let displayName = "macOS battery (Bluetooth)"
     let brand = "Bluetooth"
     let status = DriverStatus.verified
 
+    /// Colecciones que identifican un mouse, puntero o teclado.
+    static let usages: Set<Int> = [0x01, 0x02, 0x06]
+
     func matches(_ info: HIDDeviceInfo) -> Bool {
         // Excluye el trackpad/teclado internos (transporte FIFO/SPI/SPU).
-        let external = !["FIFO", "SPI", "SPU", "SPMI"].contains(info.transport)
-        return external && info.usagePage == 0x01 && (info.usage == 0x02 || info.usage == 0x01)
+        !info.isInternal && info.usagePage == 0x01 && Self.usages.contains(info.usage)
             && Self.batteryPercent(info) != nil
+    }
+
+    func brand(for info: HIDDeviceInfo) -> String { info.manufacturer.isEmpty ? brand : info.manufacturer }
+
+    func kind(for info: HIDDeviceInfo) -> DeviceKind? {
+        DeviceKind.infer(product: info.product, pairs: info.usagePairs) ?? (info.isKeyboard ? .keyboard : .mouse)
     }
 
     func read(_ info: HIDDeviceInfo) -> BatteryReading? {
@@ -21,12 +30,12 @@ struct GenericHIDBatteryDriver: BatteryDriver {
         return BatteryReading(percent: percent, charging: nil)
     }
 
-    static func batteryPercent(_ info: HIDDeviceInfo) -> Int? {
+    static func property(_ info: HIDDeviceInfo, _ key: String) -> Any? {
         let service = info.service
         guard service != IO_OBJECT_NULL else { return nil }
         let options = IOOptionBits(kIORegistryIterateRecursively)
-        let value = IORegistryEntrySearchCFProperty(service, kIOServicePlane, "BatteryPercent" as CFString,
-                                                    kCFAllocatorDefault, options)
-        return value as? Int
+        return IORegistryEntrySearchCFProperty(service, kIOServicePlane, key as CFString, kCFAllocatorDefault, options)
     }
+
+    static func batteryPercent(_ info: HIDDeviceInfo) -> Int? { property(info, "BatteryPercent") as? Int }
 }

@@ -109,11 +109,19 @@ struct DevicesSection: View {
                     if manager.mice.isEmpty {
                         DevicesEmptyState()
                     } else {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 14)], spacing: 14) {
-                            ForEach(manager.mice) { mouse in
-                                let state = manager.states[mouse.id]
-                                DeviceCardView(model: .init(mouse: mouse, state: state), settings: settings,
-                                               now: context.date) { onConfigure(mouse) }
+                        let groups = DeviceGroups.group(manager.mice)
+                        ForEach(groups, id: \.kind) { group in
+                            if groups.count > 1 {
+                                Label(group.kind.groupTitle, systemImage: group.kind.outlineSymbol)
+                                    .font(.headline).foregroundStyle(.secondary)
+                            }
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 14)], spacing: 14) {
+                                ForEach(group.devices) { mouse in
+                                    let state = manager.states[mouse.id]
+                                    DeviceCardView(model: .init(mouse: mouse, state: state,
+                                                                threshold: settings.lowThresholdOverrides[mouse.id]),
+                                                   settings: settings, now: context.date) { onConfigure(mouse) }
+                                }
                             }
                         }
                     }
@@ -138,10 +146,11 @@ struct DeviceCardModel {
         self.status = status
     }
 
-    init(mouse: DetectedMouse, state: MouseState?) {
+    init(mouse: DetectedMouse, state: MouseState?, threshold: Int? = nil) {
         let status = mouse.status(state)
         self.init(card: MouseCardModel(name: mouse.displayName(state), brand: mouse.brand,
-                                       experimental: status == .experimental, state: state ?? MouseState()),
+                                       experimental: status == .experimental, state: state ?? MouseState(),
+                                       kind: mouse.kind, helpURL: mouse.helpURL, threshold: threshold),
                   detail: "\(mouse.info.vidPid) · \(mouse.driver.displayName)", status: status)
     }
 }
@@ -161,7 +170,7 @@ struct DeviceCardView: View {
             HStack(alignment: .top, spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 11, style: .continuous).fill(tint.opacity(0.15))
-                    Image(systemName: "computermouse.fill").font(.system(size: 22)).foregroundStyle(tint)
+                    Image(systemName: card.kind.symbol).font(.system(size: card.kind == .keyboard ? 19 : 22)).foregroundStyle(tint)
                 }
                 .frame(width: 46, height: 46)
                 VStack(alignment: .leading, spacing: 3) {
@@ -194,7 +203,12 @@ struct DeviceCardView: View {
             HStack {
                 Text(card.statusText(now: now)).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                 Spacer(minLength: 6)
-                Button(L("Configure…"), action: onConfigure)
+                if let help = card.helpURL, card.state.percent == nil {
+                    // Sin lectura no hay nada que configurar todavía: el botón lleva al issue donde ayudar.
+                    Button(L("Help us add it")) { NSWorkspace.shared.open(help) }
+                } else {
+                    Button(L("Configure…"), action: onConfigure)
+                }
             }
         }
         .padding(16)
@@ -234,10 +248,14 @@ struct UpdateBanner: View {
 struct DevicesEmptyState: View {
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: "computermouse").font(.system(size: 40)).foregroundStyle(.tertiary)
-            Text(L("No supported mice")).font(.title3.weight(.semibold))
-            Text(L("Connect the receiver or turn on the mouse.")).foregroundStyle(.secondary)
-            Link(L("Mouse not listed? Report it"), destination: AppLinks.newDevice)
+            HStack(spacing: 14) {
+                Image(systemName: "computermouse")
+                Image(systemName: "keyboard")
+            }
+            .font(.system(size: 36)).foregroundStyle(.tertiary)
+            Text(L("No supported devices")).font(.title3.weight(.semibold))
+            Text(L("Connect the receiver or turn on the mouse or keyboard.")).foregroundStyle(.secondary)
+            Link(L("Device not listed? Report it"), destination: AppLinks.newDevice)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 60)

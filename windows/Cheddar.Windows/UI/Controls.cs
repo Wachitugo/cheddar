@@ -299,9 +299,9 @@ internal sealed class NavButton : Control
 
 /// <summary>Everything a device card shows; built from <see cref="DetectedMouse"/> + <see cref="MouseState"/>.</summary>
 internal sealed record DeviceView(string Id, string Name, string Brand, string Identifier, DriverStatus Status,
-    int? Percent, bool? Charging, bool Stale, DateTime? Updated);
+    int? Percent, bool? Charging, bool Stale, DateTime? Updated, DeviceKind Kind = DeviceKind.Mouse, string? HelpUrl = null);
 
-/// <summary>One mouse: icon, name, brand, big percentage and a progress bar colored by level.</summary>
+/// <summary>One mouse or keyboard: icon, name, brand, big percentage and a progress bar colored by level.</summary>
 internal sealed class DeviceCard : Control, IFlexHeight
 {
     private readonly Theme _theme;
@@ -356,7 +356,7 @@ internal sealed class DeviceCard : Control, IFlexHeight
         var icon = new Rectangle(pad, pad, this.S(48), this.S(48));
         using (var circle = new SolidBrush(Color.FromArgb(_theme.Dark ? 60 : 40, level))) g.FillEllipse(circle, icon);
         using (var glyph = Theme.Icons(18f))
-            TextRenderer.DrawText(g, Theme.GlyphMouse, glyph, icon, _theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, v.Kind == DeviceKind.Keyboard ? Theme.GlyphKeyboard : Theme.GlyphMouse, glyph, icon, _theme.Text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
         // Percentage on the right.
         using var big = Theme.Semibold(22f);
@@ -411,7 +411,8 @@ internal sealed class DeviceCard : Control, IFlexHeight
         var footer = new List<string>();
         if (v.Charging == true) footer.Add(L.T("charging ⚡"));
         if (v.Stale) footer.Add(L.T("asleep"));
-        footer.Add(v.Updated is { } updated ? L.T("Last reading: {0}", updated.ToString("t", System.Globalization.CultureInfo.CurrentCulture)) : L.T("Waiting for the first reading…"));
+        if (v.HelpUrl is not null && v.Percent is null) footer.Add(L.T("Battery not supported yet"));
+        else footer.Add(v.Updated is { } updated ? L.T("Last reading: {0}", updated.ToString("t", System.Globalization.CultureInfo.CurrentCulture)) : L.T("Waiting for the first reading…"));
         TextRenderer.DrawText(g, string.Join("  ·  ", footer), small, new Rectangle(pad, (int)bar.Bottom + this.S(8), Width - pad * 2, this.S(18)),
             _theme.Muted, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
     }

@@ -63,6 +63,7 @@
 ## 功能
 
 - 🖱️ **多品牌**：每个接收器家族一个驱动（AJAZZ、SteelSeries、HyperX、Glorious、Pulsar、VXE/ATK、LAMZU、Attack Shark、Logitech、Razer、Ninjutso、Darmoshark 以及蓝牙鼠标）。
+- ⌨️ **也支持键盘**：蓝牙键盘（Keychron、MX Keys、妙控键盘、NuPhy、Lofree…）以及使用标准 HID 用途报告电量的键盘，与鼠标分组显示，还可以单独设置低电量阈值。和其他功能一样只读（[详情](#键盘)）。
 - 📊 **同时支持多个鼠标**：每个设备一张卡片，显示电量、充电状态和上次读取时间。
 - 🎯 **专属菜单栏图标**：一个随电量填充的鼠标图标，不会与 Mac 本身的电池混淆。电量低时变为红色。
 - 🔔 **低电量提醒**，阈值可调（每个鼠标只通知一次，不会刷屏）。
@@ -145,7 +146,9 @@
 | **CHERRY** | MX 3.0S Wireless（接收器 / 有线） | `046A:00EA`, `00E3` | 🧪 | BatteryWatch，经由 HaloBattery |
 | **Machenike** | L7 Arctic / L7 Mix（接收器 / 有线） | `248A:FF4C`, `FF4E` | 🧪 | L7 Mix 官方应用，经由 HaloBattery |
 | **MSI** | VERSA PRO Wireless, VERSA 300 Elite Wireless, Clutch GM31 Lightweight Wireless | `0DB0:1FC6`, `9E22`, `0D3C`, `0D3B` | 🧪 | HaloBattery |
-| **Bluetooth** | 妙控鼠标及 macOS 已识别的鼠标 (`BatteryPercent`) | — | ✅ macOS 原生机制 | — |
+| **Bluetooth** | 系统已识别的鼠标**和键盘**：妙控鼠标/键盘、Keychron、MX Keys、NuPhy、Lofree…（macOS `BatteryPercent`，Windows `DEVPKEY_Bluetooth_Battery`） | — | ✅ macOS 原生机制 · 🧪 Windows | — |
+| **标准 HID 电量** | 任何报告 Battery Strength（`0x06:0x20`）或 Battery System（`0x85`）的鼠标或键盘 | 任意 | 🧪 通用，只读（仅 `GET_REPORT`） | USB HID Usage Tables |
+| Keychron | **Link** 接收器（键盘）：已识别，暂不支持读取电量：[在 #2 帮助我们](https://github.com/Wachitugo/cheddar/issues/2) | `3434:D031` | 🔜 | — |
 | Corsair | Dark Core RGB Pro SE, M65 RGB Ultra Wireless, M75 Wireless（"bragi" 协议） | `1B1C:1B7F`, `1BA6`, `1BB5`, `1BDC` | 🔜 | ckb-next / OpenLinkHub，经由 HaloBattery |
 | **MCHOSE** | L7 / M7 / A7 / K7（字节反转）, G7 | `5253:*`, `A8A5:2255` | 🔜 | mchose-linux，经由 HaloBattery |
 | **Rapoo** | VT7, VT9 Pro（被动报告） | `24AE:1413`, `4613`, `185A` | 🔜 | RAPOO HUB，经由 HaloBattery |
@@ -159,6 +162,16 @@
 
 > [!NOTE]
 > 实验性驱动默认开启。如果某个驱动出现问题，可以在 **偏好设置 → 设备** 中关闭。
+
+### 键盘
+
+从 1.4.0 起，Cheddar 会在鼠标旁边显示键盘，带有键盘图标，并在**设备**中归为**键盘**一组。它可以读取：
+
+- **蓝牙键盘**：macOS 或 Windows 已知的电量（即蓝牙菜单中的电量），不会向键盘发送任何内容。
+- **使用标准 HID 电量的键盘**（Battery Strength / Battery System），仅使用 `GET_REPORT`。
+- **Keychron 2.4 GHz**（Link 接收器 `3434:D031`）：已识别，但其电量使用 Keychron 自有协议，暂不支持。如果你有，请在 [#2](https://github.com/Wachitugo/cheddar/issues/2) 分享 `Cheddar --list --verbose` 的输出。
+
+每个设备都可以单独设置低电量阈值（macOS：*配置… → 电池*；Windows：*鼠标配置 → 按设备设置低电量提醒*）。Cheddar 绝不会更改键盘的设置。
 
 ### 帮忙验证你的鼠标
 
@@ -263,7 +276,7 @@ make install      # 编译、复制到 /Applications 并打开
 
 - **设备**：每个鼠标一张大卡片，显示电量、电量条（电量偏低时为橙色，低于阈值时为红色）、充电状态、上次读取时间、**已验证**或**实验性**状态，以及**配置…**按钮。
 - **工具**：[测量 DPI](#测量-dpi) 和回报率。
-- **鼠标设置**：每个鼠标的[软件设置](#软件设置)和硬件设置。
+- **设备设置**：每个鼠标的[软件设置](#软件设置)和硬件设置。
 - **偏好设置**和**关于**（版本、更新、Ko-fi 和社区测试者）。
 
 窗口会记住大小和位置，并跟随浅色/深色外观。**关闭窗口不会退出 Cheddar**：它会继续在菜单栏中读取电量。此外，**⌘Q**（以及程序坞中的**退出**）只会关闭窗口，Cheddar 会留在菜单栏中（默认也会离开程序坞）；第一次这样做时，菜单栏图标下方会弹出提示。要真正退出，请使用菜单栏菜单中的**退出 Cheddar**。注销、重新启动或关机以及安装程序仍会正常退出 Cheddar。更喜欢传统行为？请在*偏好设置 → 通用*中关闭 **⌘Q 会将 Cheddar 保留在菜单栏中**。

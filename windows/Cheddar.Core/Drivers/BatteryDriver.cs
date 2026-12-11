@@ -20,6 +20,15 @@ public interface IBatteryDriver
 
     /// <summary>Nombre de modelo conocido (p. ej. por el PID), si lo hay.</summary>
     string? ModelName(HidDeviceInfo info) => null;
+
+    /// <summary>Marca a mostrar para este dispositivo (por defecto, la del driver).</summary>
+    string BrandFor(HidDeviceInfo info) => Brand;
+
+    /// <summary>Tipo de dispositivo si el driver lo sabe; <c>null</c> = deducirlo del nombre y las colecciones.</summary>
+    DeviceKind? Kind(HidDeviceInfo info) => null;
+
+    /// <summary>Dispositivo reconocido cuya batería aún no se sabe leer: enlace al issue donde ayudar.</summary>
+    string? HelpUrl => null;
 }
 
 /// <summary>Lista de drivers en orden de prioridad (el primero que coincide gana).</summary>
@@ -39,10 +48,25 @@ public static class DriverRegistry
         SinowealthDriver.LamzuMayaX,
         new NinjutsoDriver(),
         new DarmosharkDriver(),
-    }.Concat(CompxDriver.All).Append(new BluetoothBatteryDriver()).ToList();
+    }.Concat(CompxDriver.All)
+     .Append(new BluetoothBatteryDriver())
+     .Append(new StandardHidBatteryDriver())
+     // Al final: si un driver de arriba sabe leerlo, gana ese.
+     .Append(KnownUnsupportedDriver.KeychronLink)
+     .ToList();
 
-    public static IBatteryDriver? DriverFor(HidDeviceInfo info, bool includeExperimental) =>
-        All.FirstOrDefault(d => (includeExperimental || d.Status == DriverStatus.Verified) && d.Matches(info));
+    public static IBatteryDriver? DriverFor(HidDeviceInfo info, bool includeExperimental) => Match(info, includeExperimental)?.Driver;
+
+    /// <summary>El primer driver que coincide y su posición en el registro (prioridad).</summary>
+    public static (IBatteryDriver Driver, int Rank)? Match(HidDeviceInfo info, bool includeExperimental)
+    {
+        for (var rank = 0; rank < All.Count; rank++)
+        {
+            var driver = All[rank];
+            if ((includeExperimental || driver.Status == DriverStatus.Verified) && driver.Matches(info)) return (driver, rank);
+        }
+        return null;
+    }
 }
 
 internal static class Wait

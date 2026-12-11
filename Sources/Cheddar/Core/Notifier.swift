@@ -11,7 +11,7 @@ final class Notifier {
         }
     }
 
-    func evaluate(mouseID: String, name: String, reading: BatteryReading, threshold: Int, enabled: Bool) {
+    func evaluate(mouseID: String, name: String, kind: DeviceKind = .mouse, reading: BatteryReading, threshold: Int, enabled: Bool) {
         if reading.percent > threshold || reading.charging == true {
             disarmed.remove(mouseID)
             return
@@ -20,6 +20,7 @@ final class Notifier {
         disarmed.insert(mouseID)
         let content = UNMutableNotificationContent()
         content.title = L("Low battery")
+        content.subtitle = kind.title
         content.body = L("%@ is at %@%%. Plug it in to charge.", name, "\(reading.percent)")
         content.sound = .default
         UNUserNotificationCenter.current().add(

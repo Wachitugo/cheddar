@@ -9,6 +9,12 @@ public sealed class AppSettings
     public int RefreshSeconds { get; set; } = 60;
     public bool ShowPercentInIcon { get; set; } = true;
     public int LowBatteryThreshold { get; set; } = 15;
+    /// <summary>Umbral de batería baja propio de algunos dispositivos (id → %); el resto usa <see cref="LowBatteryThreshold"/>.</summary>
+    public Dictionary<string, int> LowBatteryThresholdOverrides { get; set; } = new();
+
+    /// <summary>Umbral de un dispositivo: el suyo si lo tiene, si no el general.</summary>
+    public int ThresholdFor(string? deviceId) =>
+        deviceId is not null && LowBatteryThresholdOverrides.TryGetValue(deviceId, out var value) ? value : LowBatteryThreshold;
     public bool LowBatteryNotification { get; set; } = true;
     public bool IncludeExperimental { get; set; } = true;
     /// <summary>Mouse que se muestra en el ícono; vacío = automático.</summary>

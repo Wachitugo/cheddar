@@ -64,6 +64,7 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 ## Features
 
 - 🖱️ **Multi-brand**: one driver per receiver family (AJAZZ, SteelSeries, HyperX, Glorious, Pulsar, VXE/ATK, LAMZU, Attack Shark, Logitech, Razer, Ninjutso, Darmoshark and Bluetooth mice).
+- ⌨️ **Keyboards too**: Bluetooth keyboards (Keychron, MX Keys, Magic Keyboard, NuPhy, Lofree…) and keyboards that report their battery with the standard HID usages, grouped apart from mice, with their own low battery threshold if you want. Read-only, like everything else ([details](#keyboards)).
 - 📊 **Several mice at once**: one card per device with level, charging state and time of the last reading.
 - 🎯 **Its own menu bar icon**: a mouse that fills up with the charge, so it isn't confused with your Mac's battery. It turns red when the battery is low.
 - 🔔 **Low battery alert** with a configurable threshold (one notification per mouse, no spam).
@@ -146,7 +147,9 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 | **CHERRY** | MX 3.0S Wireless (receiver / wired) | `046A:00EA`, `00E3` | 🧪 | BatteryWatch via HaloBattery |
 | **Machenike** | L7 Arctic / L7 Mix (receiver / wired) | `248A:FF4C`, `FF4E` | 🧪 | official L7 Mix app via HaloBattery |
 | **MSI** | VERSA PRO Wireless, VERSA 300 Elite Wireless, Clutch GM31 Lightweight Wireless | `0DB0:1FC6`, `9E22`, `0D3C`, `0D3B` | 🧪 | HaloBattery |
-| **Bluetooth** | Magic Mouse and mice macOS already recognizes (`BatteryPercent`) | — | ✅ native macOS mechanism | — |
+| **Bluetooth** | Mice **and keyboards** the system already recognizes: Magic Mouse/Keyboard, Keychron, MX Keys, NuPhy, Lofree… (macOS `BatteryPercent`, Windows `DEVPKEY_Bluetooth_Battery`) | — | ✅ native macOS mechanism · 🧪 Windows | — |
+| **Standard HID battery** | Any mouse or keyboard that reports Battery Strength (`0x06:0x20`) or Battery System (`0x85`) | any | 🧪 generic, read-only (`GET_REPORT` only) | USB HID Usage Tables |
+| Keychron | **Link** receiver (keyboards) — recognized, battery not supported yet: [help in #2](https://github.com/Wachitugo/cheddar/issues/2) | `3434:D031` | 🔜 | — |
 | Corsair | Dark Core RGB Pro SE, M65 RGB Ultra Wireless, M75 Wireless ("bragi" protocol) | `1B1C:1B7F`, `1BA6`, `1BB5`, `1BDC` | 🔜 | ckb-next / OpenLinkHub via HaloBattery |
 | **MCHOSE** | L7 / M7 / A7 / K7 (inverted bytes), G7 | `5253:*`, `A8A5:2255` | 🔜 | mchose-linux via HaloBattery |
 | **Rapoo** | VT7, VT9 Pro (passive reports) | `24AE:1413`, `4613`, `185A` | 🔜 | RAPOO HUB via HaloBattery |
@@ -160,6 +163,16 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 
 > [!NOTE]
 > Experimental drivers are on by default. If one gives you trouble, you can turn them off in **Preferences → Devices**.
+
+### Keyboards
+
+Cheddar shows keyboards next to mice (since 1.4.0), with a keyboard icon and a **Keyboards** group in **Devices**. It reads:
+
+- **Bluetooth keyboards**: the battery macOS or Windows already knows (the one in the Bluetooth menu), without sending anything to the keyboard.
+- **Keyboards with the standard HID battery** (Battery Strength / Battery System), only with `GET_REPORT`.
+- **Keychron 2.4 GHz** (Link receiver `3434:D031`): recognized, but its battery uses Keychron's own protocol and isn't supported yet. If you have one, share `Cheddar --list --verbose` in [#2](https://github.com/Wachitugo/cheddar/issues/2).
+
+Each device can have its own low battery threshold (*Configure… → Battery* on macOS, *Device configuration → Low battery alert per device* on Windows). Cheddar never changes a keyboard's settings.
 
 ### Help verify your mouse
 
@@ -178,7 +191,7 @@ Cheddar also has a **Windows** version: an app with its own window and a system 
 
 <p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar for Windows: the Devices section with one card per mouse"></p>
 
-The window has a sidebar with **Devices** (one card per mouse with its battery, a level bar that turns red when it's low, charging state and last reading), **Tools** (Measure DPI and polling rate), **Mouse configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme and remembers its size and position. Closing it keeps Cheddar in the tray (click the icon to reopen it) or exits, as you prefer; when Cheddar starts with Windows it stays in the tray.
+The window has a sidebar with **Devices** (one card per mouse with its battery, a level bar that turns red when it's low, charging state and last reading), **Tools** (Measure DPI and polling rate), **Device configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme and remembers its size and position. Closing it keeps Cheddar in the tray (click the icon to reopen it) or exits, as you prefer; when Cheddar starts with Windows it stays in the tray.
 
 **Always in sight:** the battery shows on Cheddar's taskbar button (colored bar + badge) and in the tray icon. If Windows hides the icon behind **^**, Cheddar shows how to pin it. There's also an experimental widget drawn on the taskbar (Preferences → Taskbar).
 
@@ -264,7 +277,7 @@ Since 1.3.0 Cheddar on macOS also has a window, like the Windows version. Its si
 
 - **Devices**: one large card per mouse with its battery, a level bar (orange when it's getting low, red below the threshold), charging state, last reading, **Verified** or **Experimental** status and a **Configure…** button.
 - **Tools**: [Measure DPI](#measure-dpi) and polling rate.
-- **Mouse configuration**: the [software settings](#software-settings) and the [hardware settings](#hardware-mouse-settings-in-development) of each mouse.
+- **Device configuration**: the [software settings](#software-settings) and the [hardware settings](#hardware-mouse-settings-in-development) of each mouse.
 - **Preferences** and **About** (version, updates, Ko-fi and community testers).
 
 The window remembers its size and position and follows the light/dark appearance. **Closing it never quits Cheddar**: it keeps reading the battery from the menu bar. Also **⌘Q** (and **Quit** in the Dock) only closes the window and keeps Cheddar in the menu bar (by default it also leaves the Dock); the first time, a bubble under the menu bar icon reminds you. To quit for real, use **Quit Cheddar** in the menu bar menu. Logging out, restarting or shutting down, and installers, still quit Cheddar normally. Prefer the classic behavior? Turn off **⌘Q keeps Cheddar in the menu bar** in *Preferences → General*.

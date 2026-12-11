@@ -18,15 +18,20 @@ enum RenderPreviews {
             .init(name: "Attack Shark X11", brand: "Attack Shark", experimental: true, state: state(24, ago: 180)),
             .init(name: "Logitech G305", brand: "Logitech", experimental: true,
                   state: state(9, ago: 60 * 6)),
+            .init(name: "Keychron K2", brand: "Keychron", experimental: false, state: state(64, ago: 90), kind: .keyboard),
         ]
 
         let menu = MenuMock(cards: cards, settings: settings, now: now)
         save(menu, to: out.appendingPathComponent("menu-preview.png"))
         save(StatusBarMock(), to: out.appendingPathComponent("statusbar-preview.png"))
+        let keychronLink = MouseCardModel(name: "Keychron (Link receiver)", brand: "Keychron", experimental: true,
+                                          state: MouseState(), kind: .keyboard,
+                                          helpURL: URL(string: "https://github.com/Wachitugo/cheddar/issues/2"))
         let devices: [DeviceCardModel] = [
             .init(card: cards[0], detail: "3151:402D · 2.4G 8K receiver", status: .verified),
             .init(card: cards[1], detail: "1D57:FA60 · Attack Shark", status: .experimental),
-            .init(card: cards[2], detail: "046D:C53F · HID++ 2.0", status: .experimental),
+            .init(card: cards[3], detail: "05AC:024F · macOS battery (Bluetooth)", status: .verified),
+            .init(card: keychronLink, detail: "3434:D031 · Keychron (Link receiver)", status: .experimental),
         ]
         save(MainWindowMock(devices: devices, settings: settings, now: now), to: out.appendingPathComponent("mac-main.png"), dark: false)
         save(MainWindowMock(devices: devices, settings: settings, now: now), to: out.appendingPathComponent("mac-main-dark.png"))
@@ -99,6 +104,7 @@ struct StatusBarMock: View {
             item(StatusIcon.mouse(percent: 24), "24%", .white)
             item(StatusIcon.mouse(percent: 9, color: .systemRed), "9%", .red)
             item(StatusIcon.symbol(), "82%", .white)
+            item(StatusIcon.keyboard(percent: 64), "64%", .white)
         }
         .padding(.horizontal, 22).padding(.vertical, 7)
         .background(Color(white: 0.12))
@@ -157,9 +163,15 @@ struct MainWindowMock: View {
                     Spacer()
                     Image(systemName: "arrow.clockwise").font(.system(size: 14, weight: .medium)).foregroundStyle(.secondary)
                 }
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
-                    ForEach(Array(devices.enumerated()), id: \.offset) { _, device in
-                        DeviceCardView(model: device, settings: settings, now: now)
+                ForEach(DeviceKind.allCases.filter { kind in devices.contains { $0.card.kind == kind } }, id: \.self) { kind in
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label(kind.groupTitle, systemImage: kind.outlineSymbol)
+                            .font(.headline).foregroundStyle(.secondary)
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
+                            ForEach(Array(devices.filter { $0.card.kind == kind }.enumerated()), id: \.offset) { _, device in
+                                DeviceCardView(model: device, settings: settings, now: now)
+                            }
+                        }
                     }
                 }
                 Spacer()
@@ -168,7 +180,7 @@ struct MainWindowMock: View {
             .frame(maxWidth: .infinity)
             .background(scheme == .dark ? Color(white: 0.12) : Color.white)
         }
-        .frame(width: 980, height: 600)
+        .frame(width: 980, height: 620)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.12)))
         .padding(28)

@@ -3,7 +3,8 @@ using Cheddar.Core.Hid;
 
 namespace Cheddar.Core;
 
-/// <summary>Un mouse detectado: el dispositivo físico (agrupado) y cómo leerlo.</summary>
+/// <summary>Un dispositivo detectado (mouse, teclado…): el dispositivo físico (agrupado) y cómo leerlo.
+/// Se llama <c>DetectedMouse</c> por historia; cubre cualquier <see cref="DeviceKind"/>.</summary>
 public sealed class DetectedMouse
 {
     public required string Id { get; init; }
@@ -14,6 +15,9 @@ public sealed class DetectedMouse
     /// <summary>"VID:PID" del dispositivo.</summary>
     public required string Identifier { get; init; }
     public HidDeviceInfo? Info { get; init; }
+    public DeviceKind Kind { get; init; } = DeviceKind.Mouse;
+    /// <summary>Dispositivo reconocido sin lectura de batería: enlace al issue donde ayudar.</summary>
+    public string? HelpUrl { get; init; }
     public required Func<BatteryReading?> Reader { get; init; }
 
     public BatteryReading? Read() => Reader();
@@ -31,11 +35,16 @@ public sealed class DetectedMouse
 
     /// <summary>Línea de <c>--print</c> (siempre en inglés), igual que en macOS:
     /// <c>[Verified] Attack Shark X8 Plus (Attack Shark, 1D57:FA60): 100% · receiver: 2.4G Wireless Device</c>.</summary>
+    /// <summary>Línea de <c>--print</c> para un dispositivo reconocido sin lectura de batería (ver <see cref="HelpUrl"/>).</summary>
+    public string? CliUnsupportedLine =>
+        HelpUrl is null ? null : $"[Needs data] {Name} ({Brand}, {Identifier}): battery not supported yet, help us at {HelpUrl}";
+
     public string CliLine(BatteryReading r)
     {
         var state = new MouseState { ModelName = r.DeviceName, Verified = r.Verified };
         var shown = DisplayName(state);
         var line = $"[{EffectiveStatus(state).Title()}] {shown} ({Brand}, {Identifier}): {r.Percent}%";
+        if (Kind != DeviceKind.Mouse) line += $" · {Kind.CliTitle()}";
         if (r.Charging == true) line += " · charging";
         var product = Info?.Product;
         if (r.DeviceName is not null && !string.IsNullOrEmpty(product) && product != shown) line += $" · receiver: {product}";
@@ -70,28 +79,47 @@ public sealed class DeviceManager
     /// <summary>Todas las colecciones HID conectadas (para <c>--list</c>).</summary>
     public static IReadOnlyList<HidDeviceInfo> AllDevices() => HidEnumerator.Enumerate();
 
-    /// <summary>Detecta los mouses compatibles agrupando colecciones del mismo dispositivo físico.</summary>
-    public IReadOnlyList<DetectedMouse> Detect()
+    /// <summary>Detecta los dispositivos compatibles agrupando colecciones del mismo dispositivo físico.</summary>
+    public IReadOnlyList<DetectedMouse> Detect() => Choose(AllDevices(), IncludeExperimental);
+
+    private static string KeyOf(HidDeviceInfo info) => $"{info.VendorId:x4}:{info.ProductId:x4}:{info.ContainerKey}";
+
+    /// <summary>
+    /// Selección pura (testeable con colecciones simuladas), igual que en macOS: por dispositivo físico gana el driver
+    /// de mayor prioridad del registro entre todas sus colecciones y, a igual driver, la primera colección.
+    /// </summary>
+    public static IReadOnlyList<DetectedMouse> Choose(IReadOnlyList<HidDeviceInfo> collections, bool includeExperimental)
     {
-        var seen = new HashSet<string>();
-        var result = new List<DetectedMouse>();
-        foreach (var info in AllDevices())
+        var pairs = collections.GroupBy(KeyOf).ToDictionary(g => g.Key, g => g.Select(i => (i.UsagePage, i.Usage)).ToList());
+        var best = new Dictionary<string, (int Rank, HidDeviceInfo Info, IBatteryDriver Driver)>();
+        var order = new List<string>();
+        foreach (var info in collections)
         {
-            if (DriverRegistry.DriverFor(info, IncludeExperimental) is not { } driver) continue;
-            var key = $"{info.VendorId:x4}:{info.ProductId:x4}:{info.ContainerKey}";
-            if (!seen.Add(key)) continue;
-            result.Add(new DetectedMouse
+            if (DriverRegistry.Match(info, includeExperimental) is not { } match) continue;
+            var key = KeyOf(info);
+            // La batería estándar solo cuenta en mouses y teclados (no en UPS ni otros "power devices").
+            if (match.Driver is StandardHidBatteryDriver && DeviceKinds.Infer("", pairs[key]) is null) continue;
+            if (best.TryGetValue(key, out var current) && current.Rank <= match.Rank) continue;
+            if (!best.ContainsKey(key)) order.Add(key);
+            best[key] = (match.Rank, info, match.Driver);
+        }
+        var result = order.Select(key =>
+        {
+            var (_, info, driver) = best[key];
+            return new DetectedMouse
             {
                 Id = $"{key}:{driver.Id}",
                 Name = driver.ModelName(info) ?? (string.IsNullOrEmpty(info.Product) ? driver.DisplayName : info.Product),
-                Brand = driver.Brand,
+                Brand = driver.BrandFor(info),
                 DriverId = driver.Id,
                 Status = driver.Status,
                 Identifier = info.VidPid,
                 Info = info,
+                Kind = driver.Kind(info) ?? DeviceKinds.Infer(info.Product, pairs[key]) ?? DeviceKind.Mouse,
+                HelpUrl = driver.HelpUrl,
                 Reader = () => driver.Read(info),
-            });
-        }
+            };
+        });
         return result
             .OrderBy(m => m.Status == DriverStatus.Verified ? 0 : 1)
             .ThenBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase)

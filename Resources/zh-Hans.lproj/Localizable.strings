@@ -8,7 +8,6 @@
 "Check for Updates…" = "检查更新…";
 "Quit Cheddar" = "退出 Cheddar";
 "no reading" = "无读数";
-"Cheddar: no supported mice" = "Cheddar：没有支持的鼠标";
 "Measure DPI" = "测量 DPI";
 "Measure polling rate" = "测量回报率";
 "You're up to date" = "已是最新版本";
@@ -23,8 +22,6 @@
 "just now" = "刚刚";
 "Asleep · last reading %@" = "休眠中 · 上次读数 %@";
 "%@ · charging" = "%@ · 充电中";
-"No supported mice" = "没有支持的鼠标";
-"Connect the receiver or turn on the mouse." = "请连接接收器或打开鼠标。";
 "Cheddar settings" = "Cheddar 设置";
 "Performance" = "性能";
 "Buttons" = "按键";
@@ -80,7 +77,6 @@
 "The value depends on movement: when idle or moving slowly the mouse sends fewer reports. Some USB ports, hubs or receivers limit the rate, and macOS may group reports above 1000 Hz." = "数值取决于移动情况：静止或缓慢移动时鼠标发送的报告更少。某些 USB 端口、集线器或接收器会限制频率，macOS 也可能合并 1000 Hz 以上的报告。";
 "Measure again" = "重新测量";
 "General" = "通用";
-"No supported mouse detected." = "未检测到支持的鼠标。";
 "Show in menu bar" = "在菜单栏中显示";
 "Automatic (lowest battery)" = "自动（电量最低）";
 "Use experimental drivers" = "使用实验性驱动";
@@ -111,7 +107,6 @@
 "Automatic (system)" = "自动（跟随系统）";
 "Restart Cheddar to apply the new language." = "重新启动 Cheddar 以应用新语言。";
 "Restart Cheddar" = "重新启动 Cheddar";
-"Mouse with level" = "带电量的鼠标";
 "System symbol" = "系统符号";
 "Text only" = "仅文字";
 "30 seconds" = "30 秒";
@@ -217,7 +212,7 @@
 "Hide Others" = "隐藏其他";
 "License" = "许可证";
 "Minimize" = "最小化";
-"Mouse configuration" = "鼠标设置";
+"Mouse configuration" = "设备设置";
 "Open Cheddar" = "打开 Cheddar";
 "Paste" = "粘贴";
 "Preferences" = "偏好设置";
@@ -250,3 +245,24 @@
 "⌘Q closes the window and Cheddar keeps reading the battery. To quit for real, use Quit Cheddar in the menu bar menu." = "⌘Q 会关闭窗口，Cheddar 会继续读取电量。要真正退出，请使用菜单栏菜单中的“退出 Cheddar”。";
 "Cheddar is still in the menu bar. To quit, use Quit in its menu." = "Cheddar 仍在菜单栏中。要退出，请使用其菜单中的“退出”。";
 "Only while the window is open (default)" = "仅在窗口打开时（默认）";
+
+/* 1.4.0: keyboards and Bluetooth */
+"Battery" = "电池";
+"Battery not supported yet" = "暂不支持读取电量";
+"Cheddar only reads the battery of keyboards. It never changes their settings." = "Cheddar 只读取键盘的电量，绝不会更改其设置。";
+"Cheddar: no supported devices" = "Cheddar：没有支持的设备";
+"Connect the receiver or turn on the mouse or keyboard." = "请连接接收器，或打开鼠标或键盘。";
+"Custom low battery threshold for this device" = "为此设备单独设置低电量阈值";
+"Device not listed? Report it" = "设备未列出？报告给我们";
+"Device with level" = "带电量的设备图标";
+"General (%@)" = "通用（%@）";
+"Help us add it" = "帮助我们添加";
+"Keyboard" = "键盘";
+"Keyboard battery" = "键盘电量";
+"Keyboards" = "键盘";
+"Mice" = "鼠标";
+"No supported device detected." = "未检测到支持的设备。";
+"No supported devices" = "没有支持的设备";
+"Other device" = "其他设备";
+"Other devices" = "其他设备";
+"Used for the low battery notice, the red and orange colors and the Dock badge." = "用于低电量通知、红色和橙色提示以及程序坞上的标记。";

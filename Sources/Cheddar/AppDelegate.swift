@@ -43,8 +43,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         manager.onReading = { [weak self] mouse, reading in
             guard let self else { return }
-            self.notifier.evaluate(mouseID: mouse.id, name: reading.deviceName ?? mouse.name, reading: reading,
-                                   threshold: self.settings.lowThreshold, enabled: self.settings.notifyLowBattery)
+            self.notifier.evaluate(mouseID: mouse.id, name: reading.deviceName ?? mouse.name, kind: mouse.kind, reading: reading,
+                                   threshold: self.settings.threshold(for: mouse.id), enabled: self.settings.notifyLowBattery)
         }
         manager.start()
         scheduleTimer()
@@ -162,10 +162,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             let info = NSMenuItem(title: "\(primary.displayName(state)): \(percent)" + (state?.charging == true ? " ⚡︎" : ""),
                                   action: nil, keyEquivalent: "")
             info.isEnabled = false
-            info.image = NSImage(systemSymbolName: "computermouse", accessibilityDescription: nil)
+            info.image = NSImage(systemSymbolName: primary.kind.outlineSymbol, accessibilityDescription: nil)
             menu.addItem(info)
         } else {
-            let info = NSMenuItem(title: L("No supported mice"), action: nil, keyEquivalent: "")
+            let info = NSMenuItem(title: L("No supported devices"), action: nil, keyEquivalent: "")
             info.isEnabled = false
             menu.addItem(info)
         }
@@ -259,10 +259,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let primary = manager.primaryMouse(preferredID: settings.primaryMouseID)
         let state = primary.flatMap { manager.states[$0.id] } ?? MouseState()
         let percent = state.percent
-        let critical = percent.map { settings.level(for: $0) == .critical } ?? false
+        let threshold = settings.threshold(for: primary?.id)
+        let critical = percent.map { settings.level(for: $0, threshold: threshold) == .critical } ?? false
         let color: NSColor? = (critical && state.charging != true) ? .systemRed : nil
 
-        button.image = StatusIcon.image(style: settings.iconStyle, percent: percent, color: color)
+        button.image = StatusIcon.image(style: settings.iconStyle, kind: primary?.kind ?? .mouse, percent: percent, color: color)
         button.imagePosition = .imageLeading
 
         let showText = settings.showPercentage || settings.iconStyle == .textOnly || percent == nil
@@ -280,12 +281,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             button.image = StatusIcon.withUpdateBadge(image)
         }
         NSApp.dockTile.badgeLabel = DockPolicy.badge(
-            percent: percent, charging: state.charging, threshold: settings.lowThreshold,
+            percent: percent, charging: state.charging, threshold: threshold,
             enabled: settings.showLowBatteryInDock, inDock: NSApp.activationPolicy() == .regular)
         if let primary {
             button.toolTip = "\(primary.displayName(manager.states[primary.id])): " + (percent.map { "\($0)%" } ?? L("no reading"))
         } else {
-            button.toolTip = L("Cheddar: no supported mice")
+            button.toolTip = L("Cheddar: no supported devices")
         }
     }
 

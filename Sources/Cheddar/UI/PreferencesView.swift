@@ -34,7 +34,7 @@ struct PreferencesView: View {
         Form {
             Section {
                 if manager.mice.isEmpty {
-                    Text(L("No supported mouse detected.")).foregroundStyle(.secondary)
+                    Text(L("No supported device detected.")).foregroundStyle(.secondary)
                 }
                 ForEach(manager.mice) { mouse in
                     DeviceRow(mouse: mouse, state: manager.states[mouse.id])

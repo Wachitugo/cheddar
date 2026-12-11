@@ -155,14 +155,15 @@ public sealed class TrayApp : ApplicationContext
 
     private void CheckLowBattery(DetectedMouse mouse, BatteryReading reading)
     {
-        if (reading.Percent > _settings.LowBatteryThreshold)
+        if (reading.Percent > _settings.ThresholdFor(mouse.Id))
         {
             _lowNotified.Remove(mouse.Id);
             return;
         }
         if (!_settings.LowBatteryNotification || reading.Charging == true || !_lowNotified.Add(mouse.Id)) return;
         _lastBalloon = BalloonKind.Info;
-        ShowBalloon(8000, L.T("Low battery"), L.T("{0}: {1} % left. Plug it in to charge.", reading.DeviceName ?? mouse.Name, reading.Percent), ToolTipIcon.Warning);
+        var title = mouse.Kind == DeviceKind.Keyboard ? L.T("Low battery · Keyboard") : L.T("Low battery");
+        ShowBalloon(8000, title, L.T("{0}: {1} % left. Plug it in to charge.", reading.DeviceName ?? mouse.Name, reading.Percent), ToolTipIcon.Warning);
     }
 
     /// <summary>Balloons need a visible tray icon: when it is hidden, it is shown just for the notification.</summary>
@@ -205,17 +206,20 @@ public sealed class TrayApp : ApplicationContext
         return (state?.Percent, state?.Charging, state?.Stale == true);
     }
 
+    /// <summary>Umbral de batería baja del dispositivo que se muestra en el ícono, el botón y el widget.</summary>
+    private int PrimaryThreshold() => _settings.ThresholdFor(_devices.PrimaryMouse(_settings.PrimaryMouseId)?.Id);
+
     private void RenderIcon()
     {
         var (percent, charging, stale) = PrimaryReading();
-        var icon = TrayIconRenderer.Render(percent, _settings.LowBatteryThreshold, _settings.ShowPercentInIcon,
+        var icon = TrayIconRenderer.Render(percent, PrimaryThreshold(), _settings.ShowPercentInIcon,
             stale, TrayIconRenderer.IsTaskbarDark(), TrayIconRenderer.TrayIconSize());
         _tray.Icon = icon;
         _currentIcon?.Dispose();
         _currentIcon = icon;
         _tray.Text = Truncate(Tooltip(), 127);
         ApplyTaskbarButton();
-        _widget?.SetState(percent, charging, _settings.LowBatteryThreshold, (WidgetPosition)_settings.TaskbarWidgetPosition);
+        _widget?.SetState(percent, charging, PrimaryThreshold(), (WidgetPosition)_settings.TaskbarWidgetPosition);
     }
 
     /// <summary>Progress bar and badge on the main window's taskbar button (called again on TaskbarButtonCreated).</summary>
@@ -230,8 +234,9 @@ public sealed class TrayApp : ApplicationContext
             TaskbarButton.Clear(_main.Handle);
             return;
         }
-        _badgeIcon = TrayIconRenderer.RenderBadge(percent.Value, _settings.LowBatteryThreshold, TrayIconRenderer.TrayIconSize());
-        TaskbarButton.Apply(_main.Handle, percent, _settings.LowBatteryThreshold, _badgeIcon, L.T("Battery: {0} %", percent.Value));
+        var threshold = PrimaryThreshold();
+        _badgeIcon = TrayIconRenderer.RenderBadge(percent.Value, threshold, TrayIconRenderer.TrayIconSize());
+        TaskbarButton.Apply(_main.Handle, percent, threshold, _badgeIcon, L.T("Battery: {0} %", percent.Value));
     }
 
     private void ApplyWidget()
@@ -240,7 +245,7 @@ public sealed class TrayApp : ApplicationContext
         {
             _widget = new TaskbarWidget(() => OnUi(ShowMainWindow), _deviceWindow.Handle);
             var (percent, charging, _) = PrimaryReading();
-            _widget.SetState(percent, charging, _settings.LowBatteryThreshold, (WidgetPosition)_settings.TaskbarWidgetPosition);
+            _widget.SetState(percent, charging, PrimaryThreshold(), (WidgetPosition)_settings.TaskbarWidgetPosition);
         }
         else if (!_settings.TaskbarWidget && _widget is not null)
         {
@@ -304,7 +309,7 @@ public sealed class TrayApp : ApplicationContext
     private string Tooltip()
     {
         var mice = _devices.Mice;
-        if (mice.Count == 0) return L.T("Cheddar · no supported mouse found");
+        if (mice.Count == 0) return L.T("Cheddar · no supported device found");
         var lines = mice.Select(m =>
         {
             var s = _devices.State(m.Id);

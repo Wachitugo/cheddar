@@ -120,7 +120,7 @@
   <data name="Measure" xml:space="preserve"><value>Measure</value></data>
   <data name="Measure what your mouse is really doing. They only measure: they don't change anything on the mouse." xml:space="preserve"><value>Measure what your mouse is really doing. They only measure: they don't change anything on the mouse.</value></data>
   <data name="Motion sync" xml:space="preserve"><value>Motion sync</value></data>
-  <data name="Mouse configuration" xml:space="preserve"><value>Mouse configuration</value></data>
+  <data name="Mouse configuration" xml:space="preserve"><value>Device configuration</value></data>
   <data name="Mouse settings (hardware)" xml:space="preserve"><value>Mouse settings (hardware)</value></data>
   <data name="Move the mouse in circles for 3 seconds to estimate how many reports per second it sends (125, 500, 1000 Hz…)." xml:space="preserve"><value>Move the mouse in circles for 3 seconds to estimate how many reports per second it sends (125, 500, 1000 Hz…).</value></data>
   <data name="No protocol for this model" xml:space="preserve"><value>No protocol for this model</value></data>
@@ -181,4 +181,17 @@ Open the taskbar settings now?</value></data>
   <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps." xml:space="preserve"><value>Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps.</value></data>
   <data name="If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>If there's no free space, the widget hides instead of covering other buttons.</value></data>
   <data name="“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons.</value></data>
+  <data name="Battery not supported yet" xml:space="preserve"><value>Battery not supported yet</value></data>
+  <data name="Battery not supported yet: help us add it" xml:space="preserve"><value>Battery not supported yet: help us add it</value></data>
+  <data name="Battery of your mice and keyboards. Cheddar reads it every {0}." xml:space="preserve"><value>Battery of your mice and keyboards. Cheddar reads it every {0}.</value></data>
+  <data name="Cheddar · no supported device found" xml:space="preserve"><value>Cheddar · no supported device found</value></data>
+  <data name="Connect your mouse or keyboard (or its receiver) and press Refresh. Cheddar only lists devices whose battery it knows how to read, and it only reads: it never changes them." xml:space="preserve"><value>Connect your mouse or keyboard (or its receiver) and press Refresh. Cheddar only lists devices whose battery it knows how to read, and it only reads: it never changes them.</value></data>
+  <data name="General ({0} %)" xml:space="preserve"><value>General ({0} %)</value></data>
+  <data name="Keyboards" xml:space="preserve"><value>Keyboards</value></data>
+  <data name="Low battery alert per device" xml:space="preserve"><value>Low battery alert per device</value></data>
+  <data name="Low battery · Keyboard" xml:space="preserve"><value>Low battery · Keyboard</value></data>
+  <data name="Mice" xml:space="preserve"><value>Mice</value></data>
+  <data name="No supported device found" xml:space="preserve"><value>No supported device found</value></data>
+  <data name="Other devices" xml:space="preserve"><value>Other devices</value></data>
+  <data name="Used for the low battery notice and the red and orange colors. Keyboards: Cheddar only reads their battery." xml:space="preserve"><value>Used for the low battery notice and the red and orange colors. Keyboards: Cheddar only reads their battery.</value></data>
 </root>

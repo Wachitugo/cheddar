@@ -57,7 +57,7 @@ jobs:
             Write-Host "== Cheddar.exe $arg (código $($p.ExitCode))"; Get-Content smoke.txt, smoke-err.txt
             if ($arg -ne "--print" -and $p.ExitCode -ne 0) { throw "Cheddar.exe $arg falló" }
           }
-          if (-not (Select-String -Path smoke.txt, smoke-err.txt -Pattern "mouse" -Quiet)) { throw "--print no escribió nada" }
+          if (-not (Select-String -Path smoke.txt, smoke-err.txt -Pattern "mouse|device" -Quiet)) { throw "--print no escribió nada" }
 
       - name: Probar la ventana principal, el splash, --background y la instancia única
         # Windows PowerShell 5.1 (.NET Framework): System.Drawing para las capturas sin dependencias extra.
