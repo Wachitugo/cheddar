@@ -43,7 +43,7 @@ internal static unsafe class TaskbarButton
             if (hr < 0 || list == IntPtr.Zero)
             {
                 _failed = true;
-                Shell.Debug($"ITaskbarList3 unavailable: 0x{hr:X8}");
+                Shell.Debug($"ITaskbarList3 unavailable: 0x{hr:X8} ({Probe()})");
                 return IntPtr.Zero;
             }
             hr = ((delegate* unmanaged[Stdcall]<IntPtr, int>)Slot(list, SlotHrInit))(list);
@@ -57,6 +57,29 @@ internal static unsafe class TaskbarButton
             _list = list;
             return _list;
         }
+    }
+
+    /// <summary>Diagnostics: which ITaskbarList interfaces the object exposes on this system.</summary>
+    private static string Probe()
+    {
+        var clsid = ClsidTaskbarList;
+        var iunknown = new Guid("00000000-0000-0000-C000-000000000046");
+        var hr = CoCreateInstance(ref clsid, IntPtr.Zero, CLSCTX_INPROC_SERVER, ref iunknown, out var unknown);
+        if (hr < 0 || unknown == IntPtr.Zero) return $"IUnknown 0x{hr:X8}, apartment {Thread.CurrentThread.GetApartmentState()}";
+        var parts = new List<string> { $"apartment {Thread.CurrentThread.GetApartmentState()}" };
+        foreach (var (name, iid) in new[]
+        {
+            ("1", "56FDF342-FD6D-11d0-958A-006097C9A090"), ("2", "602D4995-B13A-429b-A66E-1935E44F4317"),
+            ("3", "ea1afb91-9e28-4b86-90e9-9e9f8a5eee6f"), ("4", "c43dc798-95d1-4bea-9030-bb99e2983a1a"),
+        })
+        {
+            var guid = new Guid(iid);
+            var qi = Marshal.QueryInterface(unknown, ref guid, out var itf);
+            parts.Add($"ITaskbarList{(name == "1" ? "" : name)} 0x{qi:X8}");
+            if (itf != IntPtr.Zero) Marshal.Release(itf);
+        }
+        Marshal.Release(unknown);
+        return string.Join(", ", parts);
     }
 
     private static IntPtr Slot(IntPtr obj, int index) => (*(IntPtr**)obj)[index];
