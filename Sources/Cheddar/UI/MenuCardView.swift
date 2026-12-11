@@ -32,7 +32,7 @@ struct MenuCardView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(model.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
                     if model.experimental {
-                        Text("Experimental")
+                        Text(L("Experimental"))
                             .font(.system(size: 9, weight: .semibold))
                             .padding(.horizontal, 5).padding(.vertical, 1.5)
                             .background(Capsule().fill(Color.purple.opacity(0.22)))
@@ -50,11 +50,15 @@ struct MenuCardView: View {
                 }
                 .frame(height: 5)
                 HStack {
-                    Text(statusText).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(statusText).font(.system(size: 11)).foregroundStyle(.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.85).truncationMode(.tail)
+                        .help(statusText)
                     Spacer(minLength: 4)
                     if let onConfigure {
-                        Text("Configurar…")
+                        Text(L("Configure…"))
                             .font(.system(size: 11, weight: .medium))
+                            .fixedSize()
+                            .layoutPriority(1)
                             .foregroundStyle(Color.accentColor)
                             .contentShape(Rectangle())
                             .onTapGesture(perform: onConfigure)
@@ -81,20 +85,20 @@ struct MenuCardView: View {
     private var statusText: String {
         let state = model.state
         guard state.percent != nil, let updated = state.updated else {
-            return "\(model.brand) · esperando lectura…"
+            return L("%@ · waiting for a reading…", model.brand)
         }
         let when: String
         if now.timeIntervalSince(updated) < 60 {
-            when = "justo ahora"
+            when = L("just now")
         } else {
             let f = RelativeDateTimeFormatter()
-            f.locale = Locale(identifier: "es")
+            f.locale = AppLanguage.locale
             f.unitsStyle = .short
             when = f.localizedString(for: updated, relativeTo: now)
         }
-        if state.stale { return "En reposo · última lectura \(when)" }
+        if state.stale { return L("Asleep · last reading %@", when) }
         let label = state.modelName.map { "\(model.brand) · \($0)" } ?? model.brand
-        return state.charging == true ? "\(label) · cargando" : "\(label) · \(when)"
+        return state.charging == true ? L("%@ · charging", label) : "\(label) · \(when)"
     }
 }
 
@@ -126,8 +130,8 @@ struct EmptyStateView: View {
             }
             .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 3) {
-                Text("No hay mouses compatibles").font(.system(size: 13, weight: .semibold))
-                Text("Conecta el receptor o enciende el mouse.")
+                Text(L("No supported mice")).font(.system(size: 13, weight: .semibold))
+                Text(L("Connect the receiver or turn on the mouse."))
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)

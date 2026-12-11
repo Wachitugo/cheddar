@@ -1,0 +1,81 @@
+name: 🪟 Windows beta test / Prueba de la beta de Windows
+description: Tell us how the Windows beta worked with your mouse · Cuéntanos cómo funcionó la beta de Windows
+title: "[Windows beta] "
+labels: ["windows-beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! 🧀 Guide: [docs/WINDOWS-BETA-TESTING.md](https://github.com/Wachitugo/cheddar/blob/main/docs/WINDOWS-BETA-TESTING.md) · [Guía en español](https://github.com/Wachitugo/cheddar/blob/main/docs/WINDOWS-BETA-TESTING.es.md)
+  - type: input
+    id: model
+    attributes:
+      label: Brand & model / Marca y modelo
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection / Conexión
+      multiple: true
+      options:
+        - 2.4 GHz receiver / Receptor 2.4 GHz
+        - Bluetooth
+        - Cable / Cable
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / Versión de Windows
+      placeholder: Windows 11 24H2 (x64)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Cheddar version / Versión de Cheddar
+      description: "`Cheddar.exe --version`"
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Does the battery show correctly? / ¿Muestra bien la batería?
+      options:
+        - Yes, it matches the official software / Sí, coincide con el software oficial
+        - It shows a value, but it's wrong / Muestra un valor, pero no coincide
+        - The mouse is detected but shows "--" / Detecta el mouse pero muestra "--"
+        - The mouse isn't detected / No detecta el mouse
+        - The app doesn't start / La app no arranca
+    validations:
+      required: true
+  - type: textarea
+    id: list
+    attributes:
+      label: Output of `Cheddar.exe --list` / Salida de `Cheddar.exe --list`
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: print
+    attributes:
+      label: Output of `Cheddar.exe --print` / Salida de `Cheddar.exe --print`
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: features
+    attributes:
+      label: What else did you try? / ¿Qué más probaste?
+      options:
+        - label: Tray icon and menu / Ícono y menú de la bandeja
+        - label: Measure DPI / Medir DPI
+        - label: Measure polling rate / Medir polling rate
+        - label: Start with Windows / Iniciar con Windows
+        - label: Low-battery alert / Aviso de batería baja
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes, errors or screenshots / Notas, errores o capturas

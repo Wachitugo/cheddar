@@ -6,9 +6,9 @@ enum IconStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .mouseLevel: return "Mouse con nivel"
-        case .systemSymbol: return "Símbolo del sistema"
-        case .textOnly: return "Solo texto"
+        case .mouseLevel: return L("Mouse with level")
+        case .systemSymbol: return L("System symbol")
+        case .textOnly: return L("Text only")
         }
     }
 }
@@ -17,7 +17,7 @@ enum IconStyle: String, CaseIterable, Identifiable {
 final class Settings: ObservableObject {
     static let shared = Settings()
     static let refreshOptions: [(seconds: Int, title: String)] = [
-        (30, "30 segundos"), (60, "1 minuto"), (120, "2 minutos"), (300, "5 minutos"),
+        (30, L("30 seconds")), (60, L("1 minute")), (120, L("2 minutes")), (300, L("5 minutes")),
     ]
 
     private let defaults: UserDefaults
@@ -30,6 +30,8 @@ final class Settings: ObservableObject {
     @Published var enableExperimental: Bool { didSet { defaults.set(enableExperimental, forKey: Keys.enableExperimental) } }
     /// Id del mouse que se muestra en la barra; vacío = automático.
     @Published var primaryMouseID: String { didSet { defaults.set(primaryMouseID, forKey: Keys.primaryMouseID) } }
+    /// Buscar versiones nuevas en GitHub una vez al día.
+    @Published var checkForUpdates: Bool { didSet { defaults.set(checkForUpdates, forKey: Keys.checkForUpdates) } }
     /// Último DPI medido por mouse (clave `VID:PID`).
     @Published var measuredDPI: [String: Int] { didSet { defaults.set(measuredDPI, forKey: Keys.measuredDPI) } }
     /// Último polling rate medido por mouse (clave `VID:PID`), en Hz.
@@ -88,6 +90,7 @@ final class Settings: ObservableObject {
             Keys.notifyLowBattery: false,
             Keys.enableExperimental: true,
             Keys.primaryMouseID: "",
+            Keys.checkForUpdates: true,
         ])
         refreshInterval = defaults.integer(forKey: Keys.refreshInterval)
         showPercentage = defaults.bool(forKey: Keys.showPercentage)
@@ -96,6 +99,7 @@ final class Settings: ObservableObject {
         notifyLowBattery = defaults.bool(forKey: Keys.notifyLowBattery)
         enableExperimental = defaults.bool(forKey: Keys.enableExperimental)
         primaryMouseID = defaults.string(forKey: Keys.primaryMouseID) ?? ""
+        checkForUpdates = defaults.bool(forKey: Keys.checkForUpdates)
         measuredDPI = (defaults.dictionary(forKey: Keys.measuredDPI) as? [String: Int]) ?? [:]
         measuredPollingHz = (defaults.dictionary(forKey: Keys.measuredPollingHz) as? [String: Int]) ?? [:]
         pointerOverride = defaults.bool(forKey: Keys.pointerOverride)
@@ -127,6 +131,7 @@ final class Settings: ObservableObject {
         static let notifyLowBattery = "notifyLowBattery"
         static let enableExperimental = "enableExperimental"
         static let primaryMouseID = "primaryMouseID"
+        static let checkForUpdates = "checkForUpdates"
         static let measuredDPI = "measuredDPI"
         static let measuredPollingHz = "measuredPollingHz"
         static let pointerOverride = "pointerOverride"

@@ -1,144 +1,184 @@
-# Guía de contribución
+**English** | [Español](CONTRIBUTING.es.md) | [Português](CONTRIBUTING.pt-BR.md) | [简体中文](CONTRIBUTING.zh-CN.md)
 
-¡Gracias por querer mejorar Cheddar! 🧀 Esta guía explica cómo aportar, desde reportar tu mouse hasta escribir un driver nuevo.
+# Contributing guide
 
-Al participar aceptas el [Código de conducta](CODE_OF_CONDUCT.md).
+Thanks for wanting to improve Cheddar! 🧀 This guide explains how to contribute, from reporting your mouse to writing a new driver.
 
-## Tabla de contenidos
+By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-- [Formas de contribuir](#formas-de-contribuir)
-- [Entorno de desarrollo](#entorno-de-desarrollo)
-- [Estilo de código](#estilo-de-código)
+## Table of contents
+
+- [Ways to contribute](#ways-to-contribute)
+- [Development environment](#development-environment)
+- [Code style](#code-style)
+- [Translations](#translations)
 - [Commits](#commits)
 - [Pull requests](#pull-requests)
-- [Regla de seguridad: escritura de configuración](#regla-de-seguridad-escritura-de-configuración)
-- [Capturar protocolo](#capturar-protocolo)
+- [Safety rule: writing configuration](#safety-rule-writing-configuration)
+- [Capture a protocol](#capture-a-protocol)
+- [Stable signing and permissions](#stable-signing-and-permissions)
 
-## Formas de contribuir
+## Ways to contribute
 
-### 🖱️ Reportar un mouse nuevo
+### 🖱️ Report a new mouse
 
-Aunque tu mouse todavía no sea compatible, tu reporte es el primer paso para agregarlo. Con el receptor conectado y el mouse encendido, ejecuta:
+Even if your mouse isn't supported yet, your report is the first step to adding it. With the receiver connected and the mouse on, run:
 
 ```sh
 /Applications/Cheddar.app/Contents/MacOS/Cheddar --list
 /Applications/Cheddar.app/Contents/MacOS/Cheddar --print
 ```
 
-Abre un issue con la plantilla [**Mi mouse no aparece**](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md) y pega ambas salidas. Indica también la marca, el modelo exacto y si existe software oficial (Windows o web).
+Open an issue with the [**My mouse isn't listed**](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml) form and paste both outputs. Also include the brand, the exact model and whether official software exists (Windows or web). On Windows, use `Cheddar.exe --list | more` and the [Windows beta form](https://github.com/Wachitugo/cheddar/issues/new?template=windows_beta.yml).
 
-### 🧪 Verificar un driver experimental
+### 🧪 Verify an experimental driver
 
-Los drivers 🧪 se escribieron a partir de documentación de otros proyectos. Si tienes uno de esos mouses:
+🧪 drivers were written from other projects' documentation. If you have one of those mice:
 
-1. Ejecuta `--print` con el mouse a distintos niveles de carga.
-2. Compara el resultado con el software oficial o con el indicador del propio mouse.
-3. Comenta en un issue de dispositivo si coincide. Con una confirmación en hardware, el driver pasa a ✅.
+1. Run `--print` with the mouse at different charge levels.
+2. Compare the result with the official software or the mouse's own indicator.
+3. Comment on a device issue whether it matches. With one hardware confirmation, the driver becomes ✅.
 
-### 🛠️ Agregar un driver
+### 🛠️ Add a driver
 
-Sigue la guía paso a paso [docs/ADDING_A_DRIVER.md](docs/ADDING_A_DRIVER.md): identificar el dispositivo, capturar el protocolo, implementar `BatteryDriver`, escribir pruebas y documentar.
+Follow the step-by-step guide [docs/ADDING_A_DRIVER.md](docs/ADDING_A_DRIVER.md): identify the device, capture the protocol, implement `BatteryDriver`, write tests and document it.
 
-### 🌍 Traducciones
+### 🌍 Translations
 
-Hoy la interfaz está en español. Si quieres ayudar a internacionalizarla (inglés, portugués…), abre primero un issue para acordar el enfoque (`Localizable.strings` o String Catalogs).
+The app and the documentation are available in English, Spanish, Portuguese (Brazil) and Simplified Chinese. Fixes to existing translations and new languages are very welcome; see [Translations](#translations).
 
-### 📝 Documentación
+### 📝 Documentation
 
-Las correcciones del README, de `docs/PROTOCOL.md` o de esta guía también son contribuciones valiosas. Para cambios chicos puedes abrir el PR directamente.
+Fixes to the README, `docs/PROTOCOL.md` or this guide are valuable contributions too. For small changes you can open the PR directly.
 
-## Entorno de desarrollo
+## Development environment
 
-Requisitos: macOS 13 o posterior y las Xcode Command Line Tools (`xcode-select --install`). No hace falta Xcode completo ni ningún gestor de paquetes.
+Requirements: macOS 13 or later and the Xcode Command Line Tools (`xcode-select --install`). Full Xcode and package managers aren't needed.
 
 ```sh
 git clone https://github.com/Wachitugo/cheddar.git
 cd cheddar
-make build      # compila build/Cheddar.app
-make test       # pruebas de parsers y timeouts
-make run        # compila y abre la app
+make build      # builds build/Cheddar.app
+make test       # parser and timeout tests + localization check
+make run        # builds and opens the app
 ```
 
-| Ruta | Contenido |
+| Path | Contents |
 |---|---|
-| `Sources/Cheddar/Drivers/` | Un archivo por familia de receptores, `HIDChannel` y la arquitectura de configuración |
-| `Sources/Cheddar/Core/` | Detección de dispositivos, modelos, preferencias y notificaciones |
-| `Sources/Cheddar/UI/` | Ícono de la barra, tarjetas del menú, preferencias y ventana de configuración |
-| `Tests/` | Pruebas sin dependencias (`make test`) |
-| `scripts/` | Build, pruebas, ícono y previews |
+| `Sources/Cheddar/Drivers/` | One file per receiver family, `HIDChannel` and the configuration architecture |
+| `Sources/Cheddar/Core/` | Device detection, models, preferences, notifications and localization |
+| `Sources/Cheddar/UI/` | Menu bar icon, menu cards, preferences and configuration window |
+| `Resources/<lang>.lproj/` | `Localizable.strings` for each language |
+| `Tests/` | Dependency-free tests (`make test`) |
+| `scripts/` | Build, signing, tests, localization and link checks, icon, previews and release notes |
+| `windows/` | Windows beta (.NET 8); see [windows/README.md](windows/README.md) |
 
-Consejo: `--list` y `--print` permiten depurar un driver sin abrir la app.
+Tip: `--list` and `--print` let you debug a driver without opening the app.
 
-## Estilo de código
+## Code style
 
-- Sigue las [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/).
-- **Sin dependencias externas**: solo frameworks del sistema (AppKit, SwiftUI, IOKit, Combine…).
-- Los comentarios y textos de UI van en español; los identificadores, en inglés.
-- Documenta cada driver con un comentario `///` que describa el protocolo y enlace la fuente.
-- Las funciones de parseo deben ser **puras y estáticas** (`static func parse(_:)`) para poder probarlas.
-- Nada de trabajo bloqueante en el hilo principal: las lecturas HID van en la cola del `DeviceManager`.
-- Compila sin warnings (`make build`).
+- Follow the [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/).
+- **No external dependencies**: system frameworks only (AppKit, SwiftUI, IOKit, Combine…).
+- Identifiers and new code comments are in English. Every UI text goes through `L("English text")` (see [Translations](#translations)); never put a user-visible literal directly in a view.
+- The command-line output (`--print`, `--list`…) stays in English and is **not** localized, so issue reports look the same for everyone.
+- Document each driver with a `///` comment that describes the protocol and links its source.
+- Parsing functions must be **pure and static** (`static func parse(_:)`) so they can be tested.
+- No blocking work on the main thread: HID reads go on the `DeviceManager` queue.
+- Builds without warnings (`make build`).
+
+## Translations
+
+The source language is **English**: the English text itself is the key, so a missing translation falls back to readable English.
+
+| Platform | Files | How to use |
+|---|---|---|
+| macOS | `Resources/{en,es,pt-BR,zh-Hans}.lproj/Localizable.strings` | `L("Measure DPI")`, `L("Configure %@", name)`; arguments are always `%@` (format numbers before passing them) and a literal percent sign in a formatted key is `%%` |
+| Windows | `windows/Cheddar.Windows/Strings.resx` + `Strings.{es,pt-BR,zh-Hans}.resx` | `L.T("Measure DPI")`, `L.T("Last checked: {0}", date)` |
+| Docs | `README.md`, `README.es.md`, `README.pt-BR.md`, `README.zh-CN.md` (same scheme for `CONTRIBUTING` and `docs/`) | English is the main version; keep the language selector at the top of every file |
+
+When you add or change a UI text:
+
+1. Write the English text in the code with `L(…)` / `L.T(…)`.
+2. Add the key to **every** language file (use the English text if you can't translate it; someone else will).
+3. Run `make test`: `scripts/check-localization.sh` fails if a key is missing in any language, if placeholders don't match or if it finds literals that bypass `L()`.
+4. Check that long translations (Portuguese is usually the longest) fit: the menu card is about 270 pt wide.
+
+To add a **new language**, create `Resources/<code>.lproj/Localizable.strings` with all the keys, add the code to `CFBundleLocalizations` in `Resources/Info.plist` and to `AppLanguage` in `Sources/Cheddar/Core/Localization.swift`, add the `Strings.<code>.resx` file and `SatelliteResourceLanguages` entry on Windows, and add it to `LANGS` in `scripts/check-localization.sh`.
+
+Use natural, technical wording: keep terms such as DPI, polling rate, HID, report, LOD and 2.4 GHz, and translate "receiver" (receptor, 接收器).
 
 ## Commits
 
-Usamos [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/):
+We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 
 ```
-<tipo>(<alcance opcional>): <descripción en imperativo>
+<type>(<optional scope>): <imperative description>
 ```
 
-| Tipo | Uso |
+| Type | Use |
 |---|---|
-| `feat` | Funcionalidad nueva (p. ej. `feat(drivers): add SteelSeries Aerox 3 driver`) |
-| `fix` | Corrección de bug |
-| `docs` | Solo documentación |
-| `refactor` | Cambio de código sin cambiar comportamiento |
-| `test` | Pruebas |
-| `build` / `ci` | Scripts de build, Makefile o GitHub Actions |
-| `chore` | Mantenimiento |
+| `feat` | New feature (e.g. `feat(drivers): add SteelSeries Aerox 3 driver`) |
+| `fix` | Bug fix |
+| `docs` | Documentation only |
+| `refactor` | Code change without behavior change |
+| `test` | Tests |
+| `build` / `ci` | Build scripts, Makefile or GitHub Actions |
+| `chore` | Maintenance |
 
 ## Pull requests
 
-1. Haz un fork y crea una rama desde `main`: `git checkout -b feat/driver-marca-modelo`.
-2. Haz tus cambios, con pruebas cuando aplique.
-3. Verifica que `make build` y `make test` pasen sin warnings.
-4. Actualiza el `CHANGELOG.md` (sección *Unreleased*) y la documentación.
-5. Abre el PR completando la plantilla. Si tocaste un driver, incluye la salida de `--print` en hardware real.
-6. Responde la revisión. Se hace squash al hacer merge.
+1. Fork the repo and create a branch from `main`: `git checkout -b feat/driver-brand-model`.
+2. Make your changes, with tests when applicable.
+3. Check that `make build` and `make test` pass without warnings.
+4. Update `CHANGELOG.md` (*Unreleased* section) and the documentation.
+5. Open the PR and fill in the template. If you touched a driver, include the `--print` output on real hardware.
+6. Answer the review. PRs are squash-merged.
 
-Mantén los PR enfocados: un driver o una mejora por PR.
+Keep PRs focused: one driver or one improvement per PR.
 
-## Regla de seguridad: escritura de configuración
+## Safety rule: writing configuration
 
-Cheddar es **de solo lectura** por defecto. Un comando mal formado puede dejar un mouse desconfigurado o, en el peor caso, inutilizable hasta reinstalar el firmware.
+Cheddar is **read-only** by default. A malformed command can leave a mouse misconfigured or, in the worst case, unusable until its firmware is reinstalled.
 
-Por eso, **todo PR que escriba configuración al mouse** (DPI, polling rate, botones, RGB, LOD, perfiles…) requiere:
+That's why **every PR that writes configuration to the mouse** (DPI, polling rate, buttons, RGB, LOD, profiles…) requires:
 
-1. 📼 **Evidencia de captura del driver oficial** haciendo exactamente ese cambio (Wireshark + USBPcap en Windows, o el registro de WebHID), adjunta o enlazada en el PR.
-2. 🖱️ **Prueba en hardware real**: el cambio se aplica, persiste como corresponde y se puede revertir. Indica el modelo, el firmware y el VID:PID.
-3. 💾 **Respaldo y restauración**: antes de escribir, el driver lee y guarda la configuración actual, y existe una forma documentada de restaurarla.
-4. Solo se declaran en `capabilities(for:)` las capacidades que cumplen los tres puntos.
+1. 📼 **Capture evidence from the official driver** making exactly that change (Wireshark + USBPcap on Windows, or the WebHID log), attached or linked in the PR.
+2. 🖱️ **A test on real hardware**: the change applies, persists as expected and can be reverted. State the model, firmware and VID:PID.
+3. 💾 **Backup and restore**: before writing, the driver reads and saves the current configuration, and there is a documented way to restore it.
+4. Only capabilities that meet all three points are declared in `capabilities(for:)`.
 
-Los PR que no cumplan estas condiciones no se aceptan, aunque el código se vea correcto.
+PRs that don't meet these conditions aren't accepted, even if the code looks correct.
 
-## Capturar protocolo
+## Capture a protocol
 
-Los ajustes de hardware (DPI por etapas, polling rate, LOD, debounce, angle snapping, ripple, motion sync, reposo, RGB, perfiles y botones en la memoria del mouse) se habilitan modelo por modelo con una captura del software oficial. En la ventana **Configurar…** cada ajuste dice si para tu modelo hay un *"protocolo documentado, sin verificar"* (otro proyecto lo describió) o si está *"sin protocolo para este modelo"*.
+Hardware settings (DPI stages, polling rate, LOD, debounce, angle snapping, ripple, motion sync, sleep, RGB, profiles and buttons stored in the mouse's memory) are enabled model by model with a capture of the official software. In the **Configure…** window, each setting says whether your model has a *"documented protocol, unverified"* (another project described it) or *"no protocol for this model"*.
 
-**Cómo capturarlo:**
+**How to capture it:**
 
-1. **Driver web (WebHID), si tu marca lo tiene** (ATK HUB, Pulsar, VXE, LAMZU…): ábrelo en Chrome, abre las herramientas de desarrollo y, en la consola, registra los envíos antes de conectar el mouse:
+1. **Web driver (WebHID), if your brand has one** (ATK HUB, Pulsar, VXE, LAMZU…): open it in Chrome, open the developer tools and, in the console, log what gets sent before connecting the mouse:
    ```js
    const s = HIDDevice.prototype.sendReport, f = HIDDevice.prototype.sendFeatureReport;
    HIDDevice.prototype.sendReport = function (id, d) { console.log('OUT', id, [...new Uint8Array(d.buffer ?? d)].map(b => b.toString(16).padStart(2, '0')).join(' ')); return s.call(this, id, d); };
    HIDDevice.prototype.sendFeatureReport = function (id, d) { console.log('FEAT', id, [...new Uint8Array(d.buffer ?? d)].map(b => b.toString(16).padStart(2, '0')).join(' ')); return f.call(this, id, d); };
    ```
-2. **Driver de Windows:** instala [Wireshark](https://www.wireshark.org/) con **USBPcap**, inicia la captura en el bus del receptor y abre el software oficial.
-3. **Haz un solo cambio a la vez** y anótalo: por ejemplo, DPI 800 → 1600, después polling 1000 → 500 Hz y después vuelve a los valores originales. Haz también una **lectura** (abrir el programa sin cambiar nada), porque así se ve cómo se lee la configuración actual.
-4. Abre un [issue de dispositivo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md) con el VID:PID (`--list`), el modelo, el firmware, la lista de cambios en orden y el archivo `.pcapng` o el registro de la consola.
+2. **Windows driver:** install [Wireshark](https://www.wireshark.org/) with **USBPcap**, start capturing on the receiver's bus and open the official software. The [Windows beta tester guide](docs/WINDOWS-BETA-TESTING.md#5-optional-advanced-capture-the-protocol-with-wireshark--usbpcap) has the detailed steps.
+3. **Make one change at a time** and write it down: for example, DPI 800 → 1600, then polling 1000 → 500 Hz, then back to the original values. Also capture a **read** (open the program without changing anything), because it shows how the current configuration is read.
+4. Open a [device issue](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml) with the VID:PID (`--list`), the model, the firmware, the ordered list of changes and the `.pcapng` file or the console log.
 
-Con eso se puede implementar el ajuste cumpliendo la [regla de seguridad](#regla-de-seguridad-escritura-de-configuración).
+With that, the setting can be implemented following the [safety rule](#safety-rule-writing-configuration).
+
+## Stable signing and permissions
+
+macOS stores Privacy permissions (*Input Monitoring*, *Accessibility*) tied to the app's **signature**. With an *ad-hoc* signature (`codesign --sign -`), every build has a different signature and macOS treats it as another app: permissions are lost with every version.
+
+To avoid that, Cheddar can be signed with a stable **self-signed** certificate, "Cheddar Self-Signed":
+
+- `scripts/make-signing-cert.sh` creates the certificate (in `signing/`, ignored by git) and explains how to store it as GitHub secrets (`MACOS_CERT_P12`, `MACOS_CERT_PASSWORD`).
+- CI imports it into a temporary keychain and signs with it when the secrets exist; otherwise it signs *ad-hoc*.
+- Locally, `scripts/sign.sh` (used by `make build`, `make dist` and `make dmg`) uses the identity in `CODESIGN_IDENTITY` or, if it exists in your keychain, "Cheddar Self-Signed". `CODESIGN_IDENTITY=-` forces ad-hoc.
+
+It doesn't replace an Apple Developer ID: Gatekeeper still asks you to **Open** the app the first time. It only keeps the app's identity stable across versions.
 
 ---
 
-¿Dudas? Abre una [discusión](https://github.com/Wachitugo/cheddar/discussions). ¡Gracias por aportar! 🧀
+Questions? Open a [discussion](https://github.com/Wachitugo/cheddar/discussions). Thanks for contributing! 🧀

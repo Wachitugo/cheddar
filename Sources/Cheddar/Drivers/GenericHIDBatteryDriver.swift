@@ -5,7 +5,7 @@ import IOKit
 /// `BatteryPercent` en el IORegistry. No se envía nada al dispositivo.
 struct GenericHIDBatteryDriver: BatteryDriver {
     let id = "generic-hid-battery"
-    let displayName = "Batería nativa de macOS"
+    let displayName = "macOS native battery"
     let brand = "Bluetooth"
     let status = DriverStatus.verified
 

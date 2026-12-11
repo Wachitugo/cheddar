@@ -3,8 +3,8 @@ import Foundation
 // Ajustes de hardware con protocolo documentado públicamente pero sin verificar en Cheddar.
 // Sirve para orientar a quien quiera contribuir; la app no los escribe.
 
-extension AjazzSonix8KDriver {
-    /// Opcodes descritos por ajazz-control-center (sin respuesta en el 3151:402D).
+extension RongyuanDriver {
+    /// Opcodes descritos por ajazz-control-center para AJAZZ (sin respuesta en el 3151:402D).
     var documentedCapabilities: Set<MouseCapability> {
         [.dpiStages, .pollingRate, .liftOffDistance, .debounce, .angleSnapping, .sleepTimer, .buttonRemap, .profiles]
     }

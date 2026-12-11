@@ -12,7 +12,7 @@ WORK=build/dmg
 [[ -d $APP ]] || { echo "Falta $APP: ejecuta make build" >&2; exit 1; }
 
 rm -rf "$WORK"; mkdir -p "$WORK/stage/.background" dist
-codesign --force --deep --sign - "$APP" >/dev/null 2>&1
+./scripts/sign.sh "$APP" >/dev/null
 ditto "$APP" "$WORK/stage/Cheddar.app"
 ln -s /Applications "$WORK/stage/Applications"
 

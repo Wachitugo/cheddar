@@ -23,7 +23,7 @@ struct SoftwareSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Text("Funcionan con cualquier mouse porque se aplican en macOS, sin el software del fabricante. Se aplican mientras Cheddar está abierto.")
+                Text(L("They work with any mouse because they're applied by macOS, without the manufacturer's software. They apply while Cheddar is open."))
                     .font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -35,11 +35,11 @@ struct SoftwareSettingsView: View {
             buttons
             scroll
             Section {
-                Button("Restablecer valores del sistema", role: .destructive) { confirmReset = true }
-                    .confirmationDialog("¿Restablecer los ajustes por software?", isPresented: $confirmReset) {
-                        Button("Restablecer", role: .destructive, action: actions.reset)
+                Button(L("Restore system defaults"), role: .destructive) { confirmReset = true }
+                    .confirmationDialog(L("Restore the software settings?"), isPresented: $confirmReset) {
+                        Button(L("Restore"), role: .destructive, action: actions.reset)
                     } message: {
-                        Text("Se devuelve la aceleración del puntero a su valor anterior y se desactivan los cambios de botones y scroll.")
+                        Text(L("Pointer acceleration goes back to its previous value and button and scroll changes are turned off."))
                     }
             }
         }
@@ -53,50 +53,50 @@ struct SoftwareSettingsView: View {
             HStack {
                 Label("DPI", systemImage: "ruler")
                 Spacer()
-                Text(vidPid.flatMap { settings.measuredDPI[$0] }.map { "\($0) DPI medido" } ?? "—")
+                Text(vidPid.flatMap { settings.measuredDPI[$0] }.map { L("%@ DPI measured", "\($0)") } ?? "—")
                     .monospacedDigit().foregroundStyle(.secondary)
-                Button("Medir…") { actions.measureDPI(vidPid) }
+                Button(L("Measure…")) { actions.measureDPI(vidPid) }
             }
             HStack {
-                Label("Polling rate", systemImage: "waveform.path.ecg")
+                Label(L("Polling rate"), systemImage: "waveform.path.ecg")
                 Spacer()
-                Text(vidPid.flatMap { settings.measuredPollingHz[$0] }.map { "\($0) Hz medido" } ?? "—")
+                Text(vidPid.flatMap { settings.measuredPollingHz[$0] }.map { L("%@ Hz measured", "\($0)") } ?? "—")
                     .monospacedDigit().foregroundStyle(.secondary)
-                Button("Medir…") { actions.measurePolling(vidPid) }
+                Button(L("Measure…")) { actions.measurePolling(vidPid) }
             }
         } header: {
-            Text("Mediciones")
+            Text(L("Measurements"))
         } footer: {
-            Text("Solo miden; no cambian el mouse. Piden el permiso «Monitoreo de entrada» al usarlas.")
+            Text(L("They only measure; they don't change the mouse. They ask for the “Input Monitoring” permission when used."))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private var pointer: some View {
         Section {
-            Toggle("Desactivar aceleración (movimiento 1:1, ideal para juegos)", isOn: Binding(
+            Toggle(L("Turn off acceleration (1:1 movement, great for games)"), isOn: Binding(
                 get: { settings.pointerOverride && settings.disableAcceleration },
                 set: { settings.pointerOverride = true; settings.disableAcceleration = $0 }))
-            LabeledSlider(title: "Aceleración", value: Binding(
+            LabeledSlider(title: L("Acceleration"), value: Binding(
                 get: { settings.pointerAcceleration },
                 set: { settings.pointerOverride = true; settings.pointerAcceleration = $0 }),
                 range: 0...3, step: 0.125, format: "%.2f")
                 .disabled(settings.disableAcceleration)
-            LabeledSlider(title: "Sensibilidad", value: Binding(
+            LabeledSlider(title: L("Sensitivity"), value: Binding(
                 get: { settings.pointerSensitivity },
                 set: { settings.pointerOverride = true; settings.pointerSensitivity = $0 }),
                 range: 0.25...4, step: 0.05, format: "×%.2f")
         } header: {
-            Text("Puntero")
+            Text(L("Pointer"))
         } footer: {
-            Text("Se aplica a todos los mouses (no al trackpad). Con la aceleración desactivada, el puntero avanza siempre lo mismo por cada cuenta del sensor. La sensibilidad cambia la resolución que macOS asume para el mouse; en algunos modelos puede no tener efecto: en ese caso cambia el DPI del mouse.")
+            Text(L("Applies to every mouse (not the trackpad). With acceleration off, the pointer always moves the same amount per sensor count. Sensitivity changes the resolution macOS assumes for the mouse; on some models it may have no effect, in which case change the mouse's DPI."))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private var buttons: some View {
         Section {
-            Toggle("Personalizar botones", isOn: Binding(
+            Toggle(L("Customize buttons"), isOn: Binding(
                 get: { settings.buttonRemapEnabled },
                 set: { settings.buttonRemapEnabled = $0; if $0 && !EventTapController.isTrusted { EventTapController.requestTrust() } }))
             ForEach(ExtraButton.allCases) { button in
@@ -106,25 +106,25 @@ struct SoftwareSettingsView: View {
             }
             .disabled(!settings.buttonRemapEnabled)
         } header: {
-            Text("Botones")
+            Text(L("Buttons"))
         } footer: {
-            Text("Se aplica a todos los mouses: macOS no indica de forma fiable qué mouse envió cada clic. Los clics izquierdo y derecho no se tocan. Requiere el permiso «Accesibilidad».")
+            Text(L("Applies to every mouse: macOS doesn't reliably report which mouse sent each click. Left and right clicks are never changed. Requires the “Accessibility” permission."))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private var scroll: some View {
         Section {
-            Toggle("Invertir dirección solo en el mouse", isOn: binding(\.scrollInvertMouse))
-            LabeledSlider(title: "Velocidad de scroll", value: binding(\.scrollSpeed), range: 0.5...5, step: 0.25, format: "×%.2f")
+            Toggle(L("Reverse direction on the mouse only"), isOn: binding(\.scrollInvertMouse))
+            LabeledSlider(title: L("Scroll speed"), value: binding(\.scrollSpeed), range: 0.5...5, step: 0.25, format: "×%.2f")
                 .disabled(settings.scrollLinear)
-            Toggle("Scroll lineal (sin suavizado ni aceleración)", isOn: binding(\.scrollLinear))
-            Stepper("Líneas por clic de la rueda: \(settings.scrollLines)", value: binding(\.scrollLines), in: 1...12)
+            Toggle(L("Linear scrolling (no smoothing or acceleration)"), isOn: binding(\.scrollLinear))
+            Stepper(L("Lines per wheel click: %@", "\(settings.scrollLines)"), value: binding(\.scrollLines), in: 1...12)
                 .disabled(!settings.scrollLinear)
         } header: {
-            Text("Scroll")
+            Text(L("Scroll"))
         } footer: {
-            Text("Solo afecta a la rueda del mouse: el trackpad y el Magic Mouse mantienen su comportamiento. Requiere el permiso «Accesibilidad».")
+            Text(L("Only affects the mouse wheel: the trackpad and Magic Mouse keep their behavior. Requires the “Accessibility” permission."))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -168,7 +168,7 @@ private struct ButtonBindingRow: View {
             }
             if binding.action == .customShortcut {
                 HStack {
-                    Text("Atajo").foregroundStyle(.secondary)
+                    Text(L("Shortcut")).foregroundStyle(.secondary)
                     Spacer()
                     ShortcutRecorder(shortcut: $binding.shortcut)
                 }
@@ -184,7 +184,7 @@ struct ShortcutRecorder: View {
     @State private var monitor: Any?
 
     var body: some View {
-        Button(recording ? "Pulsa el atajo…" : (shortcut?.display ?? "Grabar atajo")) {
+        Button(recording ? L("Press the shortcut…") : (shortcut?.display ?? L("Record shortcut"))) {
             recording ? stop() : start()
         }
         .onDisappear(perform: stop)

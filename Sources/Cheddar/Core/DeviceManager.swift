@@ -39,24 +39,37 @@ final class DeviceManager: ObservableObject {
         rebuild()
     }
 
-    /// Todas las colecciones HID conectadas (para `--list` y diagnósticos).
+    /// Todas las colecciones HID conectadas (para `--list` y diagnósticos), incluidas las
+    /// colecciones secundarias de cada interfaz (ver `HIDDeviceInfo.collections(of:)`).
     func allDevices() -> [HIDDeviceInfo] {
         let devices = (IOHIDManagerCopyDevices(manager) as? Set<IOHIDDevice>) ?? []
-        return devices.map(HIDDeviceInfo.init).sorted {
+        return devices.flatMap(HIDDeviceInfo.collections(of:)).sorted {
             ($0.vendorID, $0.productID, $0.usagePage, $0.usage) < ($1.vendorID, $1.productID, $1.usagePage, $1.usage)
         }
     }
 
     /// Detecta los mouses compatibles agrupando colecciones del mismo dispositivo físico.
+    ///
+    /// Por dispositivo (VID, PID, locationID) gana el driver de mayor prioridad del registro entre
+    /// todas sus colecciones (también las secundarias de cada interfaz) y, a igual driver, la
+    /// primera colección en orden (VID, PID, página, uso). Así un driver genérico en una colección
+    /// estándar no tapa a uno específico en una colección vendor.
     func detect() -> [DetectedMouse] {
-        var seen = Set<String>()
-        var result: [DetectedMouse] = []
-        for info in allDevices() {
-            guard let driver = DriverRegistry.driver(for: info, includeExperimental: includeExperimental) else { continue }
+        DeviceManager.choose(allDevices(), includeExperimental: includeExperimental)
+    }
+
+    /// Selección pura (testeable con colecciones simuladas).
+    static func choose(_ collections: [HIDDeviceInfo], includeExperimental: Bool) -> [DetectedMouse] {
+        var best: [String: (rank: Int, mouse: DetectedMouse)] = [:]
+        var order: [String] = []
+        for info in collections {
+            guard let match = DriverRegistry.match(info, includeExperimental: includeExperimental) else { continue }
             let key = String(format: "%04x:%04x:%08x", info.vendorID, info.productID, info.locationID)
-            guard seen.insert(key).inserted else { continue }
-            result.append(DetectedMouse(id: "\(key):\(driver.id)", info: info, driver: driver))
+            if let current = best[key], current.rank <= match.rank { continue }
+            if best[key] == nil { order.append(key) }
+            best[key] = (match.rank, DetectedMouse(id: "\(key):\(match.driver.id)", info: info, driver: match.driver))
         }
+        let result = order.compactMap { best[$0]?.mouse }
         return result.sorted { ($0.driver.status == .verified ? 0 : 1, $0.name) < ($1.driver.status == .verified ? 0 : 1, $1.name) }
     }
 

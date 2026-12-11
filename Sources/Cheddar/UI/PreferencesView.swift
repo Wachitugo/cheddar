@@ -6,10 +6,14 @@ struct PreferencesView: View {
     @ObservedObject var manager: DeviceManager
     @ObservedObject var tap: EventTapController
     var actions: SoftwareSettingsActions
+    @ObservedObject var updates: UpdateChecker
+    var onCheckUpdates: () -> Void
     var onRequestNotifications: () -> Void
 
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
+    @State private var language = AppLanguage.selected
+    private let launchLanguage = AppLanguage.selected
 
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
@@ -17,9 +21,9 @@ struct PreferencesView: View {
 
     var body: some View {
         TabView {
-            general.tabItem { Label("General", systemImage: "gearshape") }
+            general.tabItem { Label(L("General"), systemImage: "gearshape") }
             SoftwareSettingsView(settings: settings, tap: tap, actions: actions)
-                .tabItem { Label("Mouse", systemImage: "computermouse") }
+                .tabItem { Label(L("Mouse"), systemImage: "computermouse") }
         }
         .padding(.top, 8)
         .frame(width: 500, height: 620)
@@ -29,47 +33,59 @@ struct PreferencesView: View {
         Form {
             Section {
                 if manager.mice.isEmpty {
-                    Text("No se detectó ningún mouse compatible.").foregroundStyle(.secondary)
+                    Text(L("No supported mouse detected.")).foregroundStyle(.secondary)
                 }
                 ForEach(manager.mice) { mouse in
                     DeviceRow(mouse: mouse, state: manager.states[mouse.id])
                 }
-                Picker("Mostrar en la barra", selection: $settings.primaryMouseID) {
-                    Text("Automático (menor batería)").tag("")
+                Picker(L("Show in menu bar"), selection: $settings.primaryMouseID) {
+                    Text(L("Automatic (lowest battery)")).tag("")
                     ForEach(manager.mice) { Text($0.name).tag($0.id) }
                 }
-                Toggle("Usar drivers experimentales", isOn: $settings.enableExperimental)
+                Toggle(L("Use experimental drivers"), isOn: $settings.enableExperimental)
             } header: {
-                Text("Dispositivos")
+                Text(L("Devices"))
             } footer: {
-                Text("Los drivers experimentales se basan en documentación de otros proyectos y no se han probado en hardware. Solo consultan la batería, nunca cambian la configuración del mouse.")
+                Text(L("Experimental drivers are based on other projects' documentation and haven't been tested on hardware. They only read the battery and never change the mouse's settings."))
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Section("General") {
-                Toggle("Abrir al iniciar sesión", isOn: Binding(
+            Section(L("General")) {
+                Toggle(L("Open at login"), isOn: Binding(
                     get: { launchAtLogin },
                     set: { launchAtLogin = $0; setLaunchAtLogin($0) }))
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
-                Picker("Actualizar cada", selection: $settings.refreshInterval) {
+                Picker(L("Refresh every"), selection: $settings.refreshInterval) {
                     ForEach(Settings.refreshOptions, id: \.seconds) { Text($0.title).tag($0.seconds) }
+                }
+                Picker(L("Language"), selection: Binding(
+                    get: { language },
+                    set: { language = $0; AppLanguage.selected = $0 })) {
+                    ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
+                }
+                if language != launchLanguage {
+                    HStack {
+                        Text(L("Restart Cheddar to apply the new language.")).font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button(L("Restart Cheddar")) { AppRelauncher.relaunch() }
+                    }
                 }
             }
 
-            Section("Barra de menú") {
-                Picker("Estilo del ícono", selection: $settings.iconStyle) {
+            Section(L("Menu bar")) {
+                Picker(L("Icon style"), selection: $settings.iconStyle) {
                     ForEach(IconStyle.allCases) { Text($0.title).tag($0) }
                 }
-                Toggle("Mostrar porcentaje", isOn: $settings.showPercentage)
+                Toggle(L("Show percentage"), isOn: $settings.showPercentage)
                     .disabled(settings.iconStyle == .textOnly)
             }
 
             Section {
                 VStack(alignment: .leading) {
                     HStack {
-                        Text("Umbral de batería baja")
+                        Text(L("Low battery threshold"))
                         Spacer()
                         Text("\(settings.lowThreshold)%").monospacedDigit().foregroundStyle(.secondary)
                     }
@@ -77,23 +93,63 @@ struct PreferencesView: View {
                                           set: { settings.lowThreshold = Int($0) }),
                            in: 5...50, step: 5)
                 }
-                Toggle("Notificar cuando esté baja", isOn: Binding(
+                Toggle(L("Notify when low"), isOn: Binding(
                     get: { settings.notifyLowBattery },
                     set: { settings.notifyLowBattery = $0; if $0 { onRequestNotifications() } }))
             } header: {
-                Text("Batería baja")
+                Text(L("Low battery"))
             } footer: {
-                Text("Rojo por debajo del umbral y naranja por debajo del doble.")
+                Text(L("Red below the threshold and orange below twice the threshold."))
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Section("Acerca de Cheddar") {
-                LabeledContent("Versión", value: version)
-                Link("Ver el proyecto en GitHub", destination: AppLinks.repository)
-                Link("¿Tu mouse no aparece? Repórtalo", destination: AppLinks.newDevice)
+            Section {
+                Toggle(L("Check for updates automatically"), isOn: $settings.checkForUpdates)
+                LabeledContent(L("Last checked"), value: lastCheckText)
+                HStack {
+                    Button(L("Check now"), action: onCheckUpdates)
+                        .disabled(updates.status == .checking)
+                    if updates.status == .checking { ProgressView().controlSize(.small) }
+                    Spacer()
+                    Text(updateStatusText).font(.caption).foregroundStyle(updateStatusColor)
+                }
+            } header: {
+                Text(L("Updates"))
+            } footer: {
+                Text(L("Cheddar only connects to api.github.com, once a day, to see if there's a new version. It never sends data about you or your mouse."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section(L("About Cheddar")) {
+                LabeledContent(L("Version"), value: version)
+                Link(L("View the project on GitHub"), destination: AppLinks.repository)
+                Link(L("Mouse not listed? Report it"), destination: AppLinks.newDevice)
             }
         }
         .formStyle(.grouped)
+    }
+
+    private var lastCheckText: String {
+        guard let date = updates.lastCheck else { return L("Never") }
+        return date.formatted(date: .abbreviated, time: .shortened)
+    }
+
+    private var updateStatusText: String {
+        switch updates.status {
+        case .idle: return updates.available.map { L("Available: v%@", $0.version?.description ?? $0.tagName) } ?? ""
+        case .checking: return L("Checking…")
+        case .upToDate: return L("You're up to date (v%@)", version)
+        case .available(let release): return L("Available: v%@", release.version?.description ?? release.tagName)
+        case .failed(let message): return message
+        }
+    }
+
+    private var updateStatusColor: Color {
+        switch updates.status {
+        case .failed: return .orange
+        case .available: return .accentColor
+        default: return updates.available == nil ? .secondary : .accentColor
+        }
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {
@@ -101,7 +157,7 @@ struct PreferencesView: View {
             if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             loginError = nil
         } catch {
-            loginError = "No se pudo cambiar: \(error.localizedDescription)"
+            loginError = L("Couldn't change it: %@", error.localizedDescription)
             launchAtLogin = SMAppService.mainApp.status == .enabled
         }
     }
@@ -133,6 +189,6 @@ private struct DeviceRow: View {
 enum AppLinks {
     static let repository = URL(string: "https://github.com/Wachitugo/cheddar")!
     static let addingDriver = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/docs/ADDING_A_DRIVER.md")!
-    static let newDevice = URL(string: "https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md")!
+    static let newDevice = URL(string: "https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml")!
     static let captureProtocol = URL(string: "https://github.com/Wachitugo/cheddar/blob/main/CONTRIBUTING.md#capturar-protocolo")!
 }

@@ -23,8 +23,8 @@ struct MeasurePollingView: View {
             HStack(spacing: 12) {
                 Image(systemName: "waveform.path.ecg").font(.system(size: 26)).foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Medir polling rate").font(.title2.bold())
-                    Text("Cuántas veces por segundo el mouse le informa su posición al Mac.")
+                    Text(L("Measure polling rate")).font(.title2.bold())
+                    Text(L("How many times per second the mouse reports its position to the Mac."))
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -32,15 +32,15 @@ struct MeasurePollingView: View {
                 InputMonitoringBanner(access: Binding(get: { access }, set: { access = $0; openFailed = false }))
             }
             Divider()
-            Picker("Mouse", selection: $selectedID) {
-                Text("Todos los mouses").tag("")
+            Picker(L("Mouse"), selection: $selectedID) {
+                Text(L("All mice")).tag("")
                 ForEach(mice) { mouse in Text("\(mouse.name) (\(mouse.vidPid))").tag(mouse.id) }
             }
             .disabled(remaining > 0)
 
             if remaining > 0 {
                 VStack(spacing: 6) {
-                    Text("Mueve el mouse en círculos rápidos…").font(.headline)
+                    Text(L("Move the mouse in fast circles…")).font(.headline)
                     Text("\(remaining)").font(.system(size: 44, weight: .bold).monospacedDigit())
                 }
                 .frame(maxWidth: .infinity)
@@ -50,24 +50,24 @@ struct MeasurePollingView: View {
                         Text("≈ \(result.nearest)").font(.system(size: 44, weight: .bold).monospacedDigit())
                         Text("Hz").font(.title2).foregroundStyle(.secondary)
                     }
-                    Text(String(format: "Promedio: %.0f Hz · Máximo: %.0f Hz · %d reports", result.average, result.peak, result.samples))
+                    Text(L("Average: %@ Hz · Peak: %@ Hz · %@ reports", String(format: "%.0f", result.average), String(format: "%.0f", result.peak), "\(result.samples)"))
                         .font(.callout.monospacedDigit()).foregroundStyle(.secondary)
                 }
             } else if finished {
-                Label("Muy pocos reports: mueve el mouse sin parar durante la medición.", systemImage: "exclamationmark.triangle")
+                Label(L("Very few reports: keep moving the mouse during the whole measurement."), systemImage: "exclamationmark.triangle")
             } else {
-                Text("Pulsa **Medir** y mueve el mouse en círculos sin parar durante \(Self.duration) segundos.")
+                Text(LocalizedStringKey(L("Press **Measure** and keep moving the mouse in circles for %@ seconds.", "\(Self.duration)")))
                     .font(.callout).foregroundStyle(.secondary)
             }
 
             Spacer(minLength: 0)
-            Label("El valor depende del movimiento: en reposo o con movimientos lentos el mouse envía menos reports. Algunos puertos USB, hubs o receptores limitan la frecuencia; macOS puede agrupar reports por encima de 1000 Hz.",
+            Label(L("The value depends on movement: when idle or moving slowly the mouse sends fewer reports. Some USB ports, hubs or receivers limit the rate, and macOS may group reports above 1000 Hz."),
                   systemImage: "info.circle")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
-                Button(result == nil && !finished ? "Medir" : "Medir de nuevo", action: begin)
+                Button(result == nil && !finished ? L("Measure") : L("Measure again"), action: begin)
                     .keyboardShortcut(.defaultAction)
                     .disabled(remaining > 0)
             }

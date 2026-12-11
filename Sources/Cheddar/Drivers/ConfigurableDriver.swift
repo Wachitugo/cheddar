@@ -15,17 +15,17 @@ enum MouseCapability: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .dpiStages: return "Niveles de DPI"
-        case .pollingRate: return "Polling rate"
-        case .buttonRemap: return "Botones personalizados"
-        case .rgb: return "Iluminación RGB"
-        case .liftOffDistance: return "Distancia de levantamiento (LOD)"
-        case .debounce: return "Debounce"
-        case .angleSnapping: return "Angle snapping"
-        case .rippleControl: return "Ripple control"
-        case .motionSync: return "Motion sync"
-        case .sleepTimer: return "Tiempo de reposo"
-        case .profiles: return "Perfiles"
+        case .dpiStages: return L("DPI levels")
+        case .pollingRate: return L("Polling rate")
+        case .buttonRemap: return L("Custom buttons")
+        case .rgb: return L("RGB lighting")
+        case .liftOffDistance: return L("Lift-off distance (LOD)")
+        case .debounce: return L("Debounce")
+        case .angleSnapping: return L("Angle snapping")
+        case .rippleControl: return L("Ripple control")
+        case .motionSync: return L("Motion sync")
+        case .sleepTimer: return L("Sleep timer")
+        case .profiles: return L("Profiles")
         }
     }
 }

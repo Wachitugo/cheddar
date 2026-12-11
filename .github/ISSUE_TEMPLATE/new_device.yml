@@ -1,0 +1,81 @@
+name: 🖱️ My mouse isn't detected / Mi mouse no aparece
+description: Request support for a new mouse or receiver · Pide soporte para un mouse o receptor nuevo
+title: "[Device] "
+labels: ["dispositivo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping Cheddar support more mice! 🧀 The output of `--list` is what we need most.
+        ¡Gracias por ayudar a que Cheddar soporte más mouses! Lo más importante es la salida de `--list`.
+  - type: input
+    id: model
+    attributes:
+      label: Brand & model / Marca y modelo
+      description: Exact model name, e.g. "Attack Shark X8 Plus" · Modelo exacto
+      placeholder: Attack Shark X8 Plus
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection / Conexión
+      multiple: true
+      options:
+        - 2.4 GHz receiver / Receptor 2.4 GHz
+        - Bluetooth
+        - Cable / Cable
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system / Sistema
+      options:
+        - macOS
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Cheddar version / Versión de Cheddar
+      description: Preferences → About, or `--version` on Windows · Preferencias → Acerca de
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: textarea
+    id: list
+    attributes:
+      label: Output of `--list` / Salida de `--list`
+      description: |
+        Mouse on and receiver connected · Con el mouse encendido y el receptor conectado.
+        macOS: `/Applications/Cheddar.app/Contents/MacOS/Cheddar --list` · Windows: `Cheddar.exe --list | more`
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: list-verbose
+    attributes:
+      label: Output of `--list --verbose` (optional) / Salida de `--list --verbose` (opcional)
+      description: Includes the HID report descriptors; very useful for new receivers · Incluye los descriptores HID
+      render: shell
+  - type: textarea
+    id: print
+    attributes:
+      label: Output of `--print` / Salida de `--print`
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: Official software / Software oficial
+      description: Does the brand have a Windows driver or a web (WebHID) configurator? Link if possible · ¿Hay driver de Windows o web?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help? / ¿Puedes ayudar?
+      options:
+        - label: I can test experimental builds / Puedo probar builds experimentales
+        - label: I have Windows and can capture USB traffic of the official driver / Tengo Windows y puedo capturar el tráfico USB del driver oficial

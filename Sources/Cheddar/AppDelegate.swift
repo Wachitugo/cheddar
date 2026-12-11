@@ -18,6 +18,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         measurePolling: { [weak self] in self?.openMeasurePolling(vidPid: $0) },
         reset: { [weak self] in self?.resetSoftwareSettings() })
     private var cancellables = Set<AnyCancellable>()
+    private let updates = UpdateChecker()
+    private var updateTimer: Timer?
+    private var updateWindow: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
@@ -43,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .sink { [weak self] _ in DispatchQueue.main.async { self?.render() } }.store(in: &cancellables)
         render()
         setUpSoftwareSettings()
+        setUpUpdates()
     }
 
     /// Los ajustes por software solo rigen mientras Cheddar está abierto.
@@ -54,9 +58,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        if let release = updates.available {
+            let version = release.version?.description ?? release.tagName
+            let update = item(L("Update available: v%@", version), symbol: "sparkles", key: "", action: #selector(showUpdateWindow))
+            update.attributedTitle = NSAttributedString(
+                string: L("🎉 Update available: v%@", version),
+                attributes: [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .semibold)])
+            update.image = nil
+            menu.addItem(update)
+            menu.addItem(.separator())
+        }
         if manager.mice.isEmpty {
             menu.addItem(hosted(EmptyStateView()))
-            let help = item("¿Tu mouse no aparece?", symbol: "questionmark.circle", key: "", action: #selector(reportDevice))
+            let help = item(L("Mouse not listed?"), symbol: "questionmark.circle", key: "", action: #selector(reportDevice))
             menu.addItem(help)
         } else {
             for mouse in manager.mice {
@@ -68,11 +82,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         }
         menu.addItem(.separator())
-        menu.addItem(item("Actualizar ahora", symbol: "arrow.clockwise", key: "r", action: #selector(refresh)))
-        menu.addItem(item("Medir DPI…", symbol: "ruler", key: "d", action: #selector(showMeasureDPI)))
-        menu.addItem(item("Preferencias…", symbol: "gearshape", key: ",", action: #selector(showPreferences)))
+        menu.addItem(item(L("Refresh now"), symbol: "arrow.clockwise", key: "r", action: #selector(refresh)))
+        menu.addItem(item(L("Measure DPI…"), symbol: "ruler", key: "d", action: #selector(showMeasureDPI)))
+        menu.addItem(item(L("Preferences…"), symbol: "gearshape", key: ",", action: #selector(showPreferences)))
+        menu.addItem(item(L("Check for Updates…"), symbol: "arrow.down.circle", key: "", action: #selector(checkForUpdatesManually)))
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Salir", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L("Quit Cheddar"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.image = NSImage(systemSymbolName: "xmark.square", accessibilityDescription: nil)
         menu.addItem(quit)
     }
@@ -132,10 +147,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let color { attributes[.foregroundColor] = color }
         button.attributedTitle = NSAttributedString(string: text, attributes: attributes)
         button.alphaValue = state.stale ? 0.6 : 1
+        if updates.available != nil, let image = button.image {
+            button.image = StatusIcon.withUpdateBadge(image)
+        }
         if let primary {
-            button.toolTip = "\(primary.name): " + (percent.map { "\($0)%" } ?? "sin lectura")
+            button.toolTip = "\(primary.name): " + (percent.map { "\($0)%" } ?? L("no reading"))
         } else {
-            button.toolTip = "Cheddar: no hay mouses compatibles"
+            button.toolTip = L("Cheddar: no supported mice")
         }
     }
 
@@ -145,7 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let window = configurationWindows[mouse.id] ?? {
             let view = ConfigurationView(mouse: mouse, settings: settings, tap: tap, actions: softwareActions)
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = "Configurar \(mouse.name)"
+            window.title = L("Configure %@", mouse.name)
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()
@@ -161,11 +179,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showMeasureDPI() { openMeasureDPI(vidPid: nil) }
 
     private func openMeasureDPI(vidPid: String?) {
-        showMeasureWindow(MeasureDPIView(settings: settings, preselectedVidPid: vidPid), title: "Medir DPI")
+        showMeasureWindow(MeasureDPIView(settings: settings, preselectedVidPid: vidPid), title: L("Measure DPI"))
     }
 
     private func openMeasurePolling(vidPid: String?) {
-        showMeasureWindow(MeasurePollingView(settings: settings, preselectedVidPid: vidPid), title: "Medir polling rate")
+        showMeasureWindow(MeasurePollingView(settings: settings, preselectedVidPid: vidPid), title: L("Measure polling rate"))
     }
 
     /// Crea la ventana cada vez: al cerrarla, la vista se destruye y el monitor HID se cierra.
@@ -217,17 +235,95 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         tap.update(settings.tapConfig)
     }
 
+    // MARK: - Actualizaciones
+
+    private func setUpUpdates() {
+        updates.$available.receive(on: RunLoop.main)
+            .sink { [weak self] _ in DispatchQueue.main.async { self?.render() } }.store(in: &cancellables)
+        // Primera comprobación con retraso, para no competir con el arranque.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.automaticUpdateCheck(force: true) }
+        updateTimer = Timer.scheduledTimer(withTimeInterval: 60 * 60, repeats: true) { [weak self] _ in
+            self?.automaticUpdateCheck(force: false)
+        }
+        updateTimer?.tolerance = 300
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(wakeUpdateCheck), name: NSWorkspace.didWakeNotification, object: nil)
+    }
+
+    @objc private func wakeUpdateCheck() { automaticUpdateCheck(force: false) }
+
+    /// Comprobación automática: al iniciar, y luego cuando hayan pasado 24 h.
+    private func automaticUpdateCheck(force: Bool) {
+        guard settings.checkForUpdates, force || updates.isDue else { return }
+        updates.check { [weak self] status in
+            guard let self, case .available(let release) = status else { return }
+            let version = release.version?.description ?? release.tagName
+            if self.updates.notifiedVersion != version {
+                self.updates.notifiedVersion = version
+                self.notifier.notifyUpdate(version: version)
+            }
+        }
+    }
+
+    @objc private func checkForUpdatesManually() {
+        updates.check(manual: true) { [weak self] status in
+            guard let self else { return }
+            switch status {
+            case .available: self.showUpdateWindow()
+            case .upToDate:
+                self.alert(L("You're up to date"), L("You have the latest version of Cheddar (v%@).", self.updates.currentVersion))
+            case .failed(let message):
+                self.alert(L("Couldn't check for updates"), message + " " + L("Please try again later."))
+            default: break
+            }
+        }
+    }
+
+    @objc private func showUpdateWindow() {
+        guard let release = updates.available else { return }
+        updateWindow?.close()
+        let view = UpdateView(
+            release: release, currentVersion: updates.currentVersion,
+            onDownload: { [weak self] in
+                NSWorkspace.shared.open(release.macDownloadURL)
+                self?.updateWindow?.close()
+            },
+            onLater: { [weak self] in self?.updateWindow?.close() },
+            onSkip: { [weak self] in
+                self?.updates.skip(release)
+                self?.updateWindow?.close()
+            })
+        let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+        window.title = L("Cheddar Update")
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.center()
+        updateWindow = window
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func alert(_ title: String, _ message: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.runModal()
+    }
+
     // MARK: - Preferencias
 
     @objc private func showPreferences() {
         if preferencesWindow == nil {
-            let view = PreferencesView(settings: settings, manager: manager, tap: tap, actions: softwareActions) { [weak self] in
+            let view = PreferencesView(settings: settings, manager: manager, tap: tap, actions: softwareActions,
+                                       updates: updates,
+                                       onCheckUpdates: { [weak self] in self?.checkForUpdatesManually() }) { [weak self] in
                 self?.notifier.requestAuthorization { granted in
                     if !granted { self?.settings.notifyLowBattery = false }
                 }
             }
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = "Preferencias de Cheddar"
+            window.title = L("Cheddar Preferences")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()

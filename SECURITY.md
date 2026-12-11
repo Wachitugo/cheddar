@@ -1,22 +1,26 @@
-# Política de seguridad
+# Security policy
 
-## Versiones con soporte
+> 🇪🇸 **En español:** si encuentras un problema de seguridad, **no abras un issue público**: repórtalo en privado con [*Report a vulnerability*](https://github.com/Wachitugo/cheddar/security/advisories/new) (pestaña **Security** del repositorio). Puedes escribir en español. Solo la última versión publicada recibe correcciones.
 
-Solo la última versión publicada en [Releases](https://github.com/Wachitugo/cheddar/releases) recibe correcciones.
+## Supported versions
 
-## Reportar una vulnerabilidad
+Only the latest version published in [Releases](https://github.com/Wachitugo/cheddar/releases) receives fixes.
 
-Si encuentras un problema de seguridad, **no abras un issue público**. Usa
+## Reporting a vulnerability
+
+If you find a security issue, **don't open a public issue**. Use
 [*Report a vulnerability*](https://github.com/Wachitugo/cheddar/security/advisories/new)
-en la pestaña **Security** del repositorio (aviso privado de GitHub). Responderemos lo antes posible.
+in the repository's **Security** tab (a private GitHub advisory). We'll answer as soon as possible. Reports in English, Spanish or Portuguese are welcome.
 
-## Alcance
+## Scope
 
-Cheddar se comunica con dispositivos USB/Bluetooth mediante IOKit HID:
+Cheddar talks to USB/Bluetooth devices through IOKit HID (macOS) and the HID APIs of Windows (beta):
 
-- No requiere permisos de administrador ni instala extensiones del kernel o drivers.
-- No abre las colecciones de teclado y no necesita el permiso de *Monitoreo de entrada*.
-- No se conecta a internet. Los únicos enlaces abren GitHub en tu navegador cuando haces clic.
-- Los drivers son **de solo lectura**: envían consultas de estado y nunca escriben la configuración del mouse.
+- It doesn't require administrator rights and doesn't install kernel extensions or drivers.
+- Reading the battery doesn't open keyboard collections and doesn't need the *Input Monitoring* permission.
+- The optional measurements (DPI and polling rate) read raw mouse movement with *Input Monitoring* only while measuring. The optional button and scroll settings use *Accessibility* (a `CGEventTap`) and only intercept extra mouse buttons and the scroll wheel, never the keyboard.
+- It only connects to `api.github.com` to check for updates (once a day; it can be turned off in Preferences). It never sends data about you or your mouse. Other links open GitHub in your browser when you click them.
+- Drivers are **read-only**: they send status queries and never write the mouse's configuration.
+- Releases are signed with a self-signed certificate ("Cheddar Self-Signed") or ad-hoc; they are not notarized by Apple. Build from source if you want to verify the binary yourself.
 
-Son de especial interés los reportes sobre drivers que envíen comandos inesperados a un dispositivo.
+Reports about drivers that send unexpected commands to a device, or about the event tap intercepting more than it should, are especially welcome.

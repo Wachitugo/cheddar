@@ -11,15 +11,15 @@ enum SoftwareButtonAction: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .systemDefault: return "Predeterminado"
-        case .back: return "Atrás (⌘[)"
-        case .forward: return "Adelante (⌘])"
-        case .missionControl: return "Mission Control"
-        case .showDesktop: return "Mostrar escritorio"
-        case .launchpad: return "Launchpad / Apps"
-        case .appSwitcher: return "Cambiar de app (⌘⇥)"
-        case .customShortcut: return "Atajo de teclado…"
-        case .disabled: return "Desactivar"
+        case .systemDefault: return L("Default")
+        case .back: return L("Back (⌘[)")
+        case .forward: return L("Forward (⌘])")
+        case .missionControl: return L("Mission Control")
+        case .showDesktop: return L("Show Desktop")
+        case .launchpad: return L("Launchpad / Apps")
+        case .appSwitcher: return L("Switch app (⌘⇥)")
+        case .customShortcut: return L("Keyboard shortcut…")
+        case .disabled: return L("Disabled")
         }
     }
 }
@@ -63,9 +63,9 @@ enum ExtraButton: Int, CaseIterable, Identifiable {
     var id: Int { rawValue }
     var title: String {
         switch self {
-        case .middle: return "Botón 3 (rueda)"
-        case .back: return "Botón 4 (lateral trasero)"
-        case .forward: return "Botón 5 (lateral delantero)"
+        case .middle: return L("Button 3 (wheel)")
+        case .back: return L("Button 4 (rear side)")
+        case .forward: return L("Button 5 (front side)")
         }
     }
     var defaultBinding: ButtonBinding {

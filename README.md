@@ -1,387 +1,517 @@
 <div align="center">
 
-<img src="docs/images/app-icon.png" width="128" alt="Ícono de Cheddar">
+**English** | [Español](README.es.md) | [Português](README.pt-BR.md) | [简体中文](README.zh-CN.md)
+
+<img src="docs/images/app-icon.png" width="128" alt="Cheddar icon">
 
 # Cheddar
 
-**La batería y configuración de tu mouse gaming, en la barra de menú de macOS.**
+**Your gaming mouse battery and settings, in the macOS menu bar.**
 
-Multimarca, nativa y sin drivers del fabricante.
+Multi-brand, native and no manufacturer drivers.
 
-[![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white)](#requisitos)
+[![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white)](#requirements)
 [![Swift](https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white)](https://swift.org)
-[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
-[![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)](#cómo-funciona)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![No dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#how-it-works)
 [![Build](https://github.com/Wachitugo/cheddar/actions/workflows/build.yml/badge.svg)](https://github.com/Wachitugo/cheddar/actions/workflows/build.yml)
+[![Windows beta](https://github.com/Wachitugo/cheddar/actions/workflows/windows.yml/badge.svg)](https://github.com/Wachitugo/cheddar/actions/workflows/windows.yml)
 
-### Descargar
+### Download
 
-<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg"><img src="https://img.shields.io/badge/Descargar_para_macOS-.dmg-FFB020?style=for-the-badge&logo=apple&logoColor=white" alt="Descargar para macOS (.dmg)"></a>
-<img src="https://img.shields.io/badge/Windows_(beta)-pr%C3%B3ximamente-9E9E9E?style=for-the-badge&logo=windows&logoColor=white" alt="Windows (beta): próximamente">
-<!-- Cuando exista la versión de Windows, reemplaza la imagen anterior por:
-<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip"><img src="https://img.shields.io/badge/Descargar_para_Windows_(beta)-.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows (beta)"></a>
--->
+<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg"><img src="https://img.shields.io/badge/Download_for_macOS-.dmg-FFB020?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS (.dmg)"></a>
+<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip"><img src="https://img.shields.io/badge/Download_for_Windows_(beta)-.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows (beta)"></a>
 
-<sub>macOS 13 o posterior · Apple Silicon e Intel · <a href="#instalación">Cómo instalar</a> · <a href="https://github.com/Wachitugo/cheddar/releases">Todas las versiones</a></sub>
+<sub>macOS 13 or later (Apple Silicon and Intel) · Windows 10/11 <b>beta</b> (x64; <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip">ARM64</a>) · <a href="#installation">How to install</a> · <a href="https://github.com/Wachitugo/cheddar/releases">All releases</a></sub>
 
-<img src="docs/images/menu-preview.png" width="420" alt="Menú de Cheddar con varios mouses">
+<img src="docs/images/menu-preview.png" width="420" alt="Cheddar menu with several mice">
 
-<sub>Vista generada con <code>make previews</code> usando datos de ejemplo.</sub>
+<sub>Preview rendered with <code>make previews</code> using sample data.</sub>
 
 </div>
 
 ---
 
-Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publican su software para Mac, y macOS no muestra la batería de los mouses con receptor 2.4 GHz. **Cheddar** 🧀 habla directamente con el receptor por HID y te muestra el porcentaje en la barra de menú, sin instalar drivers ni procesos en segundo plano del fabricante.
+Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software for Mac, and macOS doesn't show the battery of mice that use a 2.4 GHz receiver. **Cheddar** 🧀 talks to the receiver directly over HID and shows the percentage in the menu bar, without installing drivers or the manufacturer's background processes.
 
-## Tabla de contenidos
+## Table of contents
 
-- [Características](#características)
-- [Compatibilidad](#compatibilidad)
-- [Instalación](#instalación)
-- [Uso](#uso)
-- [Preferencias](#preferencias)
-- [Medir DPI](#medir-dpi)
-- [Uso por terminal](#uso-por-terminal)
-- [Ajustes por software](#ajustes-por-software)
-- [Configuración del mouse por hardware (en desarrollo)](#configuración-del-mouse-por-hardware-en-desarrollo)
-- [Cómo funciona](#cómo-funciona)
-- [Solución de problemas](#solución-de-problemas)
-- [Estructura del proyecto](#estructura-del-proyecto)
+- [Features](#features)
+- [Compatibility](#compatibility)
+- [Platforms](#platforms)
+- [Windows (beta)](#windows-beta)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Preferences](#preferences)
+- [Languages](#languages)
+- [Updates](#updates)
+- [Measure DPI](#measure-dpi)
+- [Command line](#command-line)
+- [Software settings](#software-settings)
+- [Hardware mouse settings (in development)](#hardware-mouse-settings-in-development)
+- [How it works](#how-it-works)
+- [Troubleshooting](#troubleshooting)
+- [Project structure](#project-structure)
 - [Roadmap](#roadmap)
-- [Contribuir](#contribuir)
-- [Créditos](#créditos)
-- [💖 Apoya el proyecto](#-apoya-el-proyecto)
-- [Licencia](#licencia)
+- [Contributing](#contributing)
+- [Credits](#credits)
+- [💖 Support the project](#-support-the-project)
+- [License](#license)
 
-## Características
+## Features
 
-- 🖱️ **Multimarca**: un driver por familia de receptor (AJAZZ, SteelSeries, HyperX, Glorious, Pulsar, VXE/ATK, LAMZU, Attack Shark, Logitech, Razer, Ninjutso, Darmoshark y mouses Bluetooth).
-- 📊 **Varios mouses a la vez**: una tarjeta por dispositivo con nivel, estado de carga y hora de la última lectura.
-- 🎯 **Ícono propio en la barra**: un mouse que se llena según la carga, para que no se confunda con la batería de tu Mac. Se pone rojo cuando queda poca.
-- 🔔 **Aviso de batería baja** con umbral configurable (una notificación por mouse, sin spam).
-- 🔌 **Conexión en caliente**: detecta al instante cuando conectas o desconectas un receptor.
-- 😴 **Mouse en reposo**: conserva la última lectura y la muestra atenuada.
-- 📏 **Medir DPI**: calcula el DPI real de tu sensor con una regla, sin drivers del fabricante ([cómo funciona](#medir-dpi)).
-- 🔒 **Solo lectura y sin permisos especiales**: leer la batería no pide *Monitoreo de entrada* ni contraseña de administrador, y la app no se conecta a internet. Las mediciones y los ajustes de botones y scroll piden permiso solo cuando los usas.
-- 🪶 **Liviana**: Swift nativo (AppKit + SwiftUI), binario universal (Apple Silicon + Intel) y cero dependencias.
-- ⌨️ **Modo terminal** (`--print`, `--list`) para diagnosticar y reportar mouses nuevos.
-- 🎛️ **Ajustes por software para cualquier mouse**: desactivar la aceleración, sensibilidad, botones laterales (Atrás/Adelante, Mission Control, atajos…), invertir el scroll solo en el mouse y scroll lineal ([detalles](#ajustes-por-software)).
-- 📈 **Medir polling rate**: reports por segundo reales de tu mouse.
-- ⚙️ **Lista para configurar el hardware**: la arquitectura para DPI por etapas, polling rate y botones en la memoria del mouse ya está, y se irá habilitando por modelo a medida que se verifiquen los protocolos.
+- 🖱️ **Multi-brand**: one driver per receiver family (AJAZZ, SteelSeries, HyperX, Glorious, Pulsar, VXE/ATK, LAMZU, Attack Shark, Logitech, Razer, Ninjutso, Darmoshark and Bluetooth mice).
+- 📊 **Several mice at once**: one card per device with level, charging state and time of the last reading.
+- 🎯 **Its own menu bar icon**: a mouse that fills up with the charge, so it isn't confused with your Mac's battery. It turns red when the battery is low.
+- 🔔 **Low battery alert** with a configurable threshold (one notification per mouse, no spam).
+- 🎉 **Update notices**: the menu tells you when a new version is out, with its release notes and a download button.
+- 🔌 **Hot-plugging**: instantly detects when you connect or disconnect a receiver.
+- 😴 **Sleeping mouse**: keeps the last reading and shows it dimmed.
+- 📏 **Measure DPI**: works out your sensor's real DPI with a ruler, without manufacturer drivers ([how it works](#measure-dpi)).
+- 🔒 **Read-only, no special permissions**: reading the battery doesn't need *Input Monitoring* or an administrator password, and the app only connects to `api.github.com` to check for updates (you can turn it off). It never sends data about you or your mouse. Measurements and the button and scroll settings only ask for permission when you use them.
+- 🌍 **In your language**: English, Español, Português (Brasil) and 简体中文, following the system or chosen in Preferences ([details](#languages)).
+- 🪶 **Lightweight**: native Swift (AppKit + SwiftUI), universal binary (Apple Silicon + Intel) and zero dependencies.
+- ⌨️ **Command-line mode** (`--print`, `--list`) to diagnose and report new mice.
+- 🎛️ **Software settings for any mouse**: turn off acceleration, sensitivity, side buttons (Back/Forward, Mission Control, shortcuts…), reverse scrolling on the mouse only and linear scrolling ([details](#software-settings)).
+- 📈 **Measure polling rate**: your mouse's real reports per second.
+- ⚙️ **Ready to configure the hardware**: the architecture for DPI stages, polling rate and buttons stored in the mouse's memory is in place, and it will be enabled per model as protocols are verified.
 
-<p align="center"><img src="docs/images/statusbar-preview.png" width="420" alt="Estilos del ícono en la barra de menú"></p>
+<p align="center"><img src="docs/images/statusbar-preview.png" width="420" alt="Menu bar icon styles"></p>
 
-## Compatibilidad
+## Compatibility
 
-| Estado | Significado |
+| Status | Meaning |
 |:--:|---|
-| ✅ | **Verificado**: probado en hardware real |
-| 🧪 | **Experimental**: implementado a partir de documentación de otros proyectos, sin probar en hardware. [¡Ayúdanos a verificarlo!](#ayuda-a-verificar-tu-mouse) |
-| 🔜 | **Planificado**: buscamos contribuciones |
+| ✅ | **Verified**: tested on real hardware |
+| 🧪 | **Experimental**: implemented from other projects' documentation, not tested on hardware. [Help us verify it!](#help-verify-your-mouse) |
+| 🔜 | **Planned**: contributions welcome |
 
-| Marca | Modelos / receptor | VID:PID | Estado |
-|---|---|---|:--:|
-| **AJAZZ** | AJ159 Pro con receptor "AJAZZ 2.4G 8K" | `3151:402D` | ✅ |
-| AJAZZ | Otros receptores "2.4G 8K" SONiX (AJ159 APEX, AJ199…) | `3151:5007`, `3151:4026`, `3151:4027`, `3151:5008` | 🧪 mismo protocolo, sin probar |
-| AJAZZ | AJ159 con receptor Compx (inalámbrico / cable) | `248A:5B2F`, `248A:5B2E` | 🧪 |
-| AJAZZ | AJ159P / AJ159 Pro con receptor XCTECH | `249A:5C2F` | 🧪 |
-| **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6 (receptor Xenta) | `1D57:FA60`, `1D57:FA65` | 🧪 |
-| **Logitech** | Receptores Unifying, Bolt y Lightspeed; mouses HID++ 2.0 | `046D:*` | 🧪 |
-| **Razer** | Mouses inalámbricos con el protocolo de 90 bytes | `1532:*` | 🧪 |
-| **SteelSeries** | Aerox 3 / 5 / 9 Wireless, Prime (Mini) Wireless | `1038:1838`, `183A`, `1878`, `187A`, `1852`, `1854`, `185C`, `185E`, `1860`, `1862`, `1858`, `185A`, `1874`, `1876`, `1840`, `1842`, `1848`, `184A` | 🧪 |
-| SteelSeries | Rival 3 Wireless (Gen 1 y 2), Rival 650 Wireless | `1038:1830`, `1872`, `1726`, `172B` | 🧪 |
-| **HyperX** | Pulsefire Haste Wireless (receptor / cable) | `03F0:028E`, `03F0:048E` | 🧪 |
-| HyperX | Pulsefire Haste 2 Wireless | `03F0:0D97`, `03F0:0F98` | 🧪 |
-| **Glorious** | Model O, O-, D y D- Wireless (receptor y cable) | `258A:2022`, `2024`, `2023`, `2025`, `2011`, `2013`, `2012`, `2014` | 🧪 |
-| **Pulsar** | X2 V2 Mini, X2 CrazyLight Mini, X2N CrazyLight, 8K Dongle Gen.2 | `3710:5406`, `3414`, `3510`, `3554:F508`, `F507` | 🧪 |
-| **VXE / ATK** | VXE R1 Pro / Pro Max / SE+, ATK X1 Pro, ATK Fire X 8K | `3554:F58A`, `F58C`, `F58F`, `373B:1272`, `1273`, `1085`, `101A`, `101B` | 🧪 |
-| **LAMZU** | Atlantis V2 (receptor Compx) | `3554:F50D`, `F50F` | 🧪 |
-| LAMZU | Maya X (8K dongle / cable) | `373E:001E`, `001C` | 🧪 |
-| **VGN** | Dragonfly 4K | `3554:F505`, `F506` | 🧪 |
-| **Zaopin** | Z2 4K | `3554:F527`, `F526` | 🧪 |
-| **Teevolution** | Terra Pro | `3554:F523`, `F520` | 🧪 |
-| Otros receptores Compx | Cualquier mouse de `3554` / `373B` / `3710` con la colección `FF02:0002` | `3554:*`, `373B:*`, `3710:*` | 🧪 genérico |
-| **Ninjutso** | Sora V3 | `093A:EB02`, `093A:E010` | 🧪 |
-| **Darmoshark** | N5 y otros con receptor "1K NRF Receiver" | `1915:0723`, `1915:073C` | 🧪 |
-| **Bluetooth** | Magic Mouse y mouses que macOS ya reconoce (`BatteryPercent`) | — | ✅ mecanismo nativo de macOS |
-| Darmoshark (chip Telink `248A:FF**`), Ninjutso Sora V2, WLmouse, G-Wolves, LAMZU Tachi, Endgame Gear, VAXEE… | — | — | 🔜 hay protocolos documentados, faltan pruebas y PIDs confirmados |
+| Brand | Models / receiver | VID:PID | Status | Source |
+|---|---|---|:--:|---|
+| **AJAZZ** | AJ159 Pro with the "AJAZZ 2.4G 8K" receiver ¹ | `3151:402D` | ✅ | ajazz-control-center, BatteryTray |
+| AJAZZ | AJ159 APEX (8K base) and other SONiX "8K" receivers | `3151:5007`, `3151:*` with "8K" | 🧪 | BatteryTray (Rongyuan receivers) |
+| AJAZZ | AJ159 with Compx receiver (wireless / wired) | `248A:5B2F`, `248A:5B2E` | 🧪 | aj159-battery-plasmoid |
+| AJAZZ | AJ159P / AJ159 Pro and AJ179 V2 MAX with XCTECH chip (receiver and wired) | `249A:5C2F`; wired `248A:5C2E`, `248A:5D2E` | 🧪 | Ajazz-AJ159P-Linux, HaloBattery, Wireless-Device-Battery-Monitor (facts only) |
+| AJAZZ | AJ139 V2 MC (receiver / wired) | `A8A5:2255`, `A8A4:2255` | 🧪 | ajazz-aj139-macos |
+| AJAZZ | AJ200 / AJ200P "NL AI" (receivers) | `363C:ED00`, `ED05`, `ED08`, `ED0A`, `ED0C`, `ED1C`, `ED1E`, `ED26`, `FC08`, `FC0A`, `FC0C`, `FC1C`, `FC1E`, `FC26` | 🧪 | OpenMouse mouse-protocol (facts only) |
+| AJAZZ | AJ199 4K, AJ179 V2 (Compx receiver) | `3554:F567`, `F514` | 🧪 | Wireless-Device-Battery-Monitor (facts only) |
+| Rongyuan / ROYUAN | 2.4G receivers of the Rongyuan family (Akko, MonsGeek, Epomaker, Dareu, Attack Shark R3…) ² | 88 PIDs from `3151`, `0C45`, `05AC`… | 🧪 | BatteryTray |
+| **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6, G3 (Xenta receiver; also wired) | `1D57:FA60`, `FA62`, `FA65`; wired `FA55`, `2155` | 🧪 | Attack-Shark-Battery-KDE, attackshark-battery-windows, BatteryTray |
+| Attack Shark | **X8 series**: X8 SE, X8 Plus, X8 Pro (Xenta / 8K receiver; X8 Pro wired) | `1D57:FA60`, `FA62`, `FA65`; wired `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **X8 Ultra / R11 Ultra** (shared Compx 8K receiver / wired) | `3554:FB44`, `3554:FB43` | 🧪 | rescue-whale, HaloBattery |
+| Attack Shark | R5 Ultra, R6, R8, M5 Ultra (Sinowealth) | `373E:0046`, `0047`, `0021`, `0022`, `003A`, `003B`, `0050`, `0051` | 🧪 | HaloBattery, attack-shark-r6-cli (facts only) |
+| **Logitech** | Lightspeed (`C539`, `C53A`, `C53D`, `C53F`, `C541`, `C545`, `C547`, `C54D`), Unifying (`C52B`, `C532`), Nano (`C52F`, `C534`, `C531`…), Bolt (`C548`) and PRO X3 (`C54F`, `C0A9`) receivers: G Pro X Superlight 1/2, G502 X, G305, G703/G903, MX Master 3/3S, MX Anywhere… | `046D:*` | 🧪 | Solaar (facts only), HaloBattery |
+| **Razer** | Viper V2/V3 Pro, DeathAdder V3 Pro/HyperSpeed, Basilisk V3 Pro/X HyperSpeed, Orochi V2, Naga V2 Pro, Cobra Pro, HyperSpeed dongles… (90-byte report) | `1532:*` | 🧪 | openrazer (facts only) |
+| **SteelSeries** | Aerox 3 / 5 / 9 Wireless, Prime (Mini) Wireless | `1038:1838`, `183A`, `1878`, `187A`, `1852`, `1854`, `185C`, `185E`, `1860`, `1862`, `1858`, `185A`, `1874`, `1876`, `1840`, `1842`, `1848`, `184A` | 🧪 | rivalcfg, HaloBattery |
+| SteelSeries | Rival 3 Wireless (Gen 1 and 2), Rival 650 Wireless | `1038:1830`, `1872`, `1726`, `172B` | 🧪 | rivalcfg |
+| **HyperX** | Pulsefire Haste Wireless (receiver / wired) | `03F0:028E`, `03F0:048E` | 🧪 | haste-control |
+| HyperX | Pulsefire Haste 2 Wireless, Haste 2 Mini, Haste 2 Core Wireless, Pulsefire Saga Pro | `03F0:0D97`, `0F98`, `0DA0`, `0AB5`, `06BF` | 🧪 | HaloBattery, ngenuity-linux-cli |
+| HyperX | Pulsefire Dart (receiver) | `0951:16E1` | 🧪 | hyperx_pulsefire_dart_reverse_engineering |
+| **Glorious** | Model O, O-, D and D- Wireless (receiver and wired) | `258A:2022`, `2024`, `2023`, `2025`, `2011`, `2013`, `2012`, `2014` | 🧪 | HaloBattery, mxw |
+| Glorious | Series 2: Model O 2 Wireless, Model O PRO Wireless, Model D 2 PRO | `258A:2033`, `2027`, `2034`, `2036`, `201A` | 🧪 | GloriousBatteryMonitor-Go, Wireless-Device-Battery-Monitor (facts only) |
+| **WLmouse** | Beast X, Beast X Max, Beast X Mini Pro | `36A7:A887`, `A880`, `A881`, `A868` | 🧪 | mouse-battery-tray via HaloBattery |
+| **G-Wolves** | Shared 8K receiver; HTS Plus, Lycan, HTXU, Fenrir Pro/Asym, HTX Mini, WARG, HTM Plus, HSK Pro 2.0 | `33E4:3854` and each model's PIDs | 🧪 | mouse.xyz via HaloBattery |
+| **Endgame Gear** | XM2we | `3367:1961` | 🧪 | xm2we-linux via HaloBattery |
+| **DAREU** | A950 (Compx receiver) | `260D:1074`, `1084` | 🧪 | MousePower via HaloBattery |
+| **Fantech** / Redragon | Helios Go XD5 (wired / receiver), Redragon Invader Pro | `25A7:FA7B`, `FA7C`, `FA7E` | 🧪 | xd5-go-web via HaloBattery |
+| **VAXEE** | XE-S, E1 and other wireless models (VXD receivers) | `3057:*` (page `FF05`) | 🧪 | VAXEE web driver via HaloBattery |
+| **ZOWIE** | EC-CW (receiver / wired), U2, DW series | `04A5:8006`, `8005`, `8008`, `800A` | 🧪 | zowie-battery-tray via HaloBattery |
+| **Finalmouse** | UltralightX (dongle) | `361D:0100` | 🧪 | XPanel via HaloBattery |
+| **Keychron** | M5, Ultra-Link 8K and Link-KM receivers | `3434:D048`, `D028`, `D026` | 🧪 | keychron-battery-dkms via HaloBattery |
+| **Pulsar** | X2 V2 / X2H / Xlite V3, X2 CrazyLight, X2N CrazyLight, TenZ, 8K Dongle Gen.2 / 8K Link (the model behind the receiver is read from the mouse: ~40 XS-1 models) | `3710:5406`, `5501`, `5504`, `3414`, `3415`, `3510`, `3554:F507`, `F508`, `F509` | 🧪 | vxe-mouse-battery, HaloBattery |
+| Pulsar | X2 V3 Mini (SONiX, 8K receiver / wired) | `3710:5403`, `3402` | 🧪 | pulsar-x3-python via HaloBattery |
+| **VXE / ATK** | VXE R1 Pro / Pro Max / SE+, VXE MAD R, ATK X1 Pro / Ultimate, ATK Fire X 8K, A9 Ultimate / SE / Air+, Dragonfly A9 NB Ultra, U2 Ultra | `3554:F58A`, `F58C`, `F58E`, `F58F`, `373B:1272`, `1273`, `1085`, `104D`, `1040`, `103F`, `101A`, `1286`, `101B`, `1278`, `111A`, `11B6`, `11D9`, `10C9`, `1279`, `11F4` | 🧪 | vxe-mouse-battery, HaloBattery, Wireless-Device-Battery-Monitor (facts only) |
+| **LAMZU** | Atlantis V2, Atlantis / Thorn (4K) (Compx receiver) | `3554:F50D`, `F50F`, `F510` | 🧪 | HaloBattery |
+| LAMZU | Maya X (8K dongle / wired) | `373E:001E`, `001C` | 🧪 | HaloBattery |
+| **VGN** | Dragonfly 4K, F1 / F1 SE, F2 Pro Max / Ultra+ / Master, Y2 Ultra / Master / Pro Max, UFO Pro / Ultra | `3554:F505`, `F506`, `F503`, `FB50`, `F50B`, `FB3E`, `FB49`, `FB4A`, `FB4B`, `FB52`, `FB54`, `FB56`, `FB58` | 🧪 | HaloBattery, Wireless-Device-Battery-Monitor (facts only) |
+| VGN | Dragonfly F2 MasterGT / Turbo / Turbo+, 3 Mini SE+, 3 MasterGT, Y2 V2 MasterGT, F1 V2 SE+ | `391D:102D`, `1039`, `1A05`, `1A1A`, `1A2F`, `1A30`, `1A31`, `1A32` | 🧪 | Wireless-Device-Battery-Monitor (facts only) |
+| VGN | Dragonfly 3 Pro (AJ139 protocol) | `391D:1A03` | 🧪 | Wireless-Device-Battery-Monitor (facts only) |
+| **Zaopin** | Z2 4K, Z2 (1K) | `3554:F527`, `F526`, `F524` | 🧪 | HaloBattery |
+| **Teevolution** | Terra Pro | `3554:F523`, `F520` | 🧪 | HaloBattery |
+| **HATOR** | Quasar 3 PRO / Ultra / Ultima / 3WL / 3UL, Pulsar 3 Ultra / PRO | `379A:3328`, `0CEC`, `3319`, `0CF0`, `3308`, `3901`, `3904` | 🧪 | Wireless-Device-Battery-Monitor (facts only) |
+| **Redragon** | M991 / K1NG Max, M916 Pro / M913 (Compx receiver) | `3554:F5D5`, `F55D`, `F55E` | 🧪 | HaloBattery |
+| **Corsair** | Sabre v2 Pro Ultralight / MG (Compx receiver) | `1B1C:2B2A`, `2B34` | 🧪 | HaloBattery, Wireless-Device-Battery-Monitor (facts only) |
+| **Hitscan** | Hyperlight (8K receiver, 2.4 GHz and wired; X and N wired) | `3770:0300`, `0200`, `0100`, `0136`, `0194` | 🧪 | HaloBattery, Wireless-Device-Battery-Monitor (facts only) |
+| Other Compx brands | Scyrox V6 / V8, Cougar Revenger Pro (4K), Kysona M600, Pwnage Symm 3, CHERRY XTRFY, ENDORFY LIV (Plus), HECATE (wired), Dark Project, GravaStar Mercury, Kreo Anzu, Lofree Hypace, Ardor Gaming, Force One, IO Aurora, Red Square Kiro, DELUX, Akko, MpandaMouse, Monka | `3554:F5F7`, `F5F6`, `F5DF`, `F5DE`, `F5DC`, `F57C`, `F57D`, `3662:2012`, `046A:0330`, `3299:00A7`, `3738:00B0`, `35BB:D3FA`, `D3FC`, `D3FD` and other `3554:*` | 🧪 | Wireless-Device-Battery-Monitor (facts only), HaloBattery |
+| Other Compx receivers | Any `3554` / `373B` / `3710` / `391D` / `379A` mouse with the 16–17-byte `FF02:0002` collection (AULA keyboards / `3554:FA09` are excluded) | `3554:*`, `373B:*`, `3710:*`, `391D:*`, `379A:*` | 🧪 generic | vxe-mouse-battery |
+| **Ninjutso** | Sora V3, Ten / Ten Air | `093A:EB02`, `E010`, `EB01`, `E020` | 🧪 | HaloBattery, ninjutso-battery-tray |
+| Ninjutso | Sora V2; **Sprime** PM1 (same protocol) | `1915:AE1C`, `AE11`; `1915:AC1C`, `AD8C`, `AC11`, `AC12`, `AC13` | 🧪 | NinjaForce web app, Sora_tray, Wireless-Device-Battery-Monitor (facts only) |
+| **Darmoshark** | N5, M3 PRO and others with the "1K NRF Receiver" | `1915:0723`, `0725`, `0734`; wired `073C`, `072D` | 🧪 | darmoshark-battery, Wireless-Device-Battery-Monitor (facts only) |
+| **ASUS** | ROG Gladius III (Wireless / Aimpoint / Eva 2), Chakram (X), Harpe Ace Aim Lab, Keris Wireless (Aimpoint / EVA), Spatha X, Pugio II, Strix Impact II Wireless, TUF M4 Wireless, TX Gaming Mouse (Mini) | `0B05:1A72`, `1A70`, `1B0C`, `1B0A`, `197F`, `197D`, `1A1A`, `1A18`, `1A94`, `1A92`, `1A68`, `1A66`, `1979`, `1977`, `19F4`, `1A8D`, `1AF5`, `1AF3`, `1C5A`, `1C57`, `1C56`, `18E5`, `18E3`, `1960`, `195E`, `1A59`, `1A57`, `1908`, `1906`, `1949`, `1947` | 🧪 | G-Helper (facts only) via HaloBattery |
+| **Cooler Master** | MM712, MM731 (shared receiver / wired) | `2516:01B7`, `0169`, `0167` | 🧪 | coolermaster-usb-protocol, MM731-Controller via HaloBattery |
+| **CHERRY** | MX 3.0S Wireless (receiver / wired) | `046A:00EA`, `00E3` | 🧪 | BatteryWatch via HaloBattery |
+| **Machenike** | L7 Arctic / L7 Mix (receiver / wired) | `248A:FF4C`, `FF4E` | 🧪 | official L7 Mix app via HaloBattery |
+| **MSI** | VERSA PRO Wireless, VERSA 300 Elite Wireless, Clutch GM31 Lightweight Wireless | `0DB0:1FC6`, `9E22`, `0D3C`, `0D3B` | 🧪 | HaloBattery |
+| **Bluetooth** | Magic Mouse and mice macOS already recognizes (`BatteryPercent`) | — | ✅ native macOS mechanism | — |
+| Corsair | Dark Core RGB Pro SE, M65 RGB Ultra Wireless, M75 Wireless ("bragi" protocol) | `1B1C:1B7F`, `1BA6`, `1BB5`, `1BDC` | 🔜 | ckb-next / OpenLinkHub via HaloBattery |
+| **MCHOSE** | L7 / M7 / A7 / K7 (inverted bytes), G7 | `5253:*`, `A8A5:2255` | 🔜 | mchose-linux via HaloBattery |
+| **Rapoo** | VT7, VT9 Pro (passive reports) | `24AE:1413`, `4613`, `185A` | 🔜 | RAPOO HUB via HaloBattery |
+| **G-Wolves** (old protocol) | VUK, HT-S2, Fenrir Max, HTS Ultra, HTR, HSK Pro/Plus/Lite, ACE… | `33E4:*` | 🔜 | mouse.xyz via HaloBattery |
+| Darmoshark (Telink chip `248A:FF**`), Darmoshark / Orbital Pathfinder V1 (`1915:0746`, `0747`), LAMZU Tachi (`37B0:000C`), Roccat / Turtle Beach | — | — | 🔜 | documented protocols exist; tests and confirmed PIDs are missing |
+| AJAZZ AJ139P V3 MAX (`A8A5:2266`), HyperX Pulsefire Haste 2 Pro 4K, MSI Clutch GM41 (`0DB0:0D4C`, `0D4B`, passive reports), ASUS ROG OMNI / Harpe II, Mad Catz, Sharkoon, Marvo, Vaxee by PID | — | — | 🔜 | request not confirmed on hardware or no public protocol |
+
+¹ The `3151:402D` receiver is also used by the **AJ179 Pro** and the **Attack Shark R3**. Cheddar tells them apart by the product name: "AJAZZ 2.4G 8K" is shown as AJ159 Pro and "2.4G Wireless Mouse" as Attack Shark R3. The exact model (AJ159 Pro vs AJ179 Pro) can only be read with an ID query the mouse answers while awake; it isn't implemented yet.
+
+² Only the `FFFF:0002` collection of mouse receivers is queried; known keyboard receivers are excluded.
 
 > [!NOTE]
-> Los drivers experimentales vienen activados. Si alguno te da problemas, puedes desactivarlos en **Preferencias → Dispositivos**.
+> Experimental drivers are on by default. If one gives you trouble, you can turn them off in **Preferences → Devices**.
 
-### Ayuda a verificar tu mouse
+### Help verify your mouse
 
-¿Tienes uno de los mouses 🧪? Ejecuta `--print` (ver [Uso por terminal](#uso-por-terminal)) y abre un [issue de dispositivo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md) con el resultado. Si la lectura coincide con la del software oficial, el driver pasa a ✅.
+Do you have one of the 🧪 mice? Run `--print` (see [Command line](#command-line)) and open a [device issue](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml) with the result. If the reading matches the official software, the driver becomes ✅.
 
-## Instalación
+## Platforms
 
-### Requisitos
+| Platform | Status | Download | Notes |
+|---|---|---|---|
+| **macOS 13+** (Apple Silicon and Intel) | ✅ Stable | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | Menu bar, software settings, Measure DPI/polling |
+| **Windows 10/11** (x64 and ARM64) | 🧪 Beta, not tested on hardware | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | System tray, same drivers, Measure DPI/polling, [details](windows/README.md) |
 
-- macOS 13 Ventura o posterior
-- Mac con Apple Silicon o Intel
+## Windows (beta)
 
-### Instalar la app (recomendado)
+Cheddar also has a **Windows** version: a system tray icon with your mice's battery, the **same drivers** as macOS (read-only), low battery alerts, Measure DPI and polling rate with Raw Input, start with Windows, update notices, the same four languages and a command-line mode (`Cheddar.exe --print | more`, `--list`).
 
-1. **Descarga [Cheddar.dmg](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg)**: siempre es la última versión.
-2. Ábrelo y **arrastra Cheddar a la carpeta Aplicaciones**.
-3. **La primera vez**, macOS la bloqueará porque Cheddar no está notarizada por Apple (es un proyecto gratuito, firmado ad-hoc). Para abrirla, elige una de estas opciones:
-   - **Clic derecho** (o Control + clic) en Cheddar, en Aplicaciones → **Abrir** → **Abrir**.
-   - O ve a **Ajustes del Sistema → Privacidad y seguridad** y pulsa **Abrir igualmente** junto al aviso de Cheddar.
-   - O, en la Terminal:
+1. Download [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) and unzip it.
+2. Open `Cheddar.exe`. If **"Windows protected your PC"** (SmartScreen) appears, click **More info → Run anyway**: the app doesn't have a paid Microsoft signature.
+3. Look for the icon next to the clock (or under the **^** arrow).
+
+It's a single self-contained `.exe`: it doesn't install .NET or drivers and doesn't ask for administrator rights.
+
+> ⚠️ **Beta, not tested on hardware:** it builds and passes its tests on GitHub Actions, but it hasn't run with real mice yet. If you have Windows, follow the [tester guide](docs/WINDOWS-BETA-TESTING.md) (10 min) and tell us how it went. The guide also explains how to **capture the protocol** of your mouse's official software with Wireshark + USBPcap so Cheddar can learn to configure it.
+
+More technical information: [windows/README.md](windows/README.md).
+
+## Installation
+
+### Requirements
+
+- macOS 13 Ventura or later
+- Mac with Apple Silicon or Intel
+
+### Install the app (recommended)
+
+1. **Download [Cheddar.dmg](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg)**: it's always the latest version.
+2. Open it and **drag Cheddar to the Applications folder**.
+3. **The first time**, macOS will block it because Cheddar isn't notarized by Apple (it's a free project without a paid Developer ID). To open it, choose one of these options:
+   - **Right-click** (or Control-click) Cheddar in Applications → **Open** → **Open**.
+   - Or go to **System Settings → Privacy & Security** and click **Open Anyway** next to the Cheddar notice.
+   - Or, in Terminal:
 
      ```sh
      xattr -dr com.apple.quarantine /Applications/Cheddar.app
      ```
 
-Después aparece el ícono del mouse en la barra de menú. Para que se abra sola, activa **Preferencias → Abrir al iniciar sesión**.
+The mouse icon then appears in the menu bar. To open it automatically, turn on **Preferences → Open at login**.
 
 > [!TIP]
-> ¿Prefieres un zip? Descarga [Cheddar-macOS.zip](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-macOS.zip), descomprímelo y mueve la app a Aplicaciones. Los pasos para abrirla la primera vez son los mismos.
+> Prefer a zip? Download [Cheddar-macOS.zip](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-macOS.zip), unzip it and move the app to Applications. The first-launch steps are the same.
 
-### Para desarrolladores: compilar desde el código
+### For developers: build from source
 
-Necesitas las Xcode Command Line Tools (`xcode-select --install`). No hace falta Xcode completo.
+You need the Xcode Command Line Tools (`xcode-select --install`). Full Xcode isn't required.
 
 ```sh
 git clone https://github.com/Wachitugo/cheddar.git
 cd cheddar
-make install      # compila, copia a /Applications y la abre
+make install      # builds, copies to /Applications and opens it
 ```
 
-| Comando | Qué hace |
+| Command | What it does |
 |---|---|
-| `make build` | Compila `build/Cheddar.app` (universal) |
-| `make run` | Compila y abre la app |
-| `make test` | Ejecuta las pruebas de los drivers |
-| `make install` / `make uninstall` | Instala en `/Applications` o la quita junto con sus preferencias |
-| `make dmg` | Genera `dist/Cheddar.dmg` (con fondo y acceso directo a Aplicaciones) |
-| `make dist` | Genera `dist/Cheddar-macOS.zip` |
-| `make release` | Genera los dos, con los nombres estables que usan los enlaces de descarga |
-| `make icon` / `make previews` | Regenera el ícono y las imágenes del README |
+| `make build` | Builds `build/Cheddar.app` (universal) |
+| `make run` | Builds and opens the app |
+| `make test` | Runs the driver tests and the localization check |
+| `make install` / `make uninstall` | Installs to `/Applications` or removes it along with its preferences |
+| `make dmg` | Creates `dist/Cheddar.dmg` (with background and Applications shortcut) |
+| `make dist` | Creates `dist/Cheddar-macOS.zip` |
+| `make release` | Creates both, with the stable names the download links use |
+| `make icon` / `make previews` | Regenerates the icon and the README images |
 
-## Uso
+## Usage
 
-Abre la app: aparece un mouse con el porcentaje en la barra de menú. Al hacer clic se despliega un menú con:
+Open the app: a mouse with the percentage appears in the menu bar. Clicking it opens a menu with:
 
-- **Una tarjeta por mouse**, con su nivel, si está cargando y cuándo se leyó. El enlace **Configurar…** abre la ventana de configuración del dispositivo.
-- **Actualizar ahora** (⌘R).
-- **Preferencias…** (⌘,).
-- **Salir** (⌘Q).
+- **One card per mouse**, with its level, whether it's charging and when it was read. The **Configure…** link opens the device's configuration window.
+- **Refresh now** (⌘R).
+- **Measure DPI…** (⌘D).
+- **Preferences…** (⌘,).
+- **Check for Updates…**
+- **Quit Cheddar** (⌘Q).
 
-La batería se lee al abrir la app, al abrir el menú, al despertar la Mac y cada intervalo que elijas.
+The battery is read when the app opens, when you open the menu, when the Mac wakes up and at the interval you choose.
 
-## Preferencias
+## Preferences
 
-| Sección | Opción |
+| Section | Option |
 |---|---|
-| **Dispositivos** | Lista de mouses detectados (marca, VID:PID, driver, estado), mouse que se muestra en la barra (automático = el de menor batería) y drivers experimentales activados o no |
-| **General** | Abrir al iniciar sesión e intervalo de actualización (30 s, 1, 2 o 5 min) |
-| **Barra de menú** | Estilo del ícono (mouse con nivel, símbolo del sistema o solo texto) y mostrar u ocultar el porcentaje |
-| **Batería baja** | Umbral (5–50 %) y notificación. Se usa rojo por debajo del umbral y naranja por debajo del doble |
+| **Devices** | List of detected mice (brand, VID:PID, driver, status), the mouse shown in the menu bar (automatic = the one with the lowest battery) and whether experimental drivers are on |
+| **General** | Open at login, refresh interval (30 s, 1, 2 or 5 min) and [language](#languages) |
+| **Menu bar** | Icon style (mouse with level, system symbol or text only) and show or hide the percentage |
+| **Low battery** | Threshold (5–50 %) and notification. Red is used below the threshold and orange below twice the threshold |
+| **Updates** | Check for updates automatically (on by default), date of the last check and a *Check now* button |
 
-## Medir DPI
+## Languages
 
-¿Tu mouse no tiene software para Mac y no sabes en qué DPI está? Abre **Medir DPI…** desde el menú (⌘D) o desde **Configurar… → Rendimiento**:
+Cheddar is available in **English**, **Español**, **Português (Brasil)** and **简体中文**. By default it follows your system language (falling back to English). To choose another one, go to **Preferences → General → Language** and click **Restart Cheddar**. The Windows beta has the same option in its Preferences.
 
-1. Elige el mouse (o "Todos los mouses") y la distancia: 5, 10 o 15 cm, o 2, 4 o 6 pulgadas.
-2. Pon una regla junto al mouse, pulsa **Empezar** y deslízalo en línea recta esa distancia.
-3. Pulsa **Terminar** (o Enter / Espacio). Cheddar muestra el DPI redondeado a pasos de 50 y el valor exacto.
+The command-line mode (`--print`, `--list`…) is always in English, so the output pasted into issues looks the same for everyone. Want to add or improve a translation? See [CONTRIBUTING.md](CONTRIBUTING.md#translations).
 
-Haz **3 mediciones**: Cheddar muestra el promedio y te avisa si difieren más de un 5 %.
+## Updates
 
-**Cómo funciona.** Cheddar suma las cuentas crudas que envía el sensor (ejes X/Y del report HID) y las divide por las pulgadas recorridas. Estas cuentas no pasan por la aceleración del puntero de macOS, así que el resultado es el DPI real del mouse. La herramienta **solo mide: no cambia el DPI**. Los mouses con *angle snapping* o *motion sync* pueden variar ±3 %.
+Cheddar checks for a new version **when it opens and once a day** (also when the Mac wakes up, if 24 h have passed). When there is one:
 
-**Permiso.** Para leer ese movimiento crudo, macOS pide el permiso **Monitoreo de entrada** (*Ajustes del Sistema → Privacidad y seguridad → Monitoreo de entrada*). Cheddar lo pide solo al usar la herramienta, abre el mouse únicamente mientras mides, no lo "captura" (el puntero se sigue moviendo con normalidad) y no lee el teclado ni guarda nada, salvo el último DPI medido de cada mouse.
+- **🎉 Update available: vX.Y.Z** appears at the top of the menu, and a dot appears on the menu bar icon.
+- Clicking it opens a window with the release notes and the **Download** (gets the `.dmg`), **Later** and **Skip this version** buttons.
+- If notifications are allowed, you get **a single notice** per version.
 
-## Uso por terminal
+To install it, open the downloaded `.dmg` and drag Cheddar to Applications, replacing the previous version. You can also check manually with **Check for Updates…** in the menu.
+
+> 🔒 **Privacy:** this is Cheddar's only internet connection. It only queries `https://api.github.com/repos/Wachitugo/cheddar/releases/latest`, without cookies or identifiers, and never sends data about you or your mouse. You can turn it off in *Preferences → Updates → Check for updates automatically*.
+
+> 👀 Prefer to hear about it on GitHub? Click **Watch → Custom → Releases** on the repository.
+
+## Measure DPI
+
+Your mouse has no software for Mac and you don't know which DPI it's on? Open **Measure DPI…** from the menu (⌘D) or from **Configure… → Performance**:
+
+1. Choose the mouse (or "All mice") and the distance: 5, 10 or 15 cm, or 2, 4 or 6 inches.
+2. Place a ruler next to the mouse, press **Start** and slide it in a straight line for that distance.
+3. Press **Finish** (or Return / Space). Cheddar shows the DPI rounded to steps of 50 and the exact value.
+
+Take **3 measurements**: Cheddar shows the average and warns you if they differ by more than 5 %.
+
+**How it works.** Cheddar adds up the raw counts the sensor sends (the X/Y axes of the HID report) and divides them by the inches travelled. These counts don't go through macOS pointer acceleration, so the result is the mouse's real DPI. The tool **only measures: it doesn't change the DPI**. Mice with *angle snapping* or *motion sync* can vary by ±3 %.
+
+**Permission.** To read that raw movement, macOS requires the **Input Monitoring** permission (*System Settings → Privacy & Security → Input Monitoring*). Cheddar only asks for it when you use the tool, opens the mouse only while measuring, doesn't "capture" it (the pointer keeps moving normally) and never reads the keyboard or stores anything except the last DPI measured for each mouse.
+
+## Command line
 
 ```sh
 APP=/Applications/Cheddar.app/Contents/MacOS/Cheddar
 
-$APP --print   # lee la batería de todos los mouses compatibles
-# [Verificado] AJAZZ AJ159 Pro (AJAZZ, 3151:402D): 100%
+$APP --print   # reads the battery of every supported mouse
+# [Verified] AJAZZ AJ159 Pro (AJAZZ / Attack Shark, 3151:402D): 100%
 
-$APP --list    # lista todas las colecciones HID (para reportar mouses nuevos)
-# VID:PID    Página:Uso  Transporte  Driver                 Producto
-# 3151:402D  FFFF:0002   USB         ajazz-sonix-8k         AJAZZ 2.4G 8K
+$APP --list    # lists every HID collection (to report new mice)
+# VID:PID    Page:Usage  Transport   Driver                 Product · Interface collections
+# 3151:402D  FFFF:0002   USB         ajazz-sonix-8k         AJAZZ 2.4G 8K · Collections: FFFF:0002, …
 
-$APP --measure-dpi 10   # mide el DPI moviendo el mouse 10 cm (Enter para empezar y terminar)
-# DPI ≈ 800 (exacto: 803)
+$APP --list --verbose   # also prints each interface's report descriptor in hex
+
+$APP --measure-dpi 10   # measures DPI by moving the mouse 10 cm (Enter to start and finish)
+# DPI ≈ 800 (exact: 803)
+
+$APP --check-updates   # shows the local version, the latest release and whether there's an update
 ```
 
+The command-line output is always in English (see [Languages](#languages)).
+
 > [!NOTE]
-> `--measure-dpi` necesita que tu app de terminal (Terminal, iTerm…) tenga el permiso *Monitoreo de entrada*.
+> `--measure-dpi` needs your terminal app (Terminal, iTerm…) to have the *Input Monitoring* permission.
 
-## Ajustes por software
+## Software settings
 
-Como la mayoría de los fabricantes no tiene software para Mac, Cheddar incluye **ajustes que funcionan con cualquier mouse** porque se aplican en macOS, sin el protocolo del fabricante. Están en **Preferencias → Mouse** y en la pestaña **Ajustes de Cheddar** de **Configurar…**. Se aplican mientras Cheddar está abierto, y **Restablecer valores del sistema** lo deja todo como estaba.
+Since most manufacturers have no Mac software, Cheddar includes **settings that work with any mouse** because they're applied by macOS, without the manufacturer's protocol. They're in **Preferences → Mouse** and in the **Cheddar settings** tab of **Configure…**. They apply while Cheddar is open, and **Restore system defaults** puts everything back as it was.
 
-| Ajuste | Qué hace | Permiso |
+| Setting | What it does | Permission |
 |---|---|---|
-| 📏 **Medir DPI** | DPI real del sensor con una regla ([detalles](#medir-dpi)) | Monitoreo de entrada |
-| 📈 **Medir polling rate** | Reports por segundo mientras mueves el mouse en círculos durante 3 s (promedio, máximo y frecuencia estándar más cercana) | Monitoreo de entrada |
-| 🎯 **Desactivar aceleración** | Movimiento 1:1, ideal para juegos | — |
-| 🎚️ **Aceleración y sensibilidad** | Curva de aceleración de macOS (0–3) y multiplicador de sensibilidad (×0,25 – ×4) | — |
-| 🖱️ **Botones** | Botón 3 (rueda), 4 y 5 (laterales) → Atrás, Adelante, Mission Control, Mostrar escritorio, Launchpad, Cambiar de app, atajo de teclado personalizado o Desactivar. Por defecto, 4 = Atrás y 5 = Adelante | Accesibilidad |
-| 🔃 **Scroll** | Invertir la dirección **solo en el mouse** (el trackpad no cambia), velocidad (×0,5 – ×5) y scroll lineal de N líneas sin suavizado ni aceleración | Accesibilidad |
+| 📏 **Measure DPI** | The sensor's real DPI with a ruler ([details](#measure-dpi)) | Input Monitoring |
+| 📈 **Measure polling rate** | Reports per second while you move the mouse in circles for 3 s (average, peak and nearest standard rate) | Input Monitoring |
+| 🎯 **Turn off acceleration** | 1:1 movement, great for games | — |
+| 🎚️ **Acceleration and sensitivity** | macOS acceleration curve (0–3) and sensitivity multiplier (×0.25 – ×4) | — |
+| 🖱️ **Buttons** | Button 3 (wheel), 4 and 5 (side) → Back, Forward, Mission Control, Show Desktop, Launchpad, Switch app, a custom keyboard shortcut or Disabled. By default 4 = Back and 5 = Forward | Accessibility |
+| 🔃 **Scroll** | Reverse the direction **on the mouse only** (the trackpad doesn't change), speed (×0.5 – ×5) and linear scrolling of N lines without smoothing or acceleration | Accessibility |
 
-**Por qué cada permiso:**
+**Why each permission:**
 
-- **Monitoreo de entrada:** lo usan las mediciones para leer las cuentas crudas del sensor. Solo se pide al medir y el mouse solo se abre durante la medición.
-- **Accesibilidad:** macOS lo exige para modificar clics y scroll (un `CGEventTap`). Cheddar solo intercepta los botones extra y la rueda, nunca el teclado. Si quitas el permiso, el tap se apaga solo y el mouse vuelve a su comportamiento normal.
-- La aceleración y la sensibilidad no piden permisos: usan `IOHIDServiceClientSetProperty`, la API pública de IOKit con la que macOS aplica su propia preferencia de velocidad del mouse.
+- **Input Monitoring:** used by the measurements to read the sensor's raw counts. It's only requested when measuring, and the mouse is only opened during the measurement.
+- **Accessibility:** macOS requires it to modify clicks and scrolling (a `CGEventTap`). Cheddar only intercepts the extra buttons and the wheel, never the keyboard. If you remove the permission, the tap turns itself off and the mouse goes back to normal.
+- Acceleration and sensitivity don't need permissions: they use `IOHIDServiceClientSetProperty`, the public IOKit API macOS uses to apply its own mouse speed preference.
 
 > [!NOTE]
-> Los botones y el scroll se aplican a **todos los mouses**: macOS no indica de forma fiable qué mouse envió cada clic. El scroll distingue la rueda (eventos discretos) del trackpad y el Magic Mouse (eventos continuos). La sensibilidad cambia la resolución que macOS asume para el mouse; si en tu modelo no tiene efecto, cambia el DPI del mouse.
+> Buttons and scrolling apply to **every mouse**: macOS doesn't reliably report which mouse sent each click. Scrolling tells the wheel (discrete events) apart from the trackpad and Magic Mouse (continuous events). Sensitivity changes the resolution macOS assumes for the mouse; if it has no effect on your model, change the mouse's DPI.
 
-## Configuración del mouse por hardware (en desarrollo)
+## Hardware mouse settings (in development)
 
-Los ajustes que se guardan **en la memoria del mouse** necesitan el protocolo del fabricante:
+Settings stored **in the mouse's memory** need the manufacturer's protocol:
 
-| | Por software (cualquier mouse) | Por hardware (según el modelo) |
+| | Software (any mouse) | Hardware (per model) |
 |---|:--:|:--:|
-| Aceleración y sensibilidad del puntero | ✅ | — |
-| Botones extra y atajos | ✅ (mientras Cheddar está abierto) | 🔜 en la memoria del mouse |
-| Scroll (invertir, velocidad, lineal) | ✅ | — |
-| Medir DPI y polling rate | ✅ | — |
-| DPI por etapas, polling rate | — | 🔜 |
+| Pointer acceleration and sensitivity | ✅ | — |
+| Extra buttons and shortcuts | ✅ (while Cheddar is open) | 🔜 in the mouse's memory |
+| Scrolling (reverse, speed, linear) | ✅ | — |
+| Measure DPI and polling rate | ✅ | — |
+| DPI stages, polling rate | — | 🔜 |
 | LOD, debounce, angle snapping, ripple, motion sync | — | 🔜 |
-| Tiempo de reposo, RGB, perfiles | — | 🔜 |
+| Sleep timer, RGB, profiles | — | 🔜 |
 
 > [!WARNING]
-> **Todavía no hay ningún modelo con configuración de hardware habilitada.** En **Configurar…**, cada ajuste indica *"Requiere el protocolo del fabricante"* y si para ese modelo hay un *protocolo documentado, sin verificar* o ninguno. Al lado de DPI y polling rate se ve el valor medido y un botón **Medir**.
+> **No model has hardware configuration enabled yet.** In **Configure…**, each setting says *"Requires the manufacturer's protocol"* and whether there's a *documented protocol, unverified* for that model or none. Next to DPI and polling rate you see the measured value and a **Measure** button.
 
-¿Por qué? El **AJ159 Pro con receptor `3151:402D` no responde al protocolo de configuración documentado** para otros modelos AJAZZ (solo responde a la consulta de batería). Enviar comandos sin verificar puede dejar el mouse desconfigurado. Para habilitarlo se necesita una **captura del software oficial** haciendo cada cambio. Mira cómo en [Capturar protocolo](CONTRIBUTING.md#capturar-protocolo).
+Why? The **AJ159 Pro with the `3151:402D` receiver doesn't answer the configuration protocol documented** for other AJAZZ models (it only answers the battery query). Sending unverified commands could leave the mouse misconfigured. Enabling it needs a **capture of the official software** making each change. See how in [Capture a protocol](CONTRIBUTING.md#capture-a-protocol).
 
-## Cómo funciona
+## How it works
 
-1. Un `IOHIDManager` enumera los dispositivos HID **sin abrirlos**, por eso no hace falta el permiso de *Monitoreo de entrada*, y avisa cuando se conectan o desconectan.
-2. Cada colección se compara con los drivers registrados (`DriverRegistry`). El primero que la reconoce se encarga de ella, y las colecciones del mismo receptor se agrupan para no duplicar el mouse.
-3. El driver abre **solo** la colección que necesita (normalmente una interfaz *vendor*) y hace una **consulta de estado**: un feature report, un output report con respuesta o la escucha pasiva de los reports que el receptor ya envía.
-4. Las lecturas se hacen en una cola en segundo plano con timeouts cortos, así que un mouse dormido nunca bloquea la app.
+1. An `IOHIDManager` enumerates HID devices **without opening them**, which is why the *Input Monitoring* permission isn't needed, and reports when they're connected or disconnected.
+2. Each collection is matched against the registered drivers (`DriverRegistry`), checking every usage pair of the interface, not only the primary one. The first driver that recognizes it takes over, and collections of the same receiver are grouped so the mouse isn't duplicated.
+3. The driver opens **only** the collection it needs (usually a *vendor* interface) and sends a **status query**: a feature report, an output report with a response, or passive listening to the reports the receiver already sends.
+4. Readings run on a background queue with short timeouts, so a sleeping mouse never blocks the app.
 
-En [docs/PROTOCOL.md](docs/PROTOCOL.md) está el protocolo de cada familia de receptores, con ejemplos de frames reales.
+[docs/PROTOCOL.md](docs/PROTOCOL.md) describes the protocol of each receiver family, with real frame examples.
 
-## Solución de problemas
+## Troubleshooting
 
 <details>
-<summary><b>La barra muestra <code>--</code></b></summary>
+<summary><b>The menu bar shows <code>--</code></b></summary>
 
-- Comprueba que el receptor esté conectado y el mouse encendido. Mueve el mouse para despertarlo y pulsa **Actualizar ahora**.
-- Ejecuta `--list`. Si tu receptor aparece pero sin driver (`-`), tu mouse todavía no es compatible: [repórtalo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md).
-- Si es un driver 🧪, revisa que **Usar drivers experimentales** esté activado.
+- Check that the receiver is connected and the mouse is on. Move the mouse to wake it up and click **Refresh now**.
+- Run `--list`. If your receiver shows up without a driver (`-`), your mouse isn't supported yet: [report it](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml).
+- If it's a 🧪 driver, make sure **Use experimental drivers** is on.
 </details>
 
 <details>
-<summary><b>El número se ve atenuado</b></summary>
+<summary><b>The number looks dimmed</b></summary>
 
-El mouse está en reposo o apagado y la app muestra la última lectura que conoce. Vuelve a la normalidad apenas el mouse responda.
+The mouse is asleep or off and the app shows the last reading it knows. It goes back to normal as soon as the mouse answers.
 </details>
 
 <details>
-<summary><b>macOS dice que la app "no se puede abrir" o "está dañada"</b></summary>
+<summary><b>macOS says the app "can't be opened" or "is damaged"</b></summary>
 
-Es Gatekeeper, porque la app no está notarizada por Apple. Ejecuta `xattr -dr com.apple.quarantine /Applications/Cheddar.app` o ábrela con clic derecho → **Abrir**.
+That's Gatekeeper, because the app isn't notarized by Apple. Run `xattr -dr com.apple.quarantine /Applications/Cheddar.app` or open it with right-click → **Open**.
 </details>
 
 <details>
-<summary><b>"Abrir al iniciar sesión" no funciona</b></summary>
+<summary><b>The "Allow" button does nothing / I lost the permissions after updating</b></summary>
 
-Mueve la app a `/Applications` antes de activarlo. Si la mueves después, desactívalo y vuelve a activarlo. También puedes revisarlo en **Ajustes del Sistema → General → Ítems de inicio**.
+macOS shows a permission prompt **only once**. If you already answered it, or if the app's signature changed (this happens when updating a version signed *ad-hoc*), the button shows nothing. Cheddar then opens **System Settings** and shows you the steps:
+
+1. Go to **System Settings → Privacy & Security → Input Monitoring** (for Measure DPI/polling) or **Accessibility** (for buttons and scrolling).
+2. Turn on **Cheddar** in the list. If it isn't there, click **+** and choose `Cheddar.app` in Applications (the notice's **Show Cheddar in Finder** button puts it right at hand to drag it in).
+3. If it was already on, **remove it with −** and add it again: the old entry belongs to the previous version.
+4. If macOS asks for it, click **Restart Cheddar**.
+
+The notice updates by itself when you come back to the app. Releases signed with the stable certificate keep their permissions when updating (see [CONTRIBUTING](CONTRIBUTING.md#stable-signing-and-permissions)).
 </details>
 
 <details>
-<summary><b>El porcentaje no coincide con el del software oficial</b></summary>
+<summary><b>"Open at login" doesn't work</b></summary>
 
-Algunos receptores informan la carga en pasos (de 10 % o 25 %) o la congelan mientras el mouse está cargando. Si la diferencia es grande, abre un [bug](https://github.com/Wachitugo/cheddar/issues/new?template=bug_report.md) con la salida de `--print`.
+Move the app to `/Applications` before turning it on. If you move it afterwards, turn it off and on again. You can also check it in **System Settings → General → Login Items**.
 </details>
 
-## Estructura del proyecto
+<details>
+<summary><b>The percentage doesn't match the official software</b></summary>
+
+Some receivers report the charge in steps (of 10 % or 25 %) or freeze it while the mouse is charging. If the difference is large, open a [bug](https://github.com/Wachitugo/cheddar/issues/new?template=bug_report.yml) with the output of `--print`.
+</details>
+
+## Project structure
 
 ```
 cheddar/
 ├── Sources/Cheddar/
-│   ├── App.swift                  # punto de entrada y modo terminal (--print, --list)
-│   ├── AppDelegate.swift          # ítem de la barra, menú, timer y ventanas
+│   ├── App.swift                  # entry point and command-line mode (--print, --list)
+│   ├── AppDelegate.swift          # menu bar item, menu, timer and windows
 │   ├── Core/
-│   │   ├── DeviceManager.swift    # detección en caliente y lecturas en segundo plano
+│   │   ├── DeviceManager.swift    # hot-plug detection and background readings
+│   │   ├── Localization.swift     # L() helper and language selection
 │   │   ├── Models.swift           # HIDDeviceInfo, DetectedMouse, BatteryReading…
-│   │   ├── Settings.swift         # preferencias (UserDefaults)
-│   │   └── Notifier.swift         # avisos de batería baja
+│   │   ├── Settings.swift         # preferences (UserDefaults)
+│   │   └── Notifier.swift         # low battery notifications
 │   ├── Drivers/
-│   │   ├── BatteryDriver.swift    # protocolo + registro de drivers
-│   │   ├── ConfigurableDriver.swift # arquitectura para configurar mouses (DPI, polling…)
-│   │   ├── HIDChannel.swift       # E/S HID síncrona con timeouts
-│   │   ├── AjazzSonix8KDriver.swift  AjazzCompxDriver.swift  AjazzXctechDriver.swift
+│   │   ├── BatteryDriver.swift    # protocol + driver registry
+│   │   ├── ConfigurableDriver.swift # architecture to configure mice (DPI, polling…)
+│   │   ├── HIDChannel.swift       # synchronous HID I/O with timeouts
+│   │   ├── RongyuanDriver.swift   AjazzCompxDriver.swift  AjazzXctechDriver.swift
 │   │   ├── AttackSharkDriver.swift   LogitechHIDPPDriver.swift  RazerDriver.swift
 │   │   └── GenericHIDBatteryDriver.swift
-│   └── UI/                        # ícono de la barra, tarjetas, preferencias y configuración
-├── Tests/DriverTests.swift        # pruebas de parsers y timeouts (make test)
-├── Resources/                     # Info.plist y AppIcon.icns
-├── scripts/                       # build, test, ícono y previews
-└── docs/                          # PROTOCOL.md, ADDING_A_DRIVER.md e imágenes
+│   └── UI/                        # menu bar icon, cards, preferences and configuration
+├── Tests/                         # parser, timeout and HID descriptor tests (make test)
+├── Resources/                     # Info.plist, AppIcon.icns and <lang>.lproj translations
+├── scripts/                       # build, signing, tests, localization and link checks, icons, previews, release notes
+├── windows/                       # Windows beta (.NET 8): Core, tray app, CLI, tests and .resx translations
+└── docs/                          # PROTOCOL.md, ADDING_A_DRIVER, WINDOWS-BETA-TESTING, release notes and images
 ```
 
 ## Roadmap
 
-- [x] Lectura de batería multimarca con detección en caliente
-- [x] Aviso de batería baja, preferencias e inicio de sesión
-- [x] Arquitectura de configuración (`ConfigurableDriver`, ventana por dispositivo)
-- [ ] Verificar en hardware los drivers 🧪 (Attack Shark, Logitech, Razer y otras variantes de AJAZZ)
-- [ ] Estado de carga en el receptor AJAZZ 2.4G 8K (el byte candidato está identificado, pero falta confirmarlo)
-- [ ] Más marcas: SteelSeries, HyperX, Glorious, Pulsar, Lamzu, VXE… ([busca contribuciones](CONTRIBUTING.md))
-- [ ] Historial y gráfico de descarga
-- [ ] Firma y notarización con Apple Developer ID
-- [ ] **Configuración del mouse** (DPI, polling rate, botones, RGB, LOD…). Está **deshabilitada a propósito**: escribir comandos sin verificar puede dejar el mouse desconfigurado. Cada capacidad se habilitará por modelo solo cuando su protocolo esté capturado del driver oficial y probado en hardware real.
+- [x] Multi-brand battery reading with hot-plug detection
+- [x] Low battery alerts, preferences and login item
+- [x] Configuration architecture (`ConfigurableDriver`, per-device window)
+- [x] Update notices
+- [x] Windows version (beta): system tray, same drivers, Measure DPI/polling
+- [x] App and documentation in English, Español, Português and 简体中文
+- [ ] Verify the 🧪 drivers on hardware (Attack Shark, Logitech, Razer and other AJAZZ variants)
+- [ ] Charging state on the AJAZZ 2.4G 8K receiver (the candidate byte is identified but not confirmed)
+- [ ] More brands: Corsair, MCHOSE, Rapoo, G-Wolves (old protocol)… ([contributions welcome](CONTRIBUTING.md))
+- [ ] Verify the Windows beta on real hardware ([tester guide](docs/WINDOWS-BETA-TESTING.md))
+- [ ] Battery history and discharge chart
+- [ ] Signing and notarization with an Apple Developer ID
+- [ ] **Mouse configuration** (DPI, polling rate, buttons, RGB, LOD…). It's **disabled on purpose**: writing unverified commands could leave the mouse misconfigured. Each capability will be enabled per model only once its protocol has been captured from the official driver and tested on real hardware.
 
-## Contribuir
+## Contributing
 
-¡Las contribuciones son bienvenidas, sobre todo los **drivers nuevos** y las **verificaciones** de los experimentales!
+Contributions are welcome, especially **new drivers**, **verifications** of the experimental ones and **translations**!
 
-- Lee la [guía de contribución](CONTRIBUTING.md) y el [Código de conducta](CODE_OF_CONDUCT.md).
-- Para agregar una marca, sigue [docs/ADDING_A_DRIVER.md](docs/ADDING_A_DRIVER.md).
-- Para reportar un problema de seguridad, consulta [SECURITY.md](SECURITY.md).
+- Read the [contributing guide](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- To add a brand, follow [docs/ADDING_A_DRIVER.md](docs/ADDING_A_DRIVER.md).
+- To report a security issue, see [SECURITY.md](SECURITY.md).
 
-## Créditos
+## Credits
 
-Cheddar **reimplementa** protocolos que otros proyectos documentaron públicamente. **No se copió código** de ninguno de ellos, solo se usaron sus descripciones de los formatos de mensajes:
+Cheddar **reimplements** protocols that other projects documented publicly. **No code was copied** from any of them; only their descriptions of the message formats were used:
 
-| Proyecto | Licencia | Aporte |
+| Project | License | Contribution |
 |---|---|---|
-| [Aiacos/ajazz-control-center](https://github.com/Aiacos/ajazz-control-center) | GPL-3.0 | Consulta `0xF7` de los receptores AJAZZ "2.4G 8K" |
-| [Rafael-Ibarra-Beltran/aj159-battery-plasmoid](https://github.com/Rafael-Ibarra-Beltran/aj159-battery-plasmoid) | MIT | Feature report `0x0C` de los receptores AJAZZ Compx |
-| [Khabarovsk6000/Ajazz-AJ159P-Linux](https://github.com/Khabarovsk6000/Ajazz-AJ159P-Linux) | MIT | Query `0x10` y frames `C0` del receptor XCTECH |
-| [Attack-Shark-Battery-KDE](https://gitlab.com/kxinha/Attack-Shark-Battery-KDE) y [daeoxide/attackshark-battery-windows](https://github.com/daeoxide/attackshark-battery-windows) | MIT | Frames pasivos `03 MM 40 ST NN` de Attack Shark |
-| [Solaar](https://github.com/pwr-Solaar/Solaar) | GPL-2.0 | Referencia de las features de batería de Logitech HID++ 2.0 |
-| [openrazer](https://github.com/openrazer/openrazer) | GPL-2.0 (driver) | Formato de los reports de 90 bytes de Razer |
-| [flozz/rivalcfg](https://github.com/flozz/rivalcfg) | WTFPL | Comandos de batería `0x92`/`0xD2` y `AA 01` de SteelSeries y sus PIDs |
-| [3F3Feng/trafficmonitor-mousemonitor](https://github.com/3F3Feng/trafficmonitor-mousemonitor) | MIT | Colección `0xFFC0` y decodificación del nivel en SteelSeries |
-| [okms/haste-control](https://github.com/okms/haste-control) | MIT | Protocolo del HyperX Pulsefire Haste Wireless (heartbeat `0x51`), verificado en macOS |
-| [HeyOkay/HaloBattery](https://github.com/HeyOkay/HaloBattery) | MIT | Notas de protocolo y confirmaciones en hardware: HyperX Haste 2, Glorious, LAMZU, Pulsar/VXE/ATK/VGN/Zaopin/Teevolution, Ninjutso Sora V3, Darmoshark, SteelSeries |
-| [sizzlins/vxe-mouse-battery](https://github.com/sizzlins/vxe-mouse-battery) | MIT | Paquete Compx de 16 bytes (report `0x08`) y su checksum, verificado en VXE R1 PRO |
-| [Ryu-CZ/hid-glorious-battery](https://github.com/Ryu-CZ/hid-glorious-battery) y [korkje/mxw](https://github.com/korkje/mxw) | GPL-2.0 / — | Consulta `00 00 02 02 00 83` de Glorious (Sinowealth) |
-| [ayasaki-exs/darmoshark-battery](https://github.com/ayasaki-exs/darmoshark-battery) | GPL-2.0 | Consulta de energía y formatos de respuesta de Darmoshark (Nordic) |
+| [Aiacos/ajazz-control-center](https://github.com/Aiacos/ajazz-control-center) | GPL-3.0 | `0xF7` query of the AJAZZ "2.4G 8K" receivers |
+| [Rafael-Ibarra-Beltran/aj159-battery-plasmoid](https://github.com/Rafael-Ibarra-Beltran/aj159-battery-plasmoid) | MIT | `0x0C` feature report of the AJAZZ Compx receivers |
+| [Khabarovsk6000/Ajazz-AJ159P-Linux](https://github.com/Khabarovsk6000/Ajazz-AJ159P-Linux) | MIT | `0x10` query and `C0` frames of the XCTECH receiver |
+| [Attack-Shark-Battery-KDE](https://gitlab.com/kxinha/Attack-Shark-Battery-KDE) and [daeoxide/attackshark-battery-windows](https://github.com/daeoxide/attackshark-battery-windows) | MIT | Attack Shark `03 MM 40 ST NN` passive frames |
+| [Solaar](https://github.com/pwr-Solaar/Solaar) | GPL-2.0 | Reference (facts only) for the HID++ 2.0 battery features, HID++ 1.0 registers and Logitech receiver PIDs |
+| [openrazer](https://github.com/openrazer/openrazer) | GPL-2.0 (driver) | Format (facts only) of Razer's 90-byte reports, PIDs and transaction IDs |
+| [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) | MIT | List of Rongyuan receivers and the meaning of the `0xF7` query bytes |
+| [krisgfx9/Wireless-Device-Battery-Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) | GPL-3.0 (facts only) | Model ID query of the Rongyuan receivers (AJ159 / AJ179) |
+| [vamyane/MousePower](https://github.com/vamyane/MousePower) | MIT | DAREU variant (feature `0x08` → input `0x09`) |
+| [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) | MIT | Xenta model table (X8 SE `02`, X8 Plus `06`, X8 Pro `08`…), wired PIDs and the `FF00:0001` collection of the `FA65` receiver |
+| [MoFeng2223/BrimDeck](https://github.com/MoFeng2223/BrimDeck) | Apache-2.0 | `1D57:FA62` receiver and Attack Shark model table |
+| [LaRataRene/rescue-whale](https://github.com/LaRataRene/rescue-whale) | MIT | Compx protocol of the Attack Shark X8 Ultra (`3554:FB43`/`FB44`) |
+| [ferloom](https://github.com/ferloom/Wireless-Device-Battery-Monitor) and [krisgfx9](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) Wireless-Device-Battery-Monitor | GPL-3.0 (facts only) | Real X8 Pro and X8 SE frames used in the tests |
+| [flozz/rivalcfg](https://github.com/flozz/rivalcfg) | WTFPL | SteelSeries `0x92`/`0xD2` and `AA 01` battery commands and their PIDs |
+| [3F3Feng/trafficmonitor-mousemonitor](https://github.com/3F3Feng/trafficmonitor-mousemonitor) | MIT | `0xFFC0` collection and level decoding on SteelSeries |
+| [okms/haste-control](https://github.com/okms/haste-control) | MIT | HyperX Pulsefire Haste Wireless protocol (`0x51` heartbeat), verified on macOS |
+| [werquess/ajazz-aj139-macos](https://github.com/werquess/ajazz-aj139-macos) | MIT | AJAZZ AJ139 V2 MC protocol (`PROTOCOL.md`, `0x30` command) |
+| [OpenMouse-Project/mouse-protocol](https://github.com/OpenMouse-Project/mouse-protocol) | AGPL-3.0 (facts only) | `0B 13` read of the AJAZZ AJ200 / AJ200P receivers |
+| [ferloom/Wireless-Device-Battery-Monitor](https://github.com/ferloom/Wireless-Device-Battery-Monitor) | GPL-3.0 (facts only) | PIDs and names of Compx receivers (VGN, ATK, HATOR, Scyrox…), Darmoshark M3 PRO, Ninjutso Ten / Sora V2, AJ179 V2 MAX (checksum and link), Hitscan, HyperX |
+| [mohammed-just/attack-shark-r6-cli](https://github.com/mohammed-just/attack-shark-r6-cli) | GPL-2.0 (facts only) | Sinowealth query of the Attack Shark R6 / R8 / R5 / M5 Ultra |
+| [santeri3700/hyperx_pulsefire_dart_reverse_engineering](https://github.com/santeri3700/hyperx_pulsefire_dart_reverse_engineering) | CC0-1.0 | HyperX Pulsefire Dart battery query |
+| [seerge/g-helper](https://github.com/seerge/g-helper) | GPL-3.0 (facts only) | `12 07` command of ASUS ROG / TUF mice |
+| [HeyOkay/HaloBattery](https://github.com/HeyOkay/HaloBattery) | MIT | Protocol notes and hardware confirmations: HyperX Haste 2, Glorious, LAMZU, Pulsar/VXE/ATK/VGN/Zaopin/Teevolution, Ninjutso Sora V3, Darmoshark, SteelSeries, WLmouse, G-Wolves, Endgame Gear, DAREU, Fantech, VAXEE, ZOWIE, Finalmouse, Keychron, Logitech receivers, Pulsar model table (customer id 87), Pulsar X2 V3, Attack Shark R5/R6/R8/M5 Ultra, ASUS, Cooler Master, CHERRY, Machenike and MSI (each provider cites its original source) |
+| [sizzlins/vxe-mouse-battery](https://github.com/sizzlins/vxe-mouse-battery) | MIT | 16-byte Compx packet (report `0x08`) and its checksum, verified on the VXE R1 PRO |
+| [Ryu-CZ/hid-glorious-battery](https://github.com/Ryu-CZ/hid-glorious-battery) and [korkje/mxw](https://github.com/korkje/mxw) | GPL-2.0 / — | Glorious (Sinowealth) `00 00 02 02 00 83` query |
+| [ayasaki-exs/darmoshark-battery](https://github.com/ayasaki-exs/darmoshark-battery) | GPL-2.0 | Darmoshark (Nordic) power query and response formats |
 
 > [!IMPORTANT]
-> Este proyecto **no está afiliado ni respaldado** por AJAZZ, Attack Shark, Logitech, Razer, SteelSeries, HyperX, Glorious, Pulsar, LAMZU, VXE, ATK, VGN, Zaopin, Teevolution, Ninjutso, Darmoshark ni Apple. Las marcas mencionadas pertenecen a sus respectivos dueños.
+> This project is **not affiliated with or endorsed** by AJAZZ, Attack Shark, Logitech, Razer, SteelSeries, HyperX, Glorious, Pulsar, LAMZU, VXE, ATK, VGN, Zaopin, Teevolution, Ninjutso, Darmoshark, WLmouse, G-Wolves, Endgame Gear, DAREU, Fantech, Redragon, VAXEE, BenQ ZOWIE, Finalmouse, Keychron, Corsair, MCHOSE, Rapoo or Apple. All trademarks belong to their respective owners.
 
-## 💖 Apoya el proyecto
+## 💖 Support the project
 
-Cheddar es **gratis y open source**, y lo seguirá siendo. Nació porque quería ver la batería de mi mouse en la Mac y no existía nada parecido. Si a ti también te sirve, estas son formas de apoyar (casi todas sin dinero):
+Cheddar is **free and open source**, and it will stay that way. It was born because I wanted to see my mouse's battery on the Mac and nothing like it existed. If it's useful to you too, here are ways to support it (most of them free):
 
-- ⭐ **Dale una estrella al repo**: ayuda a que otras personas con Mac lo encuentren.
-- 🖱️ **Reporta tu mouse** con `--list` aunque todavía no sea compatible. Cada reporte acerca un driver nuevo.
-- 🧪 **Prueba un driver experimental** y cuéntanos si la lectura coincide con la oficial.
-- 🛠️ **Contribuye un driver** o una mejora ([cómo empezar](CONTRIBUTING.md)).
-- 📣 **Compártelo** en tu comunidad de mouses o de Mac.
+- ⭐ **Star the repo**: it helps other Mac users find it.
+- 🖱️ **Report your mouse** with `--list`, even if it isn't supported yet. Every report brings a new driver closer.
+- 🧪 **Try an experimental driver** and tell us whether the reading matches the official one.
+- 🌍 **Improve a translation** or add a new language.
+- 🛠️ **Contribute a driver** or an improvement ([how to start](CONTRIBUTING.md)).
+- 📣 **Share it** in your mouse or Mac community.
 
-Y si quieres apoyarlo con un café, ¡muchas gracias! Ayuda a comprar mouses de otras marcas para probarlos y agregar soporte:
+And if you'd like to buy me a coffee, thank you very much! It helps buy mice from other brands to test them and add support:
 
 <p align="center">
-  <a href="https://ko-fi.com/wachitugo"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Invítame un café en Ko-fi"></a>
+  <a href="https://ko-fi.com/wachitugo"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Buy me a coffee on Ko-fi"></a>
 </p>
 
-## Licencia
+## License
 
 [MIT](LICENSE) © 2026 Wachitugo

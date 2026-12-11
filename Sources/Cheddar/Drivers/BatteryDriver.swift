@@ -34,9 +34,11 @@ extension BatteryDriver {
 /// Lista de drivers en orden de prioridad (el primero que coincide gana).
 enum DriverRegistry {
     static let all: [any BatteryDriver] = [
-        AjazzSonix8KDriver(),
+        RongyuanDriver.verified,
         AjazzCompxDriver(),
         AjazzXctechDriver(),
+        AjazzAJ139Driver(),
+        AjazzAJ200Driver(),
         AttackSharkDriver(),
         LogitechHIDPPDriver(),
         RazerDriver(),
@@ -44,13 +46,39 @@ enum DriverRegistry {
         HyperXDriver(),
         SinowealthDriver.glorious,
         SinowealthDriver.lamzuMayaX,
+        SinowealthDriver.wlmouse,
+        SinowealthDriver.gwolves,
+        SinowealthDriver.attackSharkUltra,
+        SinowealthDriver.hitscan,
+        VaxeeDriver(),
+        ZowieDriver(),
+        FinalmouseDriver(),
+        KeychronDriver(),
         NinjutsoDriver(),
+        NinjutsoSoraV2Driver(),
+        PulsarSonixDriver(),
+        AsusRogDriver(),
+        CoolerMasterDriver(),
+        CherryDriver(),
+        MachenikeDriver(),
+        MSIDriver(),
         DarmosharkDriver(),
-    ] + CompxDriver.all.map { $0 as any BatteryDriver } + [
+        RongyuanDriver.others,
+    ] + Report08Driver.all.map { $0 as any BatteryDriver }
+      + CompxDriver.all.map { $0 as any BatteryDriver } + [
         GenericHIDBatteryDriver(),
     ]
 
     static func driver(for info: HIDDeviceInfo, includeExperimental: Bool) -> (any BatteryDriver)? {
-        all.first { (includeExperimental || $0.status == .verified) && $0.matches(info) }
+        match(info, includeExperimental: includeExperimental)?.driver
+    }
+
+    /// El primer driver que coincide con la colección y su posición en el registro (prioridad).
+    static func match(_ info: HIDDeviceInfo, includeExperimental: Bool) -> (driver: any BatteryDriver, rank: Int)? {
+        for (rank, driver) in all.enumerated()
+        where (includeExperimental || driver.status == .verified) && driver.matches(info) {
+            return (driver, rank)
+        }
+        return nil
     }
 }

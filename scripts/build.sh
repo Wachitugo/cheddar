@@ -27,6 +27,10 @@ lipo -create "${BINS[@]}" -output "$APP/Contents/MacOS/Cheddar"
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 [[ -f Resources/AppIcon.icns ]] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# Traducciones (en, es, pt-BR, zh-Hans).
+for lproj in Resources/*.lproj(N); do
+  cp -R "$lproj" "$APP/Contents/Resources/"
+done
 
-codesign --force --sign - --timestamp=none "$APP"
+./scripts/sign.sh "$APP"
 echo "✓ $APP"
