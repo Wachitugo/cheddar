@@ -2,7 +2,7 @@ name: Windows (beta)
 
 on:
   push:
-    branches: [main, "release/**", "fix/windows-widget"]
+    branches: [main, "release/**"]
     tags: ["v*"]
     paths-ignore: ["Sources/**", "Tests/**", "Resources/**"]
   pull_request:

@@ -181,7 +181,7 @@ Cheddar 也有 **Windows** 版本：带独立窗口的应用，系统托盘图�
 
 **一直可见:** 电量会显示在任务栏的 Cheddar 按钮上(彩色进度条 + 数字角标)以及托盘图标中。如果 Windows 把图标藏在 **^** 后面,Cheddar 会教你如何固定它。还有一个绘制在任务栏上的实验性小组件(偏好设置 → 任务栏)。
 
-<p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="Windows 任务栏上的电量:Cheddar 按钮上的角标和实验性小组件"></p>
+<p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="通知区域旁的实验性电量小组件，大小与任务栏时钟相同"></p>
 
 1. 下载安装程序：[`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe)（x64）或 [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe)（ARM 版 Windows）。
 2. 打开它。如果出现 **“Windows 已保护你的电脑”**（SmartScreen），点击 **更多信息 → 仍要运行**：Cheddar 暂时还没有付费的微软签名。
