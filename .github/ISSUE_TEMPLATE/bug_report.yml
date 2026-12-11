@@ -1,0 +1,75 @@
+name: 🐞 Bug report / Reportar un error
+description: Something doesn't work as expected · Algo no funciona como debería
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: What you expected and what you got instead · Qué esperabas y qué pasó en su lugar
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Pasos para reproducirlo
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Brand & model / Marca y modelo
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection / Conexión
+      multiple: true
+      options:
+        - 2.4 GHz receiver / Receptor 2.4 GHz
+        - Bluetooth
+        - Cable / Cable
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system / Sistema
+      options:
+        - macOS
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version / Versión del sistema
+      placeholder: macOS 15.2 / Windows 11 24H2
+  - type: input
+    id: version
+    attributes:
+      label: Cheddar version / Versión de Cheddar
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: textarea
+    id: print
+    attributes:
+      label: Output of `--print` / Salida de `--print`
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: list
+    attributes:
+      label: Output of `--list` (optional) / Salida de `--list` (opcional)
+      render: shell
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or extra info / Capturas o información extra
