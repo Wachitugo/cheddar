@@ -95,4 +95,62 @@
   <data name="Automatic (lowest battery)" xml:space="preserve"><value>自动（电量最低的）</value></data>
   <data name="Last checked: {0}" xml:space="preserve"><value>上次检查：{0}</value></data>
   <data name="Not checked yet" xml:space="preserve"><value>尚未检查</value></data>
+  <data name="About" xml:space="preserve"><value>关于</value></data>
+  <data name="Angle snapping" xml:space="preserve"><value>直线修正</value></data>
+  <data name="Battery of your mice. Cheddar reads it every {0}." xml:space="preserve"><value>你的鼠标电量。Cheddar 每 {0} 读取一次。</value></data>
+  <data name="Bugs, ideas and mice to add." xml:space="preserve"><value>问题、建议以及想添加的鼠标。</value></data>
+  <data name="Changes are saved automatically." xml:space="preserve"><value>更改会自动保存。</value></data>
+  <data name="Cheddar is still running" xml:space="preserve"><value>Cheddar 仍在运行</value></data>
+  <data name="Connect a supported mouse to see its settings." xml:space="preserve"><value>连接受支持的鼠标即可查看其设置。</value></data>
+  <data name="Connect your mouse or its receiver and press Refresh. Cheddar only lists mice whose battery protocol it knows, and it only reads: it never changes the mouse." xml:space="preserve"><value>连接鼠标或其接收器，然后点击“刷新”。Cheddar 只列出已知电量协议的鼠标，而且只读取：从不更改鼠标。</value></data>
+  <data name="Custom buttons" xml:space="preserve"><value>自定义按键</value></data>
+  <data name="DPI levels" xml:space="preserve"><value>DPI 档位</value></data>
+  <data name="Debounce" xml:space="preserve"><value>按键去抖</value></data>
+  <data name="Exit" xml:space="preserve"><value>退出</value></data>
+  <data name="Exit Cheddar" xml:space="preserve"><value>退出 Cheddar</value></data>
+  <data name="Experimental: the driver comes from third-party documentation and hasn't been verified on this hardware yet." xml:space="preserve"><value>实验性：驱动来自第三方文档，尚未在此硬件上验证。</value></data>
+  <data name="Help enable it" xml:space="preserve"><value>帮助启用</value></data>
+  <data name="If you hide it, open Cheddar from the Start menu to see this window." xml:space="preserve"><value>隐藏后，可从开始菜单打开 Cheddar 来查看此窗口。</value></data>
+  <data name="It keeps watching your mouse's battery from the tray. You can change this in Preferences." xml:space="preserve"><value>它会继续在托盘中监测鼠标电量。你可以在偏好设置中更改。</value></data>
+  <data name="It starts in the tray, without opening this window." xml:space="preserve"><value>启动时只在托盘中运行，不打开此窗口。</value></data>
+  <data name="Keep running in the tray" xml:space="preserve"><value>继续在托盘中运行</value></data>
+  <data name="Language" xml:space="preserve"><value>语言</value></data>
+  <data name="Lift-off distance (LOD)" xml:space="preserve"><value>静默高度（LOD）</value></data>
+  <data name="MIT License · © 2026 Wachitugo and contributors" xml:space="preserve"><value>MIT 许可证 · © 2026 Wachitugo 及贡献者</value></data>
+  <data name="Measure" xml:space="preserve"><value>测量</value></data>
+  <data name="Measure what your mouse is really doing. They only measure: they don't change anything on the mouse." xml:space="preserve"><value>测量鼠标的真实表现。这些工具只做测量，不会更改鼠标的任何设置。</value></data>
+  <data name="Motion sync" xml:space="preserve"><value>Motion Sync</value></data>
+  <data name="Mouse configuration" xml:space="preserve"><value>鼠标配置</value></data>
+  <data name="Mouse settings (hardware)" xml:space="preserve"><value>鼠标设置（硬件）</value></data>
+  <data name="Move the mouse in circles for 3 seconds to estimate how many reports per second it sends (125, 500, 1000 Hz…)." xml:space="preserve"><value>画圈移动鼠标 3 秒，估算它每秒发送多少次报告（125、500、1000 Hz…）。</value></data>
+  <data name="No protocol for this model" xml:space="preserve"><value>此型号暂无协议</value></data>
+  <data name="Open" xml:space="preserve"><value>打开</value></data>
+  <data name="Open Cheddar" xml:space="preserve"><value>打开 Cheddar</value></data>
+  <data name="Polling rate" xml:space="preserve"><value>回报率</value></data>
+  <data name="Profiles" xml:space="preserve"><value>配置文件</value></data>
+  <data name="RGB lighting" xml:space="preserve"><value>RGB 灯光</value></data>
+  <data name="Report a problem" xml:space="preserve"><value>报告问题</value></data>
+  <data name="Requires the manufacturer's protocol" xml:space="preserve"><value>需要厂商协议</value></data>
+  <data name="Ripple control" xml:space="preserve"><value>波纹控制</value></data>
+  <data name="See what's new" xml:space="preserve"><value>查看新内容</value></data>
+  <data name="Show the startup animation" xml:space="preserve"><value>显示启动动画</value></data>
+  <data name="Show the tray icon" xml:space="preserve"><value>显示托盘图标</value></data>
+  <data name="Sleep timer" xml:space="preserve"><value>休眠时间</value></data>
+  <data name="Slide the mouse a known distance next to a ruler. Useful to check the real DPI of each level." xml:space="preserve"><value>沿着尺子把鼠标滑动一段已知距离，用来检查每个档位的真实 DPI。</value></data>
+  <data name="Source code, releases and documentation." xml:space="preserve"><value>源代码、发布版本和文档。</value></data>
+  <data name="Start Cheddar when Windows starts" xml:space="preserve"><value>开机时启动 Cheddar</value></data>
+  <data name="These settings are stored in the mouse's memory and need the manufacturer's protocol. Cheddar never sends write commands that haven't been verified on real hardware, so your mouse can't be misconfigured." xml:space="preserve"><value>这些设置保存在鼠标内存中，需要厂商的协议。Cheddar 不会发送未在真实硬件上验证过的写入命令，以免把鼠标配置弄乱。</value></data>
+  <data name="Tools" xml:space="preserve"><value>工具</value></data>
+  <data name="Version {0} (beta) · {1} · {2}" xml:space="preserve"><value>版本 {0}（测试版）· {1} · {2}</value></data>
+  <data name="View license" xml:space="preserve"><value>查看许可证</value></data>
+  <data name="Waiting for the first reading…" xml:space="preserve"><value>正在等待首次读取…</value></data>
+  <data name="When closing the window" xml:space="preserve"><value>关闭窗口时</value></data>
+  <data name="Window and tray icon" xml:space="preserve"><value>窗口和托盘图标</value></data>
+  <data name="You have v{0}." xml:space="preserve"><value>你当前的版本是 v{0}。</value></data>
+  <data name="Your gaming mouse's battery, always in sight. Free and open source." xml:space="preserve"><value>游戏鼠标电量，一目了然。免费且开源。</value></data>
+  <data name="Your mouse doesn't appear? Tell us which one it is" xml:space="preserve"><value>找不到你的鼠标？告诉我们型号</value></data>
+  <data name="Your mouse's battery, always in sight" xml:space="preserve"><value>鼠标电量，一目了然</value></data>
+  <data name="for Windows · beta" xml:space="preserve"><value>Windows 版 · 测试版</value></data>
+  <data name="installed" xml:space="preserve"><value>已安装</value></data>
+  <data name="portable" xml:space="preserve"><value>便携版</value></data>
 </root>

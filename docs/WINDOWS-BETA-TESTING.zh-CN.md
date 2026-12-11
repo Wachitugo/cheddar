@@ -6,18 +6,19 @@
 
 Cheddar **只读取**电量：不会更改鼠标或系统的任何设置，不需要管理员权限，删除文件夹即可卸载。
 
-## 1. 下载
+## 1. 下载与安装
 
-- 如果已有发布版本：[`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip)（如果你的电脑是 ARM/骁龙，请下载 `Cheddar-Windows-arm64.zip`）。
-- 如果还没有，请你测试的人会直接把 zip 发给你。
+- **安装程序（推荐）：** [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe)；如果你的电脑是 ARM/骁龙，请下载 [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe)。
+- **便携版：** [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip)（[ARM64](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip)）。请解压到普通文件夹（不要直接在压缩包里运行）。
 
-把 zip 解压到一个普通文件夹中（不要直接在 zip 里运行）。
+安装程序只为当前用户安装，不需要管理员权限，可以在 **设置 → 应用 → 已安装的应用** 中卸载。
 
 ## 2. 打开应用
 
-1. 双击 `Cheddar.exe`。
-2. 如果出现 **“Windows 已保护你的电脑”**：点击 **更多信息** → **仍要运行**。出现这个提示是因为该应用没有付费的微软签名。
-3. 在时钟旁边找到鼠标图标（如果没有，请展开通知区域的 **^** 箭头）。
+1. 打开 `Cheddar-Setup.exe`（或压缩包里的 `Cheddar.exe`）。
+2. 如果出现 **“Windows 已保护你的电脑”**，点击 **更多信息** → **仍要运行**。出现这个提示是因为应用没有付费的微软签名。
+3. 在安装程序中选择语言，一直点击 **下一步** 直到 **完成**：Cheddar 会自动打开。以后可以从**开始菜单**打开它。
+4. 在时钟旁边找到鼠标图标（如果没有，请打开托盘里的 **^** 箭头）。
 
 ## 3. 测试项目
 
@@ -35,7 +36,7 @@ Cheddar **只读取**电量：不会更改鼠标或系统的任何设置，不�
 
 ## 4. 提交结果
 
-1. 在 Cheddar 文件夹的空白处点击右键 → **在终端中打开**（或在文件资源管理器的地址栏输入 `powershell` 并按 Enter）。
+1. 在 Cheddar 文件夹（使用安装程序时：在文件资源管理器地址栏粘贴 `%LOCALAPPDATA%\Programs\Cheddar`）的空白处点击右键 → **在终端中打开**（或在文件资源管理器的地址栏输入 `powershell` 并按 Enter）。
 2. 运行以下命令并复制完整输出（输出特意保持英文，以便所有报告格式一致）：
 
    ```powershell

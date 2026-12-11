@@ -20,9 +20,9 @@
 ### 下载
 
 <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg"><img src="https://img.shields.io/badge/下载_macOS_版-.dmg-FFB020?style=for-the-badge&logo=apple&logoColor=white" alt="下载 macOS 版（.dmg）"></a>
-<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip"><img src="https://img.shields.io/badge/下载_Windows_版_(测试版)-.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 版（测试版）"></a>
+<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe"><img src="https://img.shields.io/badge/下载_Windows_版_(测试版)-安装程序_.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 版（测试版）— 安装程序"></a>
 
-<sub>macOS 13 或更高版本（Apple 芯片和 Intel）· Windows 10/11 <b>测试版</b>（x64；<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip">ARM64</a>）· <a href="#安装">安装方法</a> · <a href="https://github.com/Wachitugo/cheddar/releases">所有版本</a></sub>
+<sub>macOS 13 或更高版本（Apple 芯片和 Intel）· Windows 10/11 <b>测试版</b>（x64 安装程序 · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe">ARM64 安装程序</a> · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip">便携版 .zip</a>）· <a href="#安装">安装方法</a> · <a href="https://github.com/Wachitugo/cheddar/releases">所有版本</a></sub>
 
 <img src="docs/images/menu-preview.png" width="420" alt="显示多个鼠标的 Cheddar 菜单">
 
@@ -42,6 +42,7 @@
 - [Windows（测试版）](#windows测试版)
 - [安装](#安装)
 - [使用](#使用)
+- [启动动画](#启动动画)
 - [偏好设置](#偏好设置)
 - [语言](#语言)
 - [更新](#更新)
@@ -53,6 +54,7 @@
 - [常见问题](#常见问题)
 - [路线图](#路线图)
 - [参与贡献](#参与贡献)
+- [社区测试者](#社区测试者)
 - [致谢](#致谢)
 - [💖 支持本项目](#-支持本项目)
 - [许可证](#许可证)
@@ -96,7 +98,8 @@
 | AJAZZ | AJ199 4K, AJ179 V2（Compx 接收器） | `3554:F567`, `F514` | 🧪 | Wireless-Device-Battery-Monitor（仅事实） |
 | Rongyuan / ROYUAN | Rongyuan 家族 2.4G 接收器 (Akko, MonsGeek, Epomaker, Dareu, Attack Shark R3…) ² | 88 个 PID，来自 `3151`, `0C45`, `05AC`… | 🧪 | BatteryTray |
 | **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6, G3（Xenta 接收器；也支持有线） | `1D57:FA60`, `FA62`, `FA65`；有线 `FA55`, `2155` | 🧪 | Attack-Shark-Battery-KDE, attackshark-battery-windows, BatteryTray |
-| Attack Shark | **X8 系列**： X8 SE, X8 Plus, X8 Pro（Xenta / 8K 接收器；X8 Pro 有线） | `1D57:FA60`, `FA62`, `FA65`；有线 `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **X8 系列**： X8 SE, X8 Pro（Xenta / 8K 接收器；X8 Pro 有线） | `1D57:FA60`, `FA62`, `FA65`；有线 `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **X8 Plus**（Xenta 接收器，型号代码 `06`） | `1D57:FA60` | ✅ | 由 [@FCollante](https://github.com/FCollante) 验证（[#1](https://github.com/Wachitugo/cheddar/issues/1)） |
 | Attack Shark | **X8 Ultra / R11 Ultra**（共用 Compx 8K 接收器 / 有线） | `3554:FB44`, `3554:FB43` | 🧪 | rescue-whale, HaloBattery |
 | Attack Shark | R5 Ultra, R6, R8, M5 Ultra (Sinowealth) | `373E:0046`, `0047`, `0021`, `0022`, `003A`, `003B`, `0050`, `0051` | 🧪 | HaloBattery, attack-shark-r6-cli（仅事实） |
 | **Logitech** | Lightspeed 接收器 (`C539`, `C53A`, `C53D`, `C53F`, `C541`, `C545`, `C547`, `C54D`), Unifying (`C52B`, `C532`), Nano (`C52F`, `C534`, `C531`…), Bolt (`C548`) 和 PRO X3 (`C54F`, `C0A9`)： G Pro X Superlight 1/2, G502 X, G305, G703/G903, MX Master 3/3S, MX Anywhere… | `046D:*` | 🧪 | Solaar（仅事实）, HaloBattery |
@@ -165,17 +168,24 @@
 | 平台 | 状态 | 下载 | 说明 |
 |---|---|---|---|
 | **macOS 13+**（Apple 芯片和 Intel） | ✅ 稳定版 | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | 菜单栏、软件设置、测量 DPI/回报率 |
-| **Windows 10/11**（x64 和 ARM64） | 🧪 测试版，未经硬件测试 | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | 系统托盘、相同驱动、测量 DPI/回报率，[详情](windows/README.md) |
+| **Windows 10/11**（x64 和 ARM64） | 🧪 测试版，未经硬件测试 | [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe)（安装程序）· [便携版 `.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | 系统托盘、相同驱动、测量 DPI/回报率，[详情](windows/README.md) |
 
 ## Windows（测试版）
 
-Cheddar 也有 **Windows** 版本：系统托盘图标显示鼠标电量，与 macOS 使用**相同的驱动**（只读），提供低电量提醒、基于 Raw Input 的 DPI 和回报率测量、开机自启、更新提醒、同样的四种语言，以及命令行模式（`Cheddar.exe --print | more`、`--list`）。
+Cheddar 也有 **Windows** 版本：带独立窗口的应用，系统托盘图标显示鼠标电量，与 macOS 使用**相同的驱动**（只读），提供低电量提醒、基于 Raw Input 的 DPI 和回报率测量、开机自启、更新提醒、同样的四种语言，以及命令行模式（`Cheddar.exe --print | more`、`--list`）。
 
-1. 下载 [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) 并解压。
-2. 打开 `Cheddar.exe`。如果出现 **“Windows 已保护你的电脑”**（SmartScreen），点击 **更多信息 → 仍要运行**：该应用没有付费的微软签名。
-3. 在时钟旁边（或 **^** 箭头里）找到图标。
+<p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar Windows 版：“设备”页面，每个鼠标一张卡片"></p>
 
-它是单个独立的 `.exe`：不安装 .NET 或驱动，也不需要管理员权限。
+窗口左侧是导航栏：**设备**（每个鼠标一张卡片，显示电量、低电量时变红的电量条、充电状态和最近读取时间）、**工具**（测量 DPI 和回报率）、**鼠标配置**（硬件设置以及如何帮助启用）、**偏好设置**和**关于**。它跟随 Windows 的浅色/深色主题，并记住窗口大小和位置。关闭窗口后 Cheddar 会留在托盘中（点击图标即可重新打开），也可以设置为直接退出；随 Windows 启动时只在托盘中运行。
+
+1. 下载安装程序：[`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe)（x64）或 [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe)（ARM 版 Windows）。
+2. 打开它。如果出现 **“Windows 已保护你的电脑”**（SmartScreen），点击 **更多信息 → 仍要运行**：Cheddar 暂时还没有付费的微软签名。
+3. 按照安装向导操作（English、Español、Português 或简体中文）。它**只为当前用户安装，不需要管理员权限**，安装位置为 `%LOCALAPPDATA%\Programs\Cheddar`，会把 Cheddar 添加到**开始菜单**，并可按需创建桌面快捷方式和**开机自启**。
+4. 安装完成后 Cheddar 会打开主窗口。以后可从**开始菜单**打开；它的图标也会留在时钟旁边（或 **^** 箭头里）。
+
+更新时运行新的安装程序即可：它会关闭 Cheddar 并替换旧版本，保留你的偏好设置。卸载：**设置 → 应用 → 已安装的应用 → Cheddar → 卸载**。
+
+**便携版：** 如果不想安装，可以下载 [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip)（[ARM64](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip)），解压后打开 `Cheddar.exe`。它是单个独立的 `.exe`：不安装 .NET 或驱动。
 
 > ⚠️ **测试版，未经硬件测试：** 它能在 GitHub Actions 上编译并通过测试，但还没有在真实鼠标上运行过。如果你有 Windows 电脑，请按照[测试指南](docs/WINDOWS-BETA-TESTING.zh-CN.md)（10 分钟）操作，并告诉我们结果。指南还介绍了如何用 Wireshark + USBPcap **抓取**鼠标官方软件的**协议**，让 Cheddar 学会配置它。
 
@@ -239,6 +249,12 @@ make install      # 编译、复制到 /Applications 并打开
 - **退出 Cheddar**（⌘Q）。
 
 应用会在启动时、打开菜单时、Mac 唤醒时以及按你设定的间隔读取电量。
+
+## 启动动画
+
+<p align="center"><img src="docs/images/splash.gif" alt="Cheddar 启动动画" width="320"></p>
+
+打开 Cheddar 时（macOS 和 Windows），图标会在首次电量读取完成期间（1–2 秒）被奶酪填满。点击或按 <kbd>Esc</kbd> 可跳过；随系统启动时不会显示；遵循**减弱动态效果**设置；也可以在**偏好设置 → 通用**中关闭。
 
 ## 偏好设置
 
@@ -391,6 +407,15 @@ macOS 对每项权限**只弹出一次**请求。如果你之前已经回应过�
 3. 如果已经打开，**用 − 移除**后重新添加：旧条目属于之前的版本。
 4. 如果 macOS 要求，点击 **重新启动 Cheddar**。
 
+如果关闭再打开开关仍然无效（从 1.0 或 1.1 更新后很常见），请在**终端**中重置权限后再试：
+
+```sh
+tccutil reset ListenEvent io.github.wachitugo.cheddar     # 输入监控
+tccutil reset Accessibility io.github.wachitugo.cheddar   # 辅助功能
+```
+
+然后重新打开 Cheddar 并点击 **允许**：macOS 的授权请求会再次出现。
+
 回到应用时提示会自动更新。使用稳定签名发布的版本在更新后会保留权限（见 [CONTRIBUTING](CONTRIBUTING.zh-CN.md#稳定签名与权限)）。
 </details>
 
@@ -429,6 +454,16 @@ macOS 对每项权限**只弹出一次**请求。如果你之前已经回应过�
 - 请阅读[贡献指南](CONTRIBUTING.zh-CN.md)和[行为准则](CODE_OF_CONDUCT.md)。
 - 要添加新品牌，请参阅 [docs/ADDING_A_DRIVER.zh-CN.md](docs/ADDING_A_DRIVER.zh-CN.md)。
 - 要报告安全问题，请参阅 [SECURITY.md](SECURITY.md)。
+
+## 社区测试者
+
+感谢在自己的硬件上测试 Cheddar、把 🧪 驱动变成 ✅ 的朋友：
+
+| 测试者 | 设备 | 平台 | 报告 |
+|---|---|---|---|
+| [@FCollante](https://github.com/FCollante) | Attack Shark X8 Plus（Xenta 接收器 `1D57:FA60`） | macOS | [#1](https://github.com/Wachitugo/cheddar/issues/1) |
+
+你有 🧪 鼠标吗？欢迎帮忙验证，你的名字也会出现在这里。
 
 ## 致谢
 

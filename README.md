@@ -20,9 +20,9 @@ Multi-brand, native and no manufacturer drivers.
 ### Download
 
 <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg"><img src="https://img.shields.io/badge/Download_for_macOS-.dmg-FFB020?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS (.dmg)"></a>
-<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip"><img src="https://img.shields.io/badge/Download_for_Windows_(beta)-.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows (beta)"></a>
+<a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows_(beta)-installer_.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows (beta) — installer"></a>
 
-<sub>macOS 13 or later (Apple Silicon and Intel) · Windows 10/11 <b>beta</b> (x64; <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip">ARM64</a>) · <a href="#installation">How to install</a> · <a href="https://github.com/Wachitugo/cheddar/releases">All releases</a></sub>
+<sub>macOS 13 or later (Apple Silicon and Intel) · Windows 10/11 <b>beta</b> (installer for x64 · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe">ARM64 installer</a> · <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip">portable .zip</a>) · <a href="#installation">How to install</a> · <a href="https://github.com/Wachitugo/cheddar/releases">All releases</a></sub>
 
 <img src="docs/images/menu-preview.png" width="420" alt="Cheddar menu with several mice">
 
@@ -42,6 +42,7 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 - [Windows (beta)](#windows-beta)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Launch animation](#launch-animation)
 - [Preferences](#preferences)
 - [Languages](#languages)
 - [Updates](#updates)
@@ -54,6 +55,7 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 - [Project structure](#project-structure)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
+- [Community testers](#community-testers)
 - [Credits](#credits)
 - [💖 Support the project](#-support-the-project)
 - [License](#license)
@@ -97,7 +99,8 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 | AJAZZ | AJ199 4K, AJ179 V2 (Compx receiver) | `3554:F567`, `F514` | 🧪 | Wireless-Device-Battery-Monitor (facts only) |
 | Rongyuan / ROYUAN | 2.4G receivers of the Rongyuan family (Akko, MonsGeek, Epomaker, Dareu, Attack Shark R3…) ² | 88 PIDs from `3151`, `0C45`, `05AC`… | 🧪 | BatteryTray |
 | **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6, G3 (Xenta receiver; also wired) | `1D57:FA60`, `FA62`, `FA65`; wired `FA55`, `2155` | 🧪 | Attack-Shark-Battery-KDE, attackshark-battery-windows, BatteryTray |
-| Attack Shark | **X8 series**: X8 SE, X8 Plus, X8 Pro (Xenta / 8K receiver; X8 Pro wired) | `1D57:FA60`, `FA62`, `FA65`; wired `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **X8 series**: X8 SE, X8 Pro (Xenta / 8K receiver; X8 Pro wired) | `1D57:FA60`, `FA62`, `FA65`; wired `1D57:2126` | 🧪 | BatteryTray, BrimDeck, Wireless-Device-Battery-Monitor (frames) |
+| Attack Shark | **X8 Plus** (Xenta receiver, model code `06`) | `1D57:FA60` | ✅ | verified by [@FCollante](https://github.com/FCollante) ([#1](https://github.com/Wachitugo/cheddar/issues/1)) |
 | Attack Shark | **X8 Ultra / R11 Ultra** (shared Compx 8K receiver / wired) | `3554:FB44`, `3554:FB43` | 🧪 | rescue-whale, HaloBattery |
 | Attack Shark | R5 Ultra, R6, R8, M5 Ultra (Sinowealth) | `373E:0046`, `0047`, `0021`, `0022`, `003A`, `003B`, `0050`, `0051` | 🧪 | HaloBattery, attack-shark-r6-cli (facts only) |
 | **Logitech** | Lightspeed (`C539`, `C53A`, `C53D`, `C53F`, `C541`, `C545`, `C547`, `C54D`), Unifying (`C52B`, `C532`), Nano (`C52F`, `C534`, `C531`…), Bolt (`C548`) and PRO X3 (`C54F`, `C0A9`) receivers: G Pro X Superlight 1/2, G502 X, G305, G703/G903, MX Master 3/3S, MX Anywhere… | `046D:*` | 🧪 | Solaar (facts only), HaloBattery |
@@ -166,17 +169,24 @@ Do you have one of the 🧪 mice? Run `--print` (see [Command line](#command-lin
 | Platform | Status | Download | Notes |
 |---|---|---|---|
 | **macOS 13+** (Apple Silicon and Intel) | ✅ Stable | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | Menu bar, software settings, Measure DPI/polling |
-| **Windows 10/11** (x64 and ARM64) | 🧪 Beta, not tested on hardware | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | System tray, same drivers, Measure DPI/polling, [details](windows/README.md) |
+| **Windows 10/11** (x64 and ARM64) | 🧪 Beta, not tested on hardware | [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (installer) · [portable `.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | System tray, same drivers, Measure DPI/polling, [details](windows/README.md) |
 
 ## Windows (beta)
 
-Cheddar also has a **Windows** version: a system tray icon with your mice's battery, the **same drivers** as macOS (read-only), low battery alerts, Measure DPI and polling rate with Raw Input, start with Windows, update notices, the same four languages and a command-line mode (`Cheddar.exe --print | more`, `--list`).
+Cheddar also has a **Windows** version: an app with its own window and a system tray icon with your mice's battery, the **same drivers** as macOS (read-only), low battery alerts, Measure DPI and polling rate with Raw Input, start with Windows, update notices, the same four languages and a command-line mode (`Cheddar.exe --print | more`, `--list`).
 
-1. Download [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) and unzip it.
-2. Open `Cheddar.exe`. If **"Windows protected your PC"** (SmartScreen) appears, click **More info → Run anyway**: the app doesn't have a paid Microsoft signature.
-3. Look for the icon next to the clock (or under the **^** arrow).
+<p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar for Windows: the Devices section with one card per mouse"></p>
 
-It's a single self-contained `.exe`: it doesn't install .NET or drivers and doesn't ask for administrator rights.
+The window has a sidebar with **Devices** (one card per mouse with its battery, a level bar that turns red when it's low, charging state and last reading), **Tools** (Measure DPI and polling rate), **Mouse configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme and remembers its size and position. Closing it keeps Cheddar in the tray (click the icon to reopen it) or exits, as you prefer; when Cheddar starts with Windows it stays in the tray.
+
+1. Download the installer: [`Cheddar-Setup.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup.exe) (x64) or [`Cheddar-Setup-arm64.exe`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Setup-arm64.exe) (Windows on ARM).
+2. Open it. If **"Windows protected your PC"** (SmartScreen) appears, click **More info → Run anyway**: Cheddar doesn't have a paid Microsoft signature yet.
+3. Follow the wizard (English, Español, Português or 简体中文). It installs **only for your user, without administrator rights**, in `%LOCALAPPDATA%\Programs\Cheddar`, adds Cheddar to the **Start menu** and, if you want, a desktop shortcut and **start with Windows**.
+4. Cheddar opens its window when the installer finishes. Later, open it from the **Start menu**; its icon also stays next to the clock (or under the **^** arrow).
+
+To update, run the new installer: it closes Cheddar and replaces it, keeping your preferences. To uninstall: **Settings → Apps → Installed apps → Cheddar → Uninstall**.
+
+**Portable version:** if you prefer not to install anything, download [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) ([ARM64](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip)), unzip it and open `Cheddar.exe`. It's a single self-contained `.exe`: it doesn't install .NET or drivers.
 
 > ⚠️ **Beta, not tested on hardware:** it builds and passes its tests on GitHub Actions, but it hasn't run with real mice yet. If you have Windows, follow the [tester guide](docs/WINDOWS-BETA-TESTING.md) (10 min) and tell us how it went. The guide also explains how to **capture the protocol** of your mouse's official software with Wireshark + USBPcap so Cheddar can learn to configure it.
 
@@ -240,6 +250,12 @@ Open the app: a mouse with the percentage appears in the menu bar. Clicking it o
 - **Quit Cheddar** (⌘Q).
 
 The battery is read when the app opens, when you open the menu, when the Mac wakes up and at the interval you choose.
+
+## Launch animation
+
+<p align="center"><img src="docs/images/splash.gif" alt="Cheddar launch animation" width="320"></p>
+
+When you open Cheddar (macOS and Windows), the icon fills with cheese while the first battery reading finishes (1–2 s). A click or <kbd>Esc</kbd> skips it, it isn't shown when Cheddar starts with the system, it respects **Reduce motion**, and you can turn it off in **Preferences → General**.
 
 ## Preferences
 
@@ -392,6 +408,15 @@ macOS shows a permission prompt **only once**. If you already answered it, or if
 3. If it was already on, **remove it with −** and add it again: the old entry belongs to the previous version.
 4. If macOS asks for it, click **Restart Cheddar**.
 
+If turning it off and on doesn't help (common after updating from 1.0 or 1.1), reset the permission from **Terminal** and try again:
+
+```sh
+tccutil reset ListenEvent io.github.wachitugo.cheddar     # Input Monitoring
+tccutil reset Accessibility io.github.wachitugo.cheddar   # Accessibility
+```
+
+Then reopen Cheddar and click **Allow**: the macOS prompt appears again.
+
 The notice updates by itself when you come back to the app. Releases signed with the stable certificate keep their permissions when updating (see [CONTRIBUTING](CONTRIBUTING.md#stable-signing-and-permissions)).
 </details>
 
@@ -458,6 +483,16 @@ Contributions are welcome, especially **new drivers**, **verifications** of the 
 - Read the [contributing guide](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
 - To add a brand, follow [docs/ADDING_A_DRIVER.md](docs/ADDING_A_DRIVER.md).
 - To report a security issue, see [SECURITY.md](SECURITY.md).
+
+## Community testers
+
+Thanks to the people who tested Cheddar on their own hardware and turned a 🧪 driver into ✅:
+
+| Tester | Device | Platform | Report |
+|---|---|---|---|
+| [@FCollante](https://github.com/FCollante) | Attack Shark X8 Plus (Xenta receiver `1D57:FA60`) | macOS | [#1](https://github.com/Wachitugo/cheddar/issues/1) |
+
+Have a 🧪 mouse? [Help verify it](#help-verify-your-mouse) and your name goes here.
 
 ## Credits
 

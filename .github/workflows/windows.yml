@@ -32,12 +32,20 @@ jobs:
           foreach ($rid in @("win-x64", "win-arm64")) {
             $out = "dist/$rid"
             dotnet publish windows/Cheddar.Windows/Cheddar.Windows.csproj -c Release -r $rid -o $out
-            Copy-Item windows/LEEME.txt $out/
-            Get-ChildItem $out -Exclude Cheddar.exe, LEEME.txt | Remove-Item -Recurse -Force
+            Get-ChildItem $out -Exclude Cheddar.exe | Remove-Item -Recurse -Force
             Get-ChildItem $out | Format-Table Name, @{n="MB"; e={[math]::Round($_.Length / 1MB, 1)}}
           }
           Compress-Archive -Path dist/win-x64/* -DestinationPath dist/Cheddar-Windows.zip -Force
           Compress-Archive -Path dist/win-arm64/* -DestinationPath dist/Cheddar-Windows-arm64.zip -Force
+          # The portable zips contain only Cheddar.exe (usage notes live in the README and release notes).
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          foreach ($zip in @("dist/Cheddar-Windows.zip", "dist/Cheddar-Windows-arm64.zip")) {
+            $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip).Path)
+            $entries = $archive.Entries | ForEach-Object { $_.FullName }
+            $archive.Dispose()
+            Write-Host "$zip -> $($entries -join ', ')"
+            if (($entries -join ',') -ne "Cheddar.exe") { throw "$zip debe contener solo Cheddar.exe" }
+          }
           Get-ChildItem dist -File | Format-Table Name, Length, @{n="MiB"; e={[math]::Round($_.Length / 1MB, 1)}}
 
       - name: Probar el exe publicado (x64)
@@ -49,18 +57,165 @@ jobs:
             if ($arg -ne "--print" -and $p.ExitCode -ne 0) { throw "Cheddar.exe $arg falló" }
           }
           if (-not (Select-String -Path smoke.txt, smoke-err.txt -Pattern "mouse" -Quiet)) { throw "--print no escribió nada" }
-          # La app de bandeja debe arrancar y seguir abierta (detecta ensamblados faltantes).
-          $tray = Start-Process $exe -PassThru
-          Start-Sleep -Seconds 10
-          if ($tray.HasExited) { throw "La app de bandeja se cerró con código $($tray.ExitCode)" }
-          Stop-Process -Id $tray.Id -Force
-          Write-Host "La app de bandeja arrancó bien."
+
+      - name: Probar la ventana principal, el splash, --background y la instancia única
+        # Windows PowerShell 5.1 (.NET Framework): System.Drawing para las capturas sin dependencias extra.
+        shell: powershell
+        run: |
+          $exe = (Resolve-Path "dist/win-x64/Cheddar.exe").Path
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+          using System; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices;
+          public static class Win {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT r, int s);
+            public static void Shot(Rectangle r, string path) {
+              using (var b = new Bitmap(r.Width, r.Height)) { using (var g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, Point.Empty, r.Size); b.Save(path, ImageFormat.Png); }
+            }
+            public static void ShotWindow(IntPtr h, string path) {
+              RECT r; if (DwmGetWindowAttribute(h, 9, out r, 16) != 0) GetWindowRect(h, out r);
+              Shot(new Rectangle(r.L, r.T, r.R - r.L, r.B - r.T), path);
+            }
+          }
+          "@
+          function Wait-Title($proc, $seconds) {
+            for ($i = 0; $i -lt $seconds * 4; $i++) { $proc.Refresh(); if ($proc.MainWindowTitle -eq "Cheddar") { return $true }; Start-Sleep -Milliseconds 250 }
+            return $false
+          }
+          New-Item -ItemType Directory -Force screenshots/splash | Out-Null
+          Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" AppsUseLightTheme 1 -Type DWord -ErrorAction SilentlyContinue
+
+          # 1. --background (start with Windows): tray only, no window, keeps running.
+          $bg = Start-Process $exe -ArgumentList "--background" -PassThru
+          Start-Sleep -Seconds 6
+          $bg.Refresh()
+          if ($bg.HasExited) { throw "--background se cerró con código $($bg.ExitCode)" }
+          if ($bg.MainWindowTitle) { throw "--background mostró una ventana: '$($bg.MainWindowTitle)'" }
+          Write-Host "--background: sin ventana y sigue abierto. OK"
+          # 2. A second launch brings up the running instance's window and exits.
+          $second = Start-Process $exe -PassThru
+          if (-not $second.WaitForExit(10000)) { throw "La segunda instancia no terminó" }
+          if (-not (Wait-Title $bg 10)) { throw "La segunda instancia no mostró la ventana de la primera" }
+          Write-Host "Instancia única: la segunda abrió la ventana de la primera. OK"
+          # 3. Closing the window keeps Cheddar in the tray.
+          $bg.CloseMainWindow() | Out-Null
+          Start-Sleep -Seconds 2
+          $bg.Refresh()
+          if ($bg.HasExited) { throw "Cerrar la ventana cerró Cheddar (debería quedar en la bandeja)" }
+          if ($bg.MainWindowTitle -eq "Cheddar") { throw "La ventana no se ocultó al cerrarla" }
+          Write-Host "Cerrar la ventana: sigue en la bandeja. OK"
+          Stop-Process -Id $bg.Id -Force
+          Start-Sleep -Seconds 1
+
+          # 4. Normal launch: splash (frames captured) and then the main window titled "Cheddar".
+          $env:CHEDDAR_DEMO = "1"
+          $app = Start-Process $exe -PassThru
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $box = New-Object System.Drawing.Rectangle ([int]($screen.Width / 2 - 220)), ([int]($screen.Height / 2 - 160)), 440, 320
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $n = 0
+          while ($sw.ElapsedMilliseconds -lt 2600) { [Win]::Shot($box, ("screenshots/splash/frame-{0:D3}.png" -f $n)); $n++; Start-Sleep -Milliseconds 60 }
+          Write-Host "Splash: $n cuadros capturados"
+          if (-not (Wait-Title $app 10)) { throw "No apareció la ventana principal 'Cheddar' (MainWindowTitle='$($app.MainWindowTitle)')" }
+          Write-Host "Ventana principal visible: '$($app.MainWindowTitle)'. OK"
+          Start-Sleep -Seconds 2
+          $app.Refresh()
+          [Win]::SetForegroundWindow($app.MainWindowHandle) | Out-Null
+          Start-Sleep -Milliseconds 500
+          [Win]::ShotWindow($app.MainWindowHandle, "screenshots/windows-main.png")
+          [Win]::Shot($screen, "screenshots/desktop.png")
+          Stop-Process -Id $app.Id -Force
+
+          # 5. The other sections (to check their layout).
+          foreach ($section in @("Tools", "Configuration", "Preferences", "About")) {
+            $env:CHEDDAR_DEMO_SECTION = $section
+            $p = Start-Process $exe -PassThru
+            if (Wait-Title $p 10) {
+              Start-Sleep -Seconds 2; $p.Refresh()
+              [Win]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 400
+              [Win]::ShotWindow($p.MainWindowHandle, "screenshots/section-$section.png")
+            }
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Milliseconds 500
+          }
+          Remove-Item Env:CHEDDAR_DEMO_SECTION
+
+          # 6. Dark theme screenshot.
+          Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" AppsUseLightTheme 0 -Type DWord -ErrorAction SilentlyContinue
+          $env:CHEDDAR_DEMO = "1"
+          $dark = Start-Process $exe -PassThru
+          if (Wait-Title $dark 10) {
+            Start-Sleep -Seconds 2; $dark.Refresh()
+            [Win]::SetForegroundWindow($dark.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 500
+            [Win]::ShotWindow($dark.MainWindowHandle, "screenshots/windows-main-dark.png")
+          }
+          Stop-Process -Id $dark.Id -Force -ErrorAction SilentlyContinue
+          Remove-Item Env:CHEDDAR_DEMO
+          Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" AppsUseLightTheme 1 -Type DWord -ErrorAction SilentlyContinue
+
+      - name: Subir capturas (ventana principal y cuadros del splash)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cheddar-Windows-screenshots
+          path: screenshots/
+          if-no-files-found: ignore
+
+      - name: Instalar Inno Setup (6.5 o posterior, incluye chino simplificado)
+        run: |
+          choco upgrade innosetup -y --no-progress
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "No se encontró ISCC.exe" }
+          (Get-Item $iscc).VersionInfo | Format-List ProductVersion
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Crear instaladores (Cheddar-Setup.exe y Cheddar-Setup-arm64.exe)
+        run: |
+          [xml]$props = Get-Content windows/Directory.Build.props
+          $version = $props.Project.PropertyGroup.Version
+          foreach ($arch in @("x64", "arm64")) {
+            & $env:ISCC /Qp "/DMyAppVersion=$version" "/DMyArch=$arch" windows/installer/Cheddar.iss
+            if ($LASTEXITCODE -ne 0) { throw "ISCC falló para $arch" }
+          }
+          Get-ChildItem dist -File | Format-Table Name, Length, @{n="MiB"; e={[math]::Round($_.Length / 1MB, 1)}}
+          foreach ($f in @("dist/Cheddar-Setup.exe", "dist/Cheddar-Setup-arm64.exe")) {
+            if ((Get-Item $f).Length -gt 45MB) { throw "$f supera 45 MB" }
+          }
+
+      - name: Probar el instalador (instalar, ejecutar y desinstalar en silencio)
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA "Programs\Cheddar"
+          $p = Start-Process dist/Cheddar-Setup.exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/LOG=install.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 40; throw "La instalación falló ($($p.ExitCode))" }
+          $exe = Join-Path $dir "Cheddar.exe"
+          if (-not (Test-Path $exe)) { throw "No se instaló $exe" }
+          $lnk = Join-Path ([Environment]::GetFolderPath("Programs")) "Cheddar.lnk"
+          if (-not (Test-Path $lnk)) { throw "Falta el acceso del menú Inicio: $lnk" }
+          $installDir = (Get-ItemProperty "HKCU:\Software\Cheddar").InstallDir
+          $run = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run").Cheddar
+          Write-Host "InstallDir = $installDir"; Write-Host "Run = $run"
+          if ($run -notlike "*--background*") { throw "La tarea de inicio no escribió la clave Run" }
+          $v = Start-Process $exe -ArgumentList "--version" -RedirectStandardOutput ver.txt -Wait -PassThru -NoNewWindow
+          Get-Content ver.txt
+          if ($v.ExitCode -ne 0 -or -not (Select-String ver.txt -Pattern "installed" -Quiet)) { throw "--version no detectó la instalación" }
+          # Desinstalar
+          $u = Start-Process (Join-Path $dir "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          Start-Sleep -Seconds 3
+          if (Test-Path $exe) { throw "La desinstalación no borró $exe" }
+          if (Test-Path $lnk) { throw "La desinstalación no borró el acceso del menú Inicio" }
+          $left = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -ErrorAction SilentlyContinue).Cheddar
+          if ($left) { throw "Quedó la clave Run después de desinstalar" }
+          Write-Host "Instalar, ejecutar y desinstalar: OK"
 
       - name: Subir artefacto
         uses: actions/upload-artifact@v4
         with:
           name: Cheddar-Windows
           path: |
+            dist/Cheddar-Setup.exe
+            dist/Cheddar-Setup-arm64.exe
             dist/Cheddar-Windows.zip
             dist/Cheddar-Windows-arm64.zip
 
@@ -78,4 +233,4 @@ jobs:
             Write-Host "Esperando a que exista el release $tag… ($i)"; Start-Sleep -Seconds 20
           }
           if ($LASTEXITCODE -ne 0) { throw "El release $tag no apareció en 20 minutos" }
-          gh release upload $tag dist/Cheddar-Windows.zip dist/Cheddar-Windows-arm64.zip --clobber --repo "${{ github.repository }}"
+          gh release upload $tag dist/Cheddar-Setup.exe dist/Cheddar-Setup-arm64.exe dist/Cheddar-Windows.zip dist/Cheddar-Windows-arm64.zip --clobber --repo "${{ github.repository }}"

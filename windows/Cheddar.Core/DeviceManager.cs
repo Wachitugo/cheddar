@@ -17,6 +17,30 @@ public sealed class DetectedMouse
     public required Func<BatteryReading?> Reader { get; init; }
 
     public BatteryReading? Read() => Reader();
+
+    /// <summary>Nombre a mostrar: el modelo identificado por el driver primero; si no, el del receptor.</summary>
+    public string DisplayName(MouseState? state) => DisplayNameFor(state?.ModelName, Name);
+
+    /// <summary>Estado efectivo: verificado si lo está el driver o el modelo leído.</summary>
+    public DriverStatus EffectiveStatus(MouseState? state) => EffectiveStatusFor(Status, state?.Verified == true);
+
+    public static string DisplayNameFor(string? model, string fallback) => string.IsNullOrEmpty(model) ? fallback : model;
+
+    public static DriverStatus EffectiveStatusFor(DriverStatus driver, bool modelVerified) =>
+        driver == DriverStatus.Verified || modelVerified ? DriverStatus.Verified : DriverStatus.Experimental;
+
+    /// <summary>Línea de <c>--print</c> (siempre en inglés), igual que en macOS:
+    /// <c>[Verified] Attack Shark X8 Plus (Attack Shark, 1D57:FA60): 100% · receiver: 2.4G Wireless Device</c>.</summary>
+    public string CliLine(BatteryReading r)
+    {
+        var state = new MouseState { ModelName = r.DeviceName, Verified = r.Verified };
+        var shown = DisplayName(state);
+        var line = $"[{EffectiveStatus(state).Title()}] {shown} ({Brand}, {Identifier}): {r.Percent}%";
+        if (r.Charging == true) line += " · charging";
+        var product = Info?.Product;
+        if (r.DeviceName is not null && !string.IsNullOrEmpty(product) && product != shown) line += $" · receiver: {product}";
+        return line;
+    }
 }
 
 /// <summary>
@@ -121,6 +145,7 @@ public sealed class DeviceManager
                 state.Percent = reading.Percent;
                 state.Charging = reading.Charging;
                 state.ModelName = reading.DeviceName ?? state.ModelName;
+                state.Verified = reading.Verified;
                 state.Updated = DateTime.Now;
                 state.Stale = false;
             }

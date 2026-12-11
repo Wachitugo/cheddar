@@ -40,7 +40,7 @@ struct PreferencesView: View {
                 }
                 Picker(L("Show in menu bar"), selection: $settings.primaryMouseID) {
                     Text(L("Automatic (lowest battery)")).tag("")
-                    ForEach(manager.mice) { Text($0.name).tag($0.id) }
+                    ForEach(manager.mice) { Text($0.displayName(manager.states[$0.id])).tag($0.id) }
                 }
                 Toggle(L("Use experimental drivers"), isOn: $settings.enableExperimental)
             } header: {
@@ -57,6 +57,8 @@ struct PreferencesView: View {
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
+                Toggle(L("Show launch animation"), isOn: $settings.showLaunchAnimation)
+                    .help(L("Plays when you open Cheddar yourself, never when it starts at login."))
                 Picker(L("Refresh every"), selection: $settings.refreshInterval) {
                     ForEach(Settings.refreshOptions, id: \.seconds) { Text($0.title).tag($0.seconds) }
                 }
@@ -171,17 +173,17 @@ private struct DeviceRow: View {
         HStack(spacing: 10) {
             Image(systemName: "computermouse.fill").foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
-                Text(mouse.name).font(.system(size: 13, weight: .medium))
+                Text(mouse.displayName(state)).font(.system(size: 13, weight: .medium))
                 Text("\(mouse.brand) · \(mouse.info.vidPid) · \(mouse.driver.displayName)")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             Text(state?.percent.map { "\($0)%" } ?? "--").monospacedDigit().foregroundStyle(.secondary)
-            Text(mouse.driver.status.title)
+            Text(mouse.status(state).title)
                 .font(.system(size: 10, weight: .semibold))
                 .padding(.horizontal, 6).padding(.vertical, 2)
-                .background(Capsule().fill(mouse.driver.status == .verified ? Color.green.opacity(0.2) : Color.purple.opacity(0.2)))
-                .foregroundStyle(mouse.driver.status == .verified ? .green : .purple)
+                .background(Capsule().fill(mouse.status(state) == .verified ? Color.green.opacity(0.2) : Color.purple.opacity(0.2)))
+                .foregroundStyle(mouse.status(state) == .verified ? .green : .purple)
         }
     }
 }

@@ -64,7 +64,7 @@ enum DriverTests {
               "X8 SE 80 % con nombre")
         // X8 Plus = código de modelo 0x06 (tablas de BatteryTray y BrimDeck); frame sintético.
         check(AttackSharkDriver.parse([3, 0x06, 0x40, 3, 42], productID: 0xFA60)
-              == BatteryReading(percent: 42, charging: true, deviceName: "Attack Shark X8 Plus"), "X8 Plus 42 % cargando")
+              == BatteryReading(percent: 42, charging: true, deviceName: "Attack Shark X8 Plus", verified: true), "X8 Plus 42 % cargando")
         check(AttackSharkDriver.parse([3, 0x06, 0x43, 1, 30], productID: 0xFA60)?.percent == 30, "frame 0x43 aceptado")
         check(AttackSharkDriver.matches(vendorID: 0x1D57, productID: 0xFA60, usagePage: 0x000A, usage: 0), "1D57:FA60 página 000A")
         check(AttackSharkDriver.matches(vendorID: 0x1D57, productID: 0xFA62, usagePage: 0x000A, usage: 0), "1D57:FA62 página 000A")
@@ -232,7 +232,22 @@ enum DriverTests {
               "las interfaces de teclado / mouse / NKRO no coinciden")
         check(detectOne(fa60Others).isEmpty, "sin la interfaz 000A no se detecta nada")
         check(AttackSharkDriver.parse([0x03, 0x06, 0x40, 0x01, 0x50], productID: 0xFA60)
-              == BatteryReading(percent: 80, charging: false, deviceName: "Attack Shark X8 Plus"), "03 06 40 01 50 → X8 Plus 80 %")
+              == BatteryReading(percent: 80, charging: false, deviceName: "Attack Shark X8 Plus", verified: true), "03 06 40 01 50 → X8 Plus 80 %")
+        // Verificación por modelo (issue #1): solo el X8 Plus en FA60; el resto de modelos sigue experimental.
+        check(AttackSharkDriver.parse([3, 0x08, 0x40, 1, 0x41], productID: 0xFA65)?.verified == false, "X8 Pro sigue experimental")
+        check(AttackSharkDriver.parse([3, 0x06, 0x40, 1, 0x50], productID: 0xFA65)?.verified == false, "código 06 en FA65: sin verificar")
+        if let x8 = fa60Detected.first, let reading = AttackSharkDriver.parse([0x03, 0x06, 0x40, 0x01, 0x64], productID: 0xFA60) {
+            check(x8.cliLine(reading)
+                  == "[Verified] Attack Shark X8 Plus (Attack Shark, 1D57:FA60): 100% · receiver: 2.4G Wireless Device",
+                  "--print: modelo primero, verificado y receptor al final")
+            var state = MouseState(); state.modelName = reading.deviceName; state.verified = reading.verified
+            check(x8.displayName(state) == "Attack Shark X8 Plus" && x8.status(state) == .verified, "tarjeta: X8 Plus verificado")
+            check(x8.displayName(nil) == "2.4G Wireless Device" && x8.status(nil) == .experimental, "sin lectura: nombre del receptor, experimental")
+        } else {
+            check(false, "X8 Plus detectado para la línea de --print")
+        }
+        check(DetectedMouse.displayName(model: "", fallback: "R") == "R", "modelo vacío → nombre del receptor")
+        check(DetectedMouse.status(driver: .verified, modelVerified: false) == .verified, "driver verificado gana")
         if let descriptor = HIDDescriptorFixture.load("Tests/Fixtures/attackshark-x8plus-fa60.hex") {
             let collections = HIDDescriptorFixture.topLevelCollections(descriptor)
             check(collections.map { HIDUsagePair(page: $0.page, usage: $0.usage) } == fa60.usagePairs,
@@ -393,6 +408,7 @@ enum DriverTests {
         check(PollingMath.nearestStandard(7400) == 8000 && PollingMath.nearestStandard(130) == 125, "frecuencia estándar más cercana")
 
         updateTests()
+        splashTests()
 
         print("Sin dispositivos / timeouts")
         let manager = DeviceManager(includeExperimental: true)

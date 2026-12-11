@@ -18,7 +18,9 @@ public static class DriverStatusExtensions
 /// <param name="Percent">Porcentaje de carga (0…100).</param>
 /// <param name="Charging"><c>true</c> cargando, <c>false</c> descargando, <c>null</c> si el protocolo no lo informa.</param>
 /// <param name="DeviceName">Nombre del mouse si el protocolo lo informa.</param>
-public sealed record BatteryReading(int Percent, bool? Charging = null, string? DeviceName = null);
+/// <param name="Verified">El modelo leído está verificado en hardware real aunque el driver sea
+/// experimental (p. ej. Attack Shark X8 Plus, confirmado por la comunidad en el issue #1).</param>
+public sealed record BatteryReading(int Percent, bool? Charging = null, string? DeviceName = null, bool Verified = false);
 
 /// <summary>
 /// Una colección HID (top-level collection) enumerada por SetupAPI.
@@ -61,6 +63,8 @@ public sealed class MouseState
     public int? Percent { get; set; }
     public bool? Charging { get; set; }
     public string? ModelName { get; set; }
+    /// <summary>El modelo leído está verificado (ver <see cref="BatteryReading.Verified"/>).</summary>
+    public bool Verified { get; set; }
     public DateTime? Updated { get; set; }
     /// <summary>La última consulta falló y se muestra un valor guardado (mouse dormido o apagado).</summary>
     public bool Stale { get; set; }

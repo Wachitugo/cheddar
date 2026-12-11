@@ -124,6 +124,33 @@ public class DriverParserTests
         Assert.Equal(new BatteryReading(72, false, "Attack Shark X11"), AttackSharkDriver.Parse([3, 0x55, 0x40, 1, 72], 0xFA60));
         Assert.Equal(90, AttackSharkDriver.Parse([3, 0x10, 0x40, 1, 9], 0xFA60)?.Percent);
         Assert.Null(AttackSharkDriver.Parse([3, 0x55, 0x01, 0, 0], 0xFA60));
+        Assert.Equal(30, AttackSharkDriver.Parse([3, 0x06, 0x43, 1, 30], 0xFA60)?.Percent);
+    }
+
+    [Fact]
+    public void AttackSharkX8PlusVerifiedAndNamedFirst()
+    {
+        // Issue #1 (@FCollante): Attack Shark X8 Plus, receptor Xenta 1D57:FA60, código de modelo 0x06.
+        var reading = AttackSharkDriver.Parse([0x03, 0x06, 0x40, 0x01, 0x64], 0xFA60);
+        Assert.Equal(new BatteryReading(100, false, "Attack Shark X8 Plus", Verified: true), reading);
+        Assert.False(AttackSharkDriver.Parse([3, 0x08, 0x40, 1, 0x41], 0xFA65)!.Verified);
+        Assert.False(AttackSharkDriver.Parse([3, 0x06, 0x40, 1, 0x50], 0xFA65)!.Verified);
+        Assert.True(new AttackSharkDriver().Matches(new HidDeviceInfo { Path = "t", VendorId = 0x1D57, ProductId = 0xFA62, UsagePage = 0x000A, Usage = 0 }));
+
+        var mouse = new DetectedMouse
+        {
+            Id = "x8", Name = "2.4G Wireless Device", Brand = "Attack Shark", DriverId = "attack-shark-xenta",
+            Status = DriverStatus.Experimental, Identifier = "1D57:FA60",
+            Info = new HidDeviceInfo { Path = "t", VendorId = 0x1D57, ProductId = 0xFA60, UsagePage = 0x000A, Usage = 0, Product = "2.4G Wireless Device" },
+            Reader = () => null,
+        };
+        Assert.Equal("[Verified] Attack Shark X8 Plus (Attack Shark, 1D57:FA60): 100% · receiver: 2.4G Wireless Device",
+                     mouse.CliLine(reading!));
+        var state = new MouseState { ModelName = reading!.DeviceName, Verified = reading.Verified };
+        Assert.Equal("Attack Shark X8 Plus", mouse.DisplayName(state));
+        Assert.Equal(DriverStatus.Verified, mouse.EffectiveStatus(state));
+        Assert.Equal("2.4G Wireless Device", mouse.DisplayName(null));
+        Assert.Equal(DriverStatus.Experimental, mouse.EffectiveStatus(null));
     }
 
     [Theory]
@@ -364,4 +391,60 @@ public class UpdateTests
     [InlineData("""{"tag_name":"v9.0.0","draft":true,"prerelease":false}""")]
     [InlineData("""{"tag_name":"v9.0.0","draft":false,"prerelease":true}""")]
     public void DraftsAndPrereleasesAreIgnored(string json) => Assert.Null(UpdateChecker.ParseRelease(json));
+
+public class ReleaseAssetTests
+{
+    private static readonly (string, string)[] All =
+    {
+        ("Cheddar.dmg", "https://x/Cheddar.dmg"),
+        ("Cheddar-Windows.zip", "https://x/zip"),
+        ("Cheddar-Windows-arm64.zip", "https://x/zip-arm64"),
+        ("Cheddar-Setup.exe", "https://x/setup"),
+        ("Cheddar-Setup-arm64.exe", "https://x/setup-arm64"),
+    };
+
+    [Theory]
+    [InlineData(Distribution.Installer, false, "https://x/setup")]
+    [InlineData(Distribution.Installer, true, "https://x/setup-arm64")]
+    [InlineData(Distribution.Portable, false, "https://x/zip")]
+    [InlineData(Distribution.Portable, true, "https://x/zip-arm64")]
+    public void PicksTheAssetForTheDistributionAndArchitecture(Distribution distribution, bool arm64, string expected) =>
+        Assert.Equal(expected, ReleaseAssets.Choose(All, distribution, arm64));
+
+    [Fact]
+    public void InstalledCopyFallsBackToTheZipWhenThereIsNoInstaller()
+    {
+        var onlyZips = new[] { ("Cheddar-Windows.zip", "https://x/zip"), ("Cheddar-Windows-arm64.zip", "https://x/zip-arm64") };
+        Assert.Equal("https://x/zip", ReleaseAssets.Choose(onlyZips, Distribution.Installer, arm64: false));
+        Assert.Equal("https://x/zip-arm64", ReleaseAssets.Choose(onlyZips, Distribution.Installer, arm64: true));
+    }
+
+    [Fact]
+    public void Arm64FallsBackToX64AssetsAndMacOnlyReleasesHaveNone()
+    {
+        var x64Only = new[] { ("Cheddar-Setup.exe", "https://x/setup") };
+        Assert.Equal("https://x/setup", ReleaseAssets.Choose(x64Only, Distribution.Portable, arm64: true));
+        Assert.Null(ReleaseAssets.Choose(new[] { ("Cheddar.dmg", "https://x/dmg") }, Distribution.Installer, arm64: false));
+    }
+
+    [Theory]
+    [InlineData(@"C:\Users\a\AppData\Local\Programs\Cheddar\Cheddar.exe", @"C:\Users\a\AppData\Local\Programs\Cheddar", Distribution.Installer)]
+    [InlineData(@"C:\Users\a\AppData\Local\Programs\Cheddar\Cheddar.exe", @"c:\users\a\appdata\local\programs\cheddar\", Distribution.Installer)]
+    [InlineData(@"C:\Users\a\Downloads\Cheddar-Windows\Cheddar.exe", @"C:\Users\a\AppData\Local\Programs\Cheddar", Distribution.Portable)]
+    [InlineData(@"C:\Users\a\Downloads\Cheddar.exe", null, Distribution.Portable)]
+    public void DetectsAnInstalledCopy(string processPath, string? installDir, Distribution expected) =>
+        Assert.Equal(expected, ReleaseAssets.Detect(processPath, installDir));
+
+    [Fact]
+    public void ParseReleaseUsesTheInstallerForInstalledCopies()
+    {
+        const string json = """
+            {"tag_name":"v1.2.1","html_url":"https://h","draft":false,"prerelease":false,
+             "assets":[{"name":"Cheddar-Windows.zip","browser_download_url":"https://x/zip"},
+                       {"name":"Cheddar-Setup.exe","browser_download_url":"https://x/setup"}]}
+            """;
+        Assert.Equal("https://x/setup", UpdateChecker.ParseRelease(json, Distribution.Installer, arm64: false)?.DownloadUrl);
+        Assert.Equal("https://x/zip", UpdateChecker.ParseRelease(json, Distribution.Portable, arm64: false)?.DownloadUrl);
+    }
+}
 }

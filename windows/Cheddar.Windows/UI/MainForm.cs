@@ -1,0 +1,645 @@
+using Cheddar.Core;
+using Cheddar.Core.Updates;
+using Microsoft.Win32;
+
+namespace Cheddar.Windows.UI;
+
+/// <summary>
+/// Cheddar's main window: a sidebar with Devices, Tools, Mouse configuration, Preferences and About.
+/// Closing it keeps Cheddar in the tray (or exits, per Preferences). Follows the Windows light/dark theme.
+/// </summary>
+internal sealed class MainForm : Form
+{
+    public enum Section { Devices, Tools, Configuration, Preferences, About }
+
+    public const string IssueNewMouseUrl = TrayApp.RepositoryUrl + "/issues/new?template=new_device.yml";
+    public const string IssuesUrl = TrayApp.RepositoryUrl + "/issues";
+    public const string CaptureProtocolUrl = TrayApp.RepositoryUrl + "/blob/main/CONTRIBUTING.md#capture-a-protocol";
+    public const string LicenseUrl = TrayApp.RepositoryUrl + "/blob/main/LICENSE";
+    public const string KofiUrl = "https://ko-fi.com/wachitugo";
+
+    private readonly TrayApp _app;
+    private Theme _theme = Theme.Current();
+    private readonly Panel _sidebar = new() { Dock = DockStyle.Left };
+    private readonly Panel _content = new() { Dock = DockStyle.Fill, AutoScroll = true };
+    private readonly Dictionary<Section, NavButton> _nav = [];
+    private readonly Dictionary<string, DeviceCard> _cards = [];
+    private Stack? _page;
+    private Section _section = Section.Devices;
+    private SettingRow? _updateRow;
+    private bool _allowClose;
+    private bool _boundsReady;
+
+    public MainForm(TrayApp app)
+    {
+        _app = app;
+        Text = "Cheddar";
+        AutoScaleMode = AutoScaleMode.None;
+        Font = Theme.Ui(9.5f);
+        KeyPreview = true;
+        try
+        {
+            using var stream = typeof(MainForm).Assembly.GetManifestResourceStream("Cheddar.ico");
+            if (stream is not null) Icon = new Icon(stream);
+        }
+        catch
+        {
+            // No embedded icon: the default one is used.
+        }
+        MinimumSize = new Size(this.S(760), this.S(520));
+        RestoreBounds_();
+        Controls.Add(_content);
+        Controls.Add(_sidebar);
+        _content.Resize += (_, _) => FitPage();
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        // Screenshots in CI: CHEDDAR_DEMO_SECTION=Preferences opens that section.
+        if (Demo && Enum.TryParse<Section>(Environment.GetEnvironmentVariable("CHEDDAR_DEMO_SECTION"), out var start)) _section = start;
+        ApplyTheme();
+        _boundsReady = true;
+    }
+
+    // ---- Window ----
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        Dwm.Apply(Handle, _theme.Dark);
+    }
+
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        base.OnDpiChanged(e);
+        BeginInvoke(ApplyTheme);
+    }
+
+    private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category is not (UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle)) return;
+        var theme = Theme.Current();
+        if (theme == _theme || IsDisposed) return;
+        BeginInvoke(ApplyTheme);
+    }
+
+    /// <summary>Rebuilds the whole window with the current theme (light/dark change, DPI change).</summary>
+    private void ApplyTheme()
+    {
+        if (IsDisposed) return;
+        _theme = Theme.Current();
+        BackColor = _theme.Background;
+        _content.BackColor = _theme.Background;
+        Dwm.DarkControl(_content, _theme.Dark);
+        if (IsHandleCreated) Dwm.Apply(Handle, _theme.Dark);
+        BuildSidebar();
+        ShowSection(_section);
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        SaveBounds();
+        if (!_allowClose && e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel = true;
+            if (_app.Settings.CloseToTray) _app.HideMainWindow();
+            else _app.Quit();
+            return;
+        }
+        base.OnFormClosing(e);
+    }
+
+    /// <summary>Closes the window for real (Cheddar is exiting).</summary>
+    public void CloseForExit()
+    {
+        _allowClose = true;
+        Close();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        base.Dispose(disposing);
+    }
+
+    protected override void OnResizeEnd(EventArgs e)
+    {
+        base.OnResizeEnd(e);
+        SaveBounds();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if (WindowState == FormWindowState.Maximized) SaveBounds();
+    }
+
+    private void SaveBounds()
+    {
+        if (!_boundsReady || WindowState == FormWindowState.Minimized) return;
+        var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+        _app.Settings.WindowBounds = $"{b.X},{b.Y},{b.Width},{b.Height}";
+        _app.Settings.WindowMaximized = WindowState == FormWindowState.Maximized;
+        _app.Settings.Save();
+    }
+
+    private void RestoreBounds_()
+    {
+        var parts = _app.Settings.WindowBounds.Split(',');
+        if (parts.Length == 4 && parts.All(p => int.TryParse(p, out _)))
+        {
+            var r = new Rectangle(int.Parse(parts[0]), int.Parse(parts[1]), int.Parse(parts[2]), int.Parse(parts[3]));
+            var visible = Screen.AllScreens.Any(s =>
+            {
+                var overlap = Rectangle.Intersect(s.WorkingArea, r);
+                return overlap.Width >= this.S(200) && overlap.Height >= this.S(120);
+            });
+            if (visible && r.Width >= MinimumSize.Width && r.Height >= MinimumSize.Height)
+            {
+                StartPosition = FormStartPosition.Manual;
+                Bounds = r;
+                if (_app.Settings.WindowMaximized) WindowState = FormWindowState.Maximized;
+                return;
+            }
+        }
+        StartPosition = FormStartPosition.CenterScreen;
+        Size = new Size(this.S(1000), this.S(680));
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.F5)
+        {
+            _app.RefreshNow();
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    // ---- Sidebar ----
+
+    private void BuildSidebar()
+    {
+        _sidebar.SuspendLayout();
+        foreach (Control c in _sidebar.Controls.Cast<Control>().ToList()) c.Dispose();
+        _sidebar.Controls.Clear();
+        _nav.Clear();
+        _sidebar.Width = this.S(248);
+        _sidebar.BackColor = _theme.Sidebar;
+
+        var logo = new PictureBox
+        {
+            Image = CheddarArt.Render(this.S(36)),
+            SizeMode = PictureBoxSizeMode.CenterImage,
+            BackColor = _theme.Sidebar,
+            Bounds = new Rectangle(this.S(18), this.S(20), this.S(36), this.S(36)),
+        };
+        var name = new Label
+        {
+            Text = "Cheddar",
+            Font = Theme.Semibold(14f),
+            ForeColor = _theme.Text,
+            BackColor = _theme.Sidebar,
+            AutoSize = true,
+            Location = new Point(this.S(62), this.S(18)),
+        };
+        var beta = new Label
+        {
+            Text = L.T("for Windows · beta"),
+            Font = Theme.Ui(8.5f),
+            ForeColor = _theme.Muted,
+            BackColor = _theme.Sidebar,
+            AutoSize = true,
+            Location = new Point(this.S(64), this.S(42)),
+        };
+        _sidebar.Controls.AddRange([logo, name, beta]);
+
+        var y = this.S(84);
+        foreach (var (section, glyph, text) in new[]
+                 {
+                     (Section.Devices, Theme.GlyphMouse, L.T("Devices")),
+                     (Section.Tools, Theme.GlyphTools, L.T("Tools")),
+                     (Section.Configuration, Theme.GlyphSliders, L.T("Mouse configuration")),
+                     (Section.Preferences, Theme.GlyphSettings, L.T("Preferences")),
+                     (Section.About, Theme.GlyphInfo, L.T("About")),
+                 })
+        {
+            var button = new NavButton(_theme, glyph, text)
+            {
+                Bounds = new Rectangle(this.S(8), y, this.S(232), this.S(40)),
+                Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right,
+            };
+            button.Click += (_, _) => ShowSection(section);
+            _sidebar.Controls.Add(button);
+            _nav[section] = button;
+            y += this.S(42);
+        }
+
+        var version = new Label
+        {
+            Text = $"v{UpdateChecker.CurrentVersion}",
+            Font = Theme.Ui(8.5f),
+            ForeColor = _theme.Muted,
+            BackColor = _theme.Sidebar,
+            AutoSize = true,
+            Anchor = AnchorStyles.Left | AnchorStyles.Bottom,
+            Location = new Point(this.S(20), _sidebar.Height - this.S(32)),
+        };
+        _sidebar.Controls.Add(version);
+        _sidebar.ResumeLayout();
+    }
+
+    // ---- Pages ----
+
+    public Section CurrentSection => _section;
+
+    public void ShowSection(Section section)
+    {
+        _section = section;
+        foreach (var (key, button) in _nav) button.Selected = key == section;
+        _content.SuspendLayout();
+        _page?.Dispose();
+        _cards.Clear();
+        _updateRow = null;
+        _content.AutoScrollPosition = Point.Empty;
+        _page = new Stack { BackColor = _theme.Background, Gap = 14, Location = Point.Empty };
+        switch (section)
+        {
+            case Section.Devices: BuildDevices(_page); break;
+            case Section.Tools: BuildTools(_page); break;
+            case Section.Configuration: BuildConfiguration(_page); break;
+            case Section.Preferences: BuildPreferences(_page); break;
+            case Section.About: BuildAbout(_page); break;
+        }
+        _page.SizeChanged += (_, _) => _content.AutoScrollMinSize = new Size(0, _page?.Height ?? 0);
+        _content.Controls.Add(_page);
+        FitPage();
+        _content.ResumeLayout();
+    }
+
+    private void FitPage()
+    {
+        if (_page is null) return;
+        var width = _content.ClientSize.Width;
+        var side = this.S(36);
+        var right = Math.Max(side, width - side - this.S(860));
+        _page.Padding = new Padding(side, this.S(28), right, this.S(36));
+        _page.Width = width;
+        _page.PerformLayout();
+        _content.AutoScrollMinSize = new Size(0, _page.Height);
+    }
+
+    private SettingRow Header(string title, string? subtitle, Control? control = null) => new(_theme, title, subtitle, control, header: true);
+
+    private Card NewCard(params Control[] children)
+    {
+        var card = new Card(_theme);
+        card.Controls.AddRange(children);
+        return card;
+    }
+
+    private TextBlock Muted(string text) => new(text, Theme.Ui(9f), _theme.Muted, _theme.Card);
+
+    private TextBlock SectionTitle(string text) =>
+        new(text, Theme.Semibold(11f), _theme.Text, _theme.Background) { Margin = Padding.Empty };
+
+    private Button MakeButton(string text, Action onClick, bool primary = false, Color? back = null)
+    {
+        var button = new Button
+        {
+            Text = text,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlatStyle = FlatStyle.Flat,
+            UseVisualStyleBackColor = false,
+            BackColor = primary ? Theme.Accent : (back ?? _theme.Input),
+            ForeColor = primary ? Theme.AccentText : _theme.Text,
+            Font = Theme.Ui(9.5f),
+            Padding = new Padding(this.S(10), this.S(3), this.S(10), this.S(3)),
+            MinimumSize = new Size(this.S(96), this.S(32)),
+            Cursor = Cursors.Hand,
+            Margin = new Padding(0, 0, this.S(8), this.S(4)),
+        };
+        button.FlatAppearance.BorderColor = primary ? Theme.Accent : _theme.CardBorder;
+        button.FlatAppearance.MouseOverBackColor = primary ? ControlPaint.Light(Theme.Accent, 0.2f) : _theme.Hover;
+        button.FlatAppearance.MouseDownBackColor = primary ? ControlPaint.Dark(Theme.Accent, 0.05f) : _theme.Selected;
+        button.Click += (_, _) => onClick();
+        return button;
+    }
+
+    private LinkLabel MakeLink(string text, string url, Color back)
+    {
+        var link = new LinkLabel
+        {
+            Text = text,
+            AutoSize = true,
+            BackColor = back,
+            LinkColor = _theme.Link,
+            ActiveLinkColor = _theme.Link,
+            VisitedLinkColor = _theme.Link,
+            LinkBehavior = LinkBehavior.HoverUnderline,
+            Font = Theme.Ui(9.5f),
+            UseMnemonic = false,
+        };
+        link.LinkClicked += (_, _) => TrayApp.Open(url);
+        return link;
+    }
+
+    private ComboBox MakeCombo(IEnumerable<string> items, int selected, int width, Action<int> onChange)
+    {
+        var combo = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            FlatStyle = FlatStyle.Flat,
+            BackColor = _theme.Input,
+            ForeColor = _theme.Text,
+            Font = Theme.Ui(9.5f),
+            Width = this.S(width),
+        };
+        foreach (var item in items) combo.Items.Add(item);
+        if (combo.Items.Count > 0) combo.SelectedIndex = Math.Clamp(selected, 0, combo.Items.Count - 1);
+        combo.SelectedIndexChanged += (_, _) => onChange(combo.SelectedIndex);
+        Dwm.DarkControl(combo, _theme.Dark, "DarkMode_CFD");
+        return combo;
+    }
+
+    private ToggleSwitch MakeToggle(bool value, Action<bool> onChange)
+    {
+        var toggle = new ToggleSwitch(_theme, value);
+        toggle.CheckedChanged += (_, _) => onChange(toggle.Checked);
+        return toggle;
+    }
+
+    // ---- Devices ----
+
+    /// <summary>Set by CHEDDAR_DEMO=1 (README screenshots in CI): sample mice instead of the real ones.</summary>
+    private static readonly bool Demo = Environment.GetEnvironmentVariable("CHEDDAR_DEMO") == "1";
+
+    private IReadOnlyList<DeviceView> CurrentDevices()
+    {
+        if (Demo)
+        {
+            var now = DateTime.Now;
+            return
+            [
+                new("demo-1", "Attack Shark X11", "Attack Shark", "1D57:FA60", DriverStatus.Experimental, 82, false, false, now),
+                new("demo-2", "Logitech G Pro X Superlight", "Logitech", "046D:C547", DriverStatus.Experimental, 41, true, false, now),
+                new("demo-3", "Razer Viper Ultimate", "Razer", "1532:007B", DriverStatus.Experimental, 12, false, false, now.AddMinutes(-3)),
+            ];
+        }
+        var devices = _app.Devices;
+        return devices.Mice.Select(m =>
+        {
+            var s = devices.State(m.Id);
+            return new DeviceView(m.Id, m.DisplayName(s), m.Brand, m.Identifier, m.EffectiveStatus(s), s?.Percent, s?.Charging, s?.Stale == true, s?.Updated);
+        }).ToList();
+    }
+
+    private void BuildDevices(Stack page)
+    {
+        page.Controls.Add(Header(L.T("Devices"), L.T("Battery of your mice. Cheddar reads it every {0}.", IntervalText(_app.Settings.RefreshSeconds)),
+            MakeButton(L.T("Refresh now"), _app.RefreshNow, back: _theme.Card)));
+
+        if (_app.AvailableUpdate is { } update)
+        {
+            page.Controls.Add(NewCard(new SettingRow(_theme, L.T("🎉 Update available: v{0}", update.Version),
+                L.T("You have v{0}.", UpdateChecker.CurrentVersion),
+                MakeButton(L.T("See what's new"), () => _app.ShowUpdateWindow(update), primary: true))));
+        }
+
+        var mice = CurrentDevices();
+        if (mice.Count == 0)
+        {
+            var empty = NewCard(
+                new TextBlock(L.T("No supported mouse found"), Theme.Semibold(12f), _theme.Text, _theme.Card),
+                Muted(L.T("Connect your mouse or its receiver and press Refresh. Cheddar only lists mice whose battery protocol it knows, and it only reads: it never changes the mouse.")),
+                MakeLink(L.T("Your mouse doesn't appear? Tell us which one it is"), IssueNewMouseUrl, _theme.Card));
+            empty.Padding = new Padding(this.S(24), this.S(22), this.S(24), this.S(22));
+            page.Controls.Add(empty);
+            return;
+        }
+        foreach (var view in mice)
+        {
+            var card = new DeviceCard(_theme, view, () => _app.Settings.LowBatteryThreshold);
+            _cards[view.Id] = card;
+            page.Controls.Add(card);
+        }
+        var hint = new TextBlock(L.T("Experimental: the driver comes from third-party documentation and hasn't been verified on this hardware yet."),
+            Theme.Ui(8.75f), _theme.Muted, _theme.Background);
+        page.Controls.Add(hint);
+        page.Controls.Add(MakeLink(L.T("Your mouse doesn't appear? Tell us which one it is"), IssueNewMouseUrl, _theme.Background));
+    }
+
+    /// <summary>New readings: updates the cards in place, or rebuilds the page if the list of mice changed.</summary>
+    public void RefreshDevices()
+    {
+        if (IsDisposed) return;
+        if (_section == Section.Configuration) { ShowSection(_section); return; }
+        if (_section != Section.Devices) return;
+        var mice = CurrentDevices();
+        if (mice.Count != _cards.Count || mice.Any(m => !_cards.ContainsKey(m.Id)))
+        {
+            ShowSection(Section.Devices);
+            return;
+        }
+        foreach (var view in mice) _cards[view.Id].View = view;
+    }
+
+    public void RefreshUpdateState()
+    {
+        if (IsDisposed) return;
+        if (_section == Section.Devices) ShowSection(Section.Devices);
+        _updateRow?.SetDescription(LastCheckedText());
+    }
+
+    private static string IntervalText(int seconds) => seconds < 60 ? $"{seconds} s" : $"{seconds / 60} min";
+
+    // ---- Tools ----
+
+    private void BuildTools(Stack page)
+    {
+        page.Controls.Add(Header(L.T("Tools"), L.T("Measure what your mouse is really doing. They only measure: they don't change anything on the mouse.")));
+        page.Controls.Add(NewCard(new SettingRow(_theme, L.T("Measure DPI"),
+            L.T("Slide the mouse a known distance next to a ruler. Useful to check the real DPI of each level."),
+            MakeButton(L.T("Open"), _app.ShowDpiWindow, primary: true))));
+        page.Controls.Add(NewCard(new SettingRow(_theme, L.T("Measure polling rate"),
+            L.T("Move the mouse in circles for 3 seconds to estimate how many reports per second it sends (125, 500, 1000 Hz…)."),
+            MakeButton(L.T("Open"), _app.ShowPollingWindow, primary: true))));
+    }
+
+    // ---- Mouse configuration ----
+
+    private void BuildConfiguration(Stack page)
+    {
+        var mice = CurrentDevices();
+        var primaryId = _app.Devices.PrimaryMouse(_app.Settings.PrimaryMouseId)?.Id;
+        var mouse = mice.FirstOrDefault(m => m.Id == primaryId) ?? mice.FirstOrDefault();
+        page.Controls.Add(Header(L.T("Mouse configuration"),
+            mouse is null ? L.T("Connect a supported mouse to see its settings.") : $"{mouse.Name} · {mouse.Brand} · {mouse.Identifier}"));
+
+        var card = NewCard(new TextBlock(L.T("Mouse settings (hardware)"), Theme.Semibold(11f), _theme.Text, _theme.Card));
+        foreach (var (title, measure) in new (string, Action?)[]
+                 {
+                     (L.T("DPI levels"), new Action(_app.ShowDpiWindow)),
+                     (L.T("Polling rate"), new Action(_app.ShowPollingWindow)),
+                     (L.T("Lift-off distance (LOD)"), null),
+                     (L.T("Motion sync"), null),
+                     (L.T("Angle snapping"), null),
+                     (L.T("Ripple control"), null),
+                     (L.T("Custom buttons"), null),
+                     (L.T("Debounce"), null),
+                     (L.T("Profiles"), null),
+                     (L.T("RGB lighting"), null),
+                     (L.T("Sleep timer"), null),
+                 })
+        {
+            Control control = measure is not null
+                ? MakeButton(L.T("Measure"), measure, back: _theme.Card)
+                : MakeLink(L.T("Help enable it"), CaptureProtocolUrl, _theme.Card);
+            card.Controls.Add(new SettingRow(_theme, title,
+                L.T("Requires the manufacturer's protocol") + " · " + L.T("No protocol for this model"), control));
+        }
+        page.Controls.Add(card);
+        page.Controls.Add(new TextBlock(
+            L.T("These settings are stored in the mouse's memory and need the manufacturer's protocol. Cheddar never sends write commands that haven't been verified on real hardware, so your mouse can't be misconfigured."),
+            Theme.Ui(9f), _theme.Muted, _theme.Background));
+        page.Controls.Add(MakeLink(L.T("Help enable it"), CaptureProtocolUrl, _theme.Background));
+    }
+
+    // ---- Preferences ----
+
+    private void BuildPreferences(Stack page)
+    {
+        var s = _app.Settings;
+        page.Controls.Add(Header(L.T("Preferences"), L.T("Changes are saved automatically.")));
+
+        // General
+        page.Controls.Add(SectionTitle(L.T("General")));
+        var interval = MakeCombo(AppSettings.RefreshOptions.Select(IntervalText),
+            Math.Max(0, Array.IndexOf(AppSettings.RefreshOptions, s.RefreshSeconds)), 120,
+            i => Change(() => s.RefreshSeconds = AppSettings.RefreshOptions[i]));
+        var launchLanguage = s.Language;
+        var restartRow = new SettingRow(_theme, L.T("Restart Cheddar to apply the new language."), null,
+            MakeButton(L.T("Restart Cheddar"), Program.Restart, primary: true)) { Visible = false };
+        var language = MakeCombo(L.Languages.Select(l => L.LanguageName(l.Code)),
+            Math.Max(0, Array.FindIndex(L.Languages, l => l.Code == s.Language)), 200, i => Change(() =>
+            {
+                s.Language = L.Languages[i].Code;
+                restartRow.Visible = s.Language != launchLanguage;
+                restartRow.Parent?.PerformLayout();
+            }));
+        var startup = MakeToggle(SafeStartupEnabled(), v =>
+        {
+            try { StartupRegistration.Set(v); }
+            catch (Exception e) { MessageBox.Show(e.Message, "Cheddar", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        });
+        page.Controls.Add(NewCard(
+            new SettingRow(_theme, L.T("Read the battery every"), null, interval),
+            new SettingRow(_theme, L.T("Language"), null, language),
+            restartRow,
+            new SettingRow(_theme, L.T("Start Cheddar when Windows starts"), L.T("It starts in the tray, without opening this window."), startup),
+            new SettingRow(_theme, L.T("Show the startup animation"), null, MakeToggle(s.ShowSplash, v => Change(() => s.ShowSplash = v)))));
+
+        // Window and tray icon
+        page.Controls.Add(SectionTitle(L.T("Window and tray icon")));
+        var primaryItems = new List<(string Id, string Name)> { ("", L.T("Automatic (lowest battery)")) };
+        primaryItems.AddRange(_app.Devices.Mice.Select(m => (Id: m.Id, Name: m.DisplayName(_app.Devices.State(m.Id)))));
+        var primary = MakeCombo(primaryItems.Select(i => i.Name), Math.Max(0, primaryItems.FindIndex(i => i.Id == s.PrimaryMouseId)), 240,
+            i => Change(() => s.PrimaryMouseId = primaryItems[i].Id));
+        var onClose = MakeCombo([L.T("Keep running in the tray"), L.T("Exit Cheddar")], s.CloseToTray ? 0 : 1, 220,
+            i => Change(() => s.CloseToTray = i == 0));
+        page.Controls.Add(NewCard(
+            new SettingRow(_theme, L.T("Show the tray icon"), L.T("If you hide it, open Cheddar from the Start menu to see this window."),
+                MakeToggle(s.ShowTrayIcon, v => Change(() => s.ShowTrayIcon = v))),
+            new SettingRow(_theme, L.T("Show the percentage in the icon (instead of the filling mouse)"), null,
+                MakeToggle(s.ShowPercentInIcon, v => Change(() => s.ShowPercentInIcon = v))),
+            new SettingRow(_theme, L.T("Show in the icon:"), null, primary),
+            new SettingRow(_theme, L.T("When closing the window"), null, onClose)));
+
+        // Low battery
+        page.Controls.Add(SectionTitle(L.T("Low battery")));
+        var threshold = new NumericUpDown
+        {
+            Minimum = 5,
+            Maximum = 50,
+            Increment = 5,
+            Width = this.S(72),
+            Value = Math.Clamp(s.LowBatteryThreshold, 5, 50),
+            BackColor = _theme.Input,
+            ForeColor = _theme.Text,
+            BorderStyle = BorderStyle.FixedSingle,
+            Font = Theme.Ui(9.5f),
+        };
+        threshold.ValueChanged += (_, _) => Change(() => s.LowBatteryThreshold = (int)threshold.Value);
+        page.Controls.Add(NewCard(
+            new SettingRow(_theme, L.T("Warn and turn the icon red at"), L.T("% or less"), threshold),
+            new SettingRow(_theme, L.T("Show a Windows notification"), null,
+                MakeToggle(s.LowBatteryNotification, v => Change(() => s.LowBatteryNotification = v)))));
+
+        // Devices
+        page.Controls.Add(SectionTitle(L.T("Devices")));
+        page.Controls.Add(NewCard(
+            new SettingRow(_theme, L.T("Use experimental drivers (not tested on hardware)"),
+                L.T("Drivers only read the battery: they never change the mouse's settings."),
+                MakeToggle(s.IncludeExperimental, v => Change(() => s.IncludeExperimental = v)))));
+
+        // Updates
+        page.Controls.Add(SectionTitle(L.T("Updates")));
+        _updateRow = new SettingRow(_theme, L.T("Check now"), LastCheckedText(),
+            MakeButton(L.T("Check now"), () => _ = _app.CheckForUpdatesAsync(manual: true), back: _theme.Card));
+        page.Controls.Add(NewCard(
+            new SettingRow(_theme, L.T("Check for updates automatically (once a day)"), null,
+                MakeToggle(s.CheckForUpdates, v => Change(() => s.CheckForUpdates = v))),
+            _updateRow));
+    }
+
+    private static bool SafeStartupEnabled()
+    {
+        try { return StartupRegistration.IsEnabled; }
+        catch { return false; }
+    }
+
+    private string LastCheckedText() =>
+        _app.Settings.LastUpdateCheck is { } t
+            ? L.T("Last checked: {0}", t.ToString("g", System.Globalization.CultureInfo.CurrentCulture))
+            : L.T("Not checked yet");
+
+    private void Change(Action apply)
+    {
+        apply();
+        _app.SettingsChanged();
+    }
+
+    // ---- About ----
+
+    private void BuildAbout(Stack page)
+    {
+        page.Controls.Add(Header(L.T("About"), null));
+        var logo = new PictureBox
+        {
+            Image = CheddarArt.Render(this.S(88)),
+            SizeMode = PictureBoxSizeMode.Zoom,
+            Height = this.S(88),
+            BackColor = _theme.Card,
+        };
+        var kind = InstallInfo.Distribution == Distribution.Installer ? L.T("installed") : L.T("portable");
+        var arch = UpdateChecker.IsArm64 ? "ARM64" : "x64";
+        page.Controls.Add(NewCard(
+            logo,
+            new TextBlock("Cheddar", Theme.Semibold(18f), _theme.Text, _theme.Card) { TextAlign = ContentAlignment.MiddleCenter },
+            new TextBlock(L.T("Version {0} (beta) · {1} · {2}", UpdateChecker.CurrentVersion, kind, arch), Theme.Ui(9.5f), _theme.Muted, _theme.Card)
+                { TextAlign = ContentAlignment.MiddleCenter },
+            new TextBlock(L.T("Your gaming mouse's battery, always in sight. Free and open source."), Theme.Ui(10f), _theme.Text, _theme.Card)
+                { TextAlign = ContentAlignment.MiddleCenter }));
+
+        page.Controls.Add(NewCard(
+            new SettingRow(_theme, L.T("GitHub repository"), L.T("Source code, releases and documentation."),
+                MakeButton(L.T("Open"), () => TrayApp.Open(TrayApp.RepositoryUrl), back: _theme.Card)),
+            new SettingRow(_theme, L.T("Report a problem"), L.T("Bugs, ideas and mice to add."),
+                MakeButton(L.T("Open"), () => TrayApp.Open(IssuesUrl), back: _theme.Card)),
+            new SettingRow(_theme, L.T("Support the project ☕"), "ko-fi.com/wachitugo",
+                MakeButton("Ko-fi", () => TrayApp.Open(KofiUrl), primary: true)),
+            new SettingRow(_theme, L.T("Check for updates…"), LastCheckedText(),
+                MakeButton(L.T("Check now"), () => _ = _app.CheckForUpdatesAsync(manual: true), back: _theme.Card))));
+
+        page.Controls.Add(new TextBlock(L.T("MIT License · © 2026 Wachitugo and contributors"), Theme.Ui(9f), _theme.Muted, _theme.Background));
+        page.Controls.Add(MakeLink(L.T("View license"), LicenseUrl, _theme.Background));
+    }
+}

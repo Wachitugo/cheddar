@@ -32,6 +32,8 @@ final class Settings: ObservableObject {
     @Published var primaryMouseID: String { didSet { defaults.set(primaryMouseID, forKey: Keys.primaryMouseID) } }
     /// Buscar versiones nuevas en GitHub una vez al día.
     @Published var checkForUpdates: Bool { didSet { defaults.set(checkForUpdates, forKey: Keys.checkForUpdates) } }
+    /// Play the launch animation when Cheddar is opened by hand (never at login).
+    @Published var showLaunchAnimation: Bool { didSet { defaults.set(showLaunchAnimation, forKey: Keys.showLaunchAnimation) } }
     /// Último DPI medido por mouse (clave `VID:PID`).
     @Published var measuredDPI: [String: Int] { didSet { defaults.set(measuredDPI, forKey: Keys.measuredDPI) } }
     /// Último polling rate medido por mouse (clave `VID:PID`), en Hz.
@@ -91,6 +93,7 @@ final class Settings: ObservableObject {
             Keys.enableExperimental: true,
             Keys.primaryMouseID: "",
             Keys.checkForUpdates: true,
+            Keys.showLaunchAnimation: true,
         ])
         refreshInterval = defaults.integer(forKey: Keys.refreshInterval)
         showPercentage = defaults.bool(forKey: Keys.showPercentage)
@@ -100,6 +103,7 @@ final class Settings: ObservableObject {
         enableExperimental = defaults.bool(forKey: Keys.enableExperimental)
         primaryMouseID = defaults.string(forKey: Keys.primaryMouseID) ?? ""
         checkForUpdates = defaults.bool(forKey: Keys.checkForUpdates)
+        showLaunchAnimation = defaults.bool(forKey: Keys.showLaunchAnimation)
         measuredDPI = (defaults.dictionary(forKey: Keys.measuredDPI) as? [String: Int]) ?? [:]
         measuredPollingHz = (defaults.dictionary(forKey: Keys.measuredPollingHz) as? [String: Int]) ?? [:]
         pointerOverride = defaults.bool(forKey: Keys.pointerOverride)
@@ -132,6 +136,7 @@ final class Settings: ObservableObject {
         static let enableExperimental = "enableExperimental"
         static let primaryMouseID = "primaryMouseID"
         static let checkForUpdates = "checkForUpdates"
+        static let showLaunchAnimation = "showLaunchAnimation"
         static let measuredDPI = "measuredDPI"
         static let measuredPollingHz = "measuredPollingHz"
         static let pointerOverride = "pointerOverride"

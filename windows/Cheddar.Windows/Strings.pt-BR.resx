@@ -95,4 +95,62 @@
   <data name="Automatic (lowest battery)" xml:space="preserve"><value>Automático (o de menor bateria)</value></data>
   <data name="Last checked: {0}" xml:space="preserve"><value>Última verificação: {0}</value></data>
   <data name="Not checked yet" xml:space="preserve"><value>Ainda não verificado</value></data>
+  <data name="About" xml:space="preserve"><value>Sobre</value></data>
+  <data name="Angle snapping" xml:space="preserve"><value>Angle snapping</value></data>
+  <data name="Battery of your mice. Cheddar reads it every {0}." xml:space="preserve"><value>A bateria dos seus mouses. O Cheddar lê a cada {0}.</value></data>
+  <data name="Bugs, ideas and mice to add." xml:space="preserve"><value>Bugs, ideias e mouses para adicionar.</value></data>
+  <data name="Changes are saved automatically." xml:space="preserve"><value>As alterações são salvas automaticamente.</value></data>
+  <data name="Cheddar is still running" xml:space="preserve"><value>O Cheddar continua em execução</value></data>
+  <data name="Connect a supported mouse to see its settings." xml:space="preserve"><value>Conecte um mouse compatível para ver os ajustes dele.</value></data>
+  <data name="Connect your mouse or its receiver and press Refresh. Cheddar only lists mice whose battery protocol it knows, and it only reads: it never changes the mouse." xml:space="preserve"><value>Conecte o mouse ou o receptor e clique em Atualizar. O Cheddar só mostra mouses cujo protocolo de bateria ele conhece, e só lê: nunca altera o mouse.</value></data>
+  <data name="Custom buttons" xml:space="preserve"><value>Botões personalizados</value></data>
+  <data name="DPI levels" xml:space="preserve"><value>Níveis de DPI</value></data>
+  <data name="Debounce" xml:space="preserve"><value>Debounce</value></data>
+  <data name="Exit" xml:space="preserve"><value>Sair</value></data>
+  <data name="Exit Cheddar" xml:space="preserve"><value>Sair do Cheddar</value></data>
+  <data name="Experimental: the driver comes from third-party documentation and hasn't been verified on this hardware yet." xml:space="preserve"><value>Experimental: o driver vem de documentação de terceiros e ainda não foi verificado neste hardware.</value></data>
+  <data name="Help enable it" xml:space="preserve"><value>Ajude a habilitar</value></data>
+  <data name="If you hide it, open Cheddar from the Start menu to see this window." xml:space="preserve"><value>Se você ocultá-lo, abra o Cheddar pelo menu Iniciar para ver esta janela.</value></data>
+  <data name="It keeps watching your mouse's battery from the tray. You can change this in Preferences." xml:space="preserve"><value>Ele continua acompanhando a bateria do seu mouse pela bandeja. Você pode mudar isso em Preferências.</value></data>
+  <data name="It starts in the tray, without opening this window." xml:space="preserve"><value>Ele inicia na bandeja, sem abrir esta janela.</value></data>
+  <data name="Keep running in the tray" xml:space="preserve"><value>Continuar na bandeja</value></data>
+  <data name="Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Lift-off distance (LOD)" xml:space="preserve"><value>Distância de levantamento (LOD)</value></data>
+  <data name="MIT License · © 2026 Wachitugo and contributors" xml:space="preserve"><value>Licença MIT · © 2026 Wachitugo e colaboradores</value></data>
+  <data name="Measure" xml:space="preserve"><value>Medir</value></data>
+  <data name="Measure what your mouse is really doing. They only measure: they don't change anything on the mouse." xml:space="preserve"><value>Meça o que o seu mouse realmente faz. As ferramentas só medem: não alteram nada no mouse.</value></data>
+  <data name="Motion sync" xml:space="preserve"><value>Motion sync</value></data>
+  <data name="Mouse configuration" xml:space="preserve"><value>Configuração do mouse</value></data>
+  <data name="Mouse settings (hardware)" xml:space="preserve"><value>Ajustes do mouse (hardware)</value></data>
+  <data name="Move the mouse in circles for 3 seconds to estimate how many reports per second it sends (125, 500, 1000 Hz…)." xml:space="preserve"><value>Mova o mouse em círculos por 3 segundos para estimar quantos relatórios por segundo ele envia (125, 500, 1000 Hz…).</value></data>
+  <data name="No protocol for this model" xml:space="preserve"><value>Sem protocolo para este modelo</value></data>
+  <data name="Open" xml:space="preserve"><value>Abrir</value></data>
+  <data name="Open Cheddar" xml:space="preserve"><value>Abrir o Cheddar</value></data>
+  <data name="Polling rate" xml:space="preserve"><value>Polling rate</value></data>
+  <data name="Profiles" xml:space="preserve"><value>Perfis</value></data>
+  <data name="RGB lighting" xml:space="preserve"><value>Iluminação RGB</value></data>
+  <data name="Report a problem" xml:space="preserve"><value>Relatar um problema</value></data>
+  <data name="Requires the manufacturer's protocol" xml:space="preserve"><value>Requer o protocolo do fabricante</value></data>
+  <data name="Ripple control" xml:space="preserve"><value>Ripple control</value></data>
+  <data name="See what's new" xml:space="preserve"><value>Ver novidades</value></data>
+  <data name="Show the startup animation" xml:space="preserve"><value>Mostrar animação de abertura</value></data>
+  <data name="Show the tray icon" xml:space="preserve"><value>Mostrar o ícone na bandeja</value></data>
+  <data name="Sleep timer" xml:space="preserve"><value>Tempo de repouso</value></data>
+  <data name="Slide the mouse a known distance next to a ruler. Useful to check the real DPI of each level." xml:space="preserve"><value>Deslize o mouse por uma distância conhecida ao lado de uma régua. Serve para conferir o DPI real de cada nível.</value></data>
+  <data name="Source code, releases and documentation." xml:space="preserve"><value>Código-fonte, versões e documentação.</value></data>
+  <data name="Start Cheddar when Windows starts" xml:space="preserve"><value>Iniciar o Cheddar com o Windows</value></data>
+  <data name="These settings are stored in the mouse's memory and need the manufacturer's protocol. Cheddar never sends write commands that haven't been verified on real hardware, so your mouse can't be misconfigured." xml:space="preserve"><value>Esses ajustes ficam na memória do mouse e precisam do protocolo do fabricante. O Cheddar nunca envia comandos de gravação que não tenham sido verificados em hardware real, para não desconfigurar o seu mouse.</value></data>
+  <data name="Tools" xml:space="preserve"><value>Ferramentas</value></data>
+  <data name="Version {0} (beta) · {1} · {2}" xml:space="preserve"><value>Versão {0} (beta) · {1} · {2}</value></data>
+  <data name="View license" xml:space="preserve"><value>Ver licença</value></data>
+  <data name="Waiting for the first reading…" xml:space="preserve"><value>Aguardando a primeira leitura…</value></data>
+  <data name="When closing the window" xml:space="preserve"><value>Ao fechar a janela</value></data>
+  <data name="Window and tray icon" xml:space="preserve"><value>Janela e ícone da bandeja</value></data>
+  <data name="You have v{0}." xml:space="preserve"><value>Você tem a v{0}.</value></data>
+  <data name="Your gaming mouse's battery, always in sight. Free and open source." xml:space="preserve"><value>A bateria do seu mouse gamer, sempre à vista. Gratuito e open source.</value></data>
+  <data name="Your mouse doesn't appear? Tell us which one it is" xml:space="preserve"><value>Seu mouse não aparece? Conte qual é</value></data>
+  <data name="Your mouse's battery, always in sight" xml:space="preserve"><value>A bateria do seu mouse, sempre à vista</value></data>
+  <data name="for Windows · beta" xml:space="preserve"><value>para Windows · beta</value></data>
+  <data name="installed" xml:space="preserve"><value>instalado</value></data>
+  <data name="portable" xml:space="preserve"><value>portátil</value></data>
 </root>

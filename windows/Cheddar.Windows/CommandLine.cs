@@ -55,7 +55,7 @@ internal static class CommandLine
     private static int Dispatch(string[] args, List<string> arguments)
     {
         if (arguments.Contains("--help") || arguments.Contains("-h") || arguments.Contains("/?")) return Help();
-        if (arguments.Contains("--version")) { Console.WriteLine($"Cheddar for Windows v{UpdateChecker.CurrentVersion}"); return 0; }
+        if (arguments.Contains("--version")) { Console.WriteLine($"Cheddar for Windows v{UpdateChecker.CurrentVersion} ({(UpdateChecker.CurrentDistribution == Distribution.Installer ? "installed" : "portable")}, {(UpdateChecker.IsArm64 ? "arm64" : "x64")})"); return 0; }
         if (arguments.Contains("--list")) return List();
         if (arguments.Contains("--print")) return Print();
         var dpiIndex = arguments.IndexOf("--measure-dpi");
@@ -127,10 +127,9 @@ internal static class CommandLine
             try { reading = mouse.Read(); }
             catch (Exception e) { Console.WriteLine($"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}): error {e.Message}"); continue; }
             var elapsed = (DateTime.Now - started).TotalSeconds;
-            var text = reading is null
-                ? "no reading (mouse asleep or off?)"
-                : $"{reading.Percent}%{(reading.Charging == true ? " (charging)" : "")}{(reading.DeviceName is { } n ? $" - {n}" : "")}";
-            Console.WriteLine($"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}, driver {mouse.DriverId}): {text}  [{elapsed:0.00} s]");
+            Console.WriteLine(reading is null
+                ? $"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}): no reading (mouse asleep or off?)  [{elapsed:0.00} s]"
+                : $"{mouse.CliLine(reading)}  [{elapsed:0.00} s]");
         }
         return 0;
     }
