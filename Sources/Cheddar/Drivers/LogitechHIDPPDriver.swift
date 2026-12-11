@@ -1,71 +1,181 @@
 import Foundation
 
-/// Logitech HID++ 2.0: receptores Unifying / Bolt / Lightspeed y mouses por cable o Bluetooth.
+/// Logitech HID++ (VID `0x046D`): receptores Unifying / Bolt / Nano / Lightspeed y mouses por cable.
 ///
-/// Implementado desde la especificación pública de HID++ 2.0 (sin copiar código de Solaar):
-/// - Long report `0x11` (20 bytes): `11 <devIdx> <featIdx> <func<<4 | swId> <params…>`.
+/// Implementado desde la especificación pública de HID++ (sin copiar código de Solaar):
+/// - Long report `0x11` (20 bytes): `11 <devIdx> <featIdx> <func<<4 | swId> <params…>`, en la
+///   colección vendor `FF00:0002` (o `FF43:0302` en el receptor del PRO X3 SUPERSTRIKE).
 /// - `IRoot` (índice 0x00), función 0 `getFeature(featureId)` → índice de la feature (0 = no existe).
 /// - Batería, en orden de preferencia:
-///   `0x1004` Unified Battery, función 1 `getStatus` → `[soc%, levels, chargingStatus, …]`;
+///   `0x1004` Unified Battery, función 1 `getStatus` → `[soc%, flags de nivel, estado, …]`
+///   (si `soc` es 0 se usan los flags: 8 lleno, 4 bien, 2 bajo, 1 crítico);
 ///   `0x1000` Battery Level Status, función 0 → `[nivel%, siguiente, estado]`;
 ///   `0x1001` Battery Voltage, función 0 → `[mV hi, mV lo, flags]` (se convierte a %).
-/// - Errores: featIdx `0x8F` (HID++ 1.0) o `0xFF` (HID++ 2.0).
+///   Estado: 0 descargando, 1 cargando, 2 casi lleno, 3 lleno, 4 carga lenta.
+/// - Dispositivos HID++ 1.0 (sin tabla de features, responden error `0x01`): lectura de
+///   registros con short report `10 <idx> 81 <reg>`: `0x0D` → `<%> … <estado>`,
+///   `0x07` → `<nivel 7/5/3/1> <estado>`. Solo se **leen** registros (sub-id `0x81`).
+/// - Errores: `<idx> 8F` (HID++ 1.0) o `<idx> FF` (2.0) + código: `0x08` slot vacío,
+///   `0x09`/`0x04` emparejado pero apagado, `0x01` protocolo 1.0.
 /// - Device index `0xFF` para conexión directa; `1…6` para dispositivos tras un receptor.
+///
+/// PIDs de receptores: Solaar (`base_usb.py`, solo los datos) y HaloBattery (MIT, `C54F`).
 struct LogitechHIDPPDriver: BatteryDriver {
     let id = "logitech-hidpp20"
-    let displayName = "Logitech (HID++ 2.0)"
+    let displayName = "Logitech (HID++)"
     let brand = "Logitech"
     let status = DriverStatus.experimental
 
+    static let shortReportID: UInt8 = 0x10
     static let longReportID: UInt8 = 0x11
     static let softwareID: UInt8 = 0x0B
     static let timeout: TimeInterval = 0.3
+    /// Una radio dormida tarda hasta ~0,5 s en contestar la primera petición.
+    static let firstTimeout: TimeInterval = 0.8
+
+    /// Receptores conocidos: Bolt, Unifying, Nano y Lightspeed.
+    static let receiverPIDs: Set<Int> = [
+        0xC548,                                                          // Bolt
+        0xC52B, 0xC532,                                                  // Unifying
+        0xC52F, 0xC518, 0xC51A, 0xC51B, 0xC521, 0xC525, 0xC526,          // Nano
+        0xC52E, 0xC531, 0xC534, 0xC535, 0xC537,
+        0xC539, 0xC53A, 0xC53D, 0xC53F, 0xC541, 0xC545, 0xC547, 0xC54D,  // Lightspeed
+        0xC54F,                                                          // PRO X3 SUPERSTRIKE
+    ]
+    /// Receptor y mouse del PRO X3 SUPERSTRIKE: HID++ en `FF43:0301/0302`.
+    static let proX3PIDs: Set<Int> = [0xC54F, 0xC0A9]
 
     func matches(_ info: HIDDeviceInfo) -> Bool {
-        // La colección "long" (usage 0x02) de la página vendor 0xFF00 acepta reports 0x11.
-        info.vendorID == 0x046D && info.usagePage == 0xFF00 && info.usage == 0x02
+        guard info.vendorID == 0x046D else { return false }
+        if info.usagePage == 0xFF00 && info.usage == 0x02 { return true }
+        return Self.proX3PIDs.contains(info.productID) && info.usagePage == 0xFF43 && info.usage == 0x0302
+    }
+
+    func modelName(for info: HIDDeviceInfo) -> String? {
+        Self.isReceiver(info) ? "Mouse Logitech (receptor \(info.product.isEmpty ? "USB" : info.product))" : nil
+    }
+
+    static func isReceiver(_ info: HIDDeviceInfo) -> Bool {
+        receiverPIDs.contains(info.productID) || info.product.localizedCaseInsensitiveContains("receiver")
     }
 
     func read(_ info: HIDDeviceInfo) -> BatteryReading? {
         guard let channel = HIDChannel(info) else { return nil }
-        let isReceiver = info.product.lowercased().contains("receiver")
-        let indices: [UInt8] = isReceiver ? [1, 2, 3, 4, 5, 6] : [0xFF, 1, 2, 3, 4, 5, 6]
+        let indices: [UInt8] = Self.isReceiver(info) ? [1, 2, 3, 4, 5, 6] : [0xFF, 1, 2, 3, 4, 5, 6]
         for index in indices {
             if let reading = readBattery(channel, deviceIndex: index) { return reading }
         }
         return nil
     }
 
+    enum Response: Equatable {
+        case ok([UInt8])
+        case error(UInt8)
+        case timeout
+    }
+
     private func readBattery(_ channel: HIDChannel, deviceIndex: UInt8) -> BatteryReading? {
-        // Si el primer getFeature no responde, no hay dispositivo en ese índice.
-        guard let unified = featureIndex(channel, deviceIndex, feature: 0x1004) else { return nil }
-        if unified != 0, let p = request(channel, deviceIndex, featureIndex: unified, function: 1),
-           (0...100).contains(p[0]) {
-            return BatteryReading(percent: Int(p[0]), charging: [1, 2].contains(p[2]))
+        // El primer getFeature dice si hay algo en el slot y qué protocolo habla.
+        switch featureIndex(channel, deviceIndex, feature: 0x1004, timeout: Self.firstTimeout) {
+        case .timeout:
+            return nil                                         // slot vacío o dormido
+        case .error(let code):
+            return code == 0x01 ? readRegisters(channel, deviceIndex: deviceIndex) : nil
+        case .ok(let p):
+            if p[0] != 0, case .ok(let s) = request(channel, deviceIndex, featureIndex: p[0], function: 1),
+               let reading = Self.parseUnified(s) {
+                return reading
+            }
         }
-        if let level = featureIndex(channel, deviceIndex, feature: 0x1000), level != 0,
-           let p = request(channel, deviceIndex, featureIndex: level, function: 0),
-           (1...100).contains(p[0]) {
-            return BatteryReading(percent: Int(p[0]), charging: [1, 2].contains(p[2]))
+        if case .ok(let p) = featureIndex(channel, deviceIndex, feature: 0x1000), p[0] != 0,
+           case .ok(let s) = request(channel, deviceIndex, featureIndex: p[0], function: 0),
+           (1...100).contains(s[0]) {
+            return BatteryReading(percent: Int(s[0]), charging: Self.isCharging(s[2]))
         }
-        if let voltage = featureIndex(channel, deviceIndex, feature: 0x1001), voltage != 0,
-           let p = request(channel, deviceIndex, featureIndex: voltage, function: 0) {
-            let millivolts = Int(p[0]) << 8 | Int(p[1])
-            guard millivolts > 0 else { return nil }
-            return BatteryReading(percent: Self.percent(fromMillivolts: millivolts), charging: p[2] & 0x80 != 0)
+        if case .ok(let p) = featureIndex(channel, deviceIndex, feature: 0x1001), p[0] != 0,
+           case .ok(let s) = request(channel, deviceIndex, featureIndex: p[0], function: 0) {
+            let millivolts = Int(s[0]) << 8 | Int(s[1])
+            guard (2500...4500).contains(millivolts) else { return nil }  // 0xFFFF = relleno
+            return BatteryReading(percent: Self.percent(fromMillivolts: millivolts), charging: s[2] & 0x80 != 0)
         }
         return nil
     }
 
-    /// Índice de una feature (0 = no soportada) o `nil` si el dispositivo no respondió.
-    private func featureIndex(_ channel: HIDChannel, _ deviceIndex: UInt8, feature: UInt16) -> UInt8? {
-        request(channel, deviceIndex, featureIndex: 0x00, function: 0,
-                params: [UInt8(feature >> 8), UInt8(feature & 0xFF)])?[0]
+    /// `0x1004 getStatus`: `soc%`, o los flags de nivel si el dispositivo no informa porcentaje.
+    static func parseUnified(_ s: [UInt8]) -> BatteryReading? {
+        guard s.count >= 3 else { return nil }
+        let percent: Int
+        if (1...100).contains(s[0]) {
+            percent = Int(s[0])
+        } else if s[0] == 0 {
+            let flags = s[1]
+            if flags & 0x08 != 0 { percent = 90 } else if flags & 0x04 != 0 { percent = 50 }
+            else if flags & 0x02 != 0 { percent = 20 } else if flags & 0x01 != 0 { percent = 5 } else { return nil }
+        } else {
+            return nil
+        }
+        return BatteryReading(percent: percent, charging: isCharging(s[2]))
     }
 
-    /// Envía una petición y devuelve los 16 bytes de parámetros de la respuesta.
-    private func request(_ channel: HIDChannel, _ deviceIndex: UInt8, featureIndex: UInt8,
-                         function: UInt8, params: [UInt8] = []) -> [UInt8]? {
+    static func isCharging(_ status: UInt8) -> Bool? {
+        switch status {
+        case 0: false
+        case 1, 2, 4: true
+        case 3: false      // lleno
+        default: nil
+        }
+    }
+
+    // MARK: HID++ 1.0
+
+    private func readRegisters(_ channel: HIDChannel, deviceIndex: UInt8) -> BatteryReading? {
+        if let r = readRegister(channel, deviceIndex, register: 0x0D) { return Self.parseRegister0D(r) }
+        if let r = readRegister(channel, deviceIndex, register: 0x07) { return Self.parseRegister07(r) }
+        return nil
+    }
+
+    /// Registro 0x0D: `<%> <?> <estado: 0x30 descargando, 0x50 cargando, 0x90 lleno>`.
+    static func parseRegister0D(_ r: [UInt8]) -> BatteryReading? {
+        guard r.count >= 3, (1...100).contains(r[0]) else { return nil }
+        let charging: Bool? = switch r[2] { case 0x30: false; case 0x50: true; case 0x90: false; default: nil }
+        return BatteryReading(percent: Int(r[0]), charging: charging)
+    }
+
+    /// Registro 0x07: `<nivel 7 lleno / 5 bien / 3 bajo / 1 crítico> <estado>` (flag 0x21 = cargando).
+    static func parseRegister07(_ r: [UInt8]) -> BatteryReading? {
+        guard r.count >= 2 else { return nil }
+        let percent: Int
+        switch r[0] { case 7: percent = 90; case 5: percent = 50; case 3: percent = 20; case 1: percent = 5; default: return nil }
+        return BatteryReading(percent: percent, charging: r[1] & 0x21 == 0x21)
+    }
+
+    /// Lectura (sub-id `0x81`) de un registro HID++ 1.0; devuelve sus parámetros.
+    private func readRegister(_ channel: HIDChannel, _ deviceIndex: UInt8, register: UInt8) -> [UInt8]? {
+        let report: [UInt8] = [Self.shortReportID, deviceIndex, 0x81, register, 0, 0, 0]
+        let response: Response? = channel.listen(timeout: Self.timeout, send: {
+            channel.setOutput(reportID: Self.shortReportID, report)
+        }, accept: { frame -> Response? in
+            guard frame.count >= 7, frame[0] == 0x10 || frame[0] == 0x11, frame[1] == deviceIndex else { return nil }
+            if frame[2] == 0x8F || frame[2] == 0xFF { return frame[3] == 0x81 && frame[4] == register ? .error(frame[5]) : nil }
+            guard frame[2] == 0x81, frame[3] == register else { return nil }
+            return .ok(Array(frame[4...]))
+        })
+        if case .ok(let params) = response { return params }
+        return nil
+    }
+
+    // MARK: HID++ 2.0
+
+    /// Índice de una feature: `.ok([índice, …])` (índice 0 = no soportada), `.error` o `.timeout`.
+    private func featureIndex(_ channel: HIDChannel, _ deviceIndex: UInt8, feature: UInt16,
+                              timeout: TimeInterval = LogitechHIDPPDriver.timeout) -> Response {
+        request(channel, deviceIndex, featureIndex: 0x00, function: 0,
+                params: [UInt8(feature >> 8), UInt8(feature & 0xFF)], timeout: timeout)
+    }
+
+    /// Envía una petición larga y devuelve los 16 bytes de parámetros de la respuesta.
+    private func request(_ channel: HIDChannel, _ deviceIndex: UInt8, featureIndex: UInt8, function: UInt8,
+                         params: [UInt8] = [], timeout: TimeInterval = LogitechHIDPPDriver.timeout) -> Response {
         var report = [UInt8](repeating: 0, count: 20)
         report[0] = Self.longReportID
         report[1] = deviceIndex
@@ -73,18 +183,20 @@ struct LogitechHIDPPDriver: BatteryDriver {
         report[3] = (function << 4) | Self.softwareID
         for (i, byte) in params.prefix(16).enumerated() { report[4 + i] = byte }
 
-        return channel.listen(timeout: Self.timeout, send: {
+        let response: Response? = channel.listen(timeout: timeout, send: {
             channel.setOutput(reportID: Self.longReportID, report)
-        }, accept: { frame -> [UInt8]? in
-            guard frame.count >= 7, frame[0] == 0x10 || frame[0] == 0x11, frame[1] == deviceIndex else { return nil }
-            // Error HID++ 1.0 (8F) o 2.0 (FF) que corresponde a nuestra petición → abortar.
-            if frame[2] == 0x8F || frame[2] == 0xFF {
-                return frame[3] == featureIndex ? [] : nil
-            }
-            guard frame[0] == 0x11, frame.count >= 20, frame[2] == featureIndex,
-                  frame[3] == report[3] else { return nil }
-            return Array(frame[4..<20])
-        }).flatMap { $0.isEmpty ? nil : $0 }
+        }, accept: { frame in Self.parseResponse(frame, request: report) })
+        return response ?? .timeout
+    }
+
+    /// Respuesta a `request` (o su error), o `nil` si el frame es de otra cosa.
+    static func parseResponse(_ frame: [UInt8], request: [UInt8]) -> Response? {
+        guard frame.count >= 7, frame[0] == 0x10 || frame[0] == 0x11, frame[1] == request[1] else { return nil }
+        if frame[2] == 0x8F || frame[2] == 0xFF {
+            return frame[3] == request[2] && frame[4] == request[3] ? .error(frame[5]) : nil
+        }
+        guard frame[0] == 0x11, frame.count >= 20, frame[2] == request[2], frame[3] == request[3] else { return nil }
+        return .ok(Array(frame[4..<20]))
     }
 
     /// Curva aproximada de una celda LiPo de 1S (mV → %), interpolada linealmente.

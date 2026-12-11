@@ -39,10 +39,11 @@ final class DeviceManager: ObservableObject {
         rebuild()
     }
 
-    /// Todas las colecciones HID conectadas (para `--list` y diagnósticos).
+    /// Todas las colecciones HID conectadas (para `--list` y diagnósticos), incluidas las
+    /// colecciones secundarias de cada interfaz (ver `HIDDeviceInfo.collections(of:)`).
     func allDevices() -> [HIDDeviceInfo] {
         let devices = (IOHIDManagerCopyDevices(manager) as? Set<IOHIDDevice>) ?? []
-        return devices.map(HIDDeviceInfo.init).sorted {
+        return devices.flatMap(HIDDeviceInfo.collections(of:)).sorted {
             ($0.vendorID, $0.productID, $0.usagePage, $0.usage) < ($1.vendorID, $1.productID, $1.usagePage, $1.usage)
         }
     }

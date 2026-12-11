@@ -12,10 +12,17 @@ enum DriverTests {
     }
 
     static func main() {
-        print("AJAZZ SONiX 8K")
-        check(AjazzSonix8KDriver.parse([0, 0, 0x64, 1, 1, 1, 2])?.percent == 100, "frame real 00 00 64 → 100 %")
-        check(AjazzSonix8KDriver.parse([0, 0, 0, 0, 0, 0, 0]) == nil, "0 % = sin dato")
-        check(AjazzSonix8KDriver.parse([0x05, 0xAD, 0x04, 0, 0, 0, 0]) == nil, "frame transitorio rechazado")
+        print("Rongyuan (AJAZZ 2.4G 8K / Attack Shark R3)")
+        check(RongyuanDriver.parse([0, 0, 0x64, 1, 1, 1, 2])?.percent == 100, "frame real 00 00 64 01 01 → mouse 100 % (dormido)")
+        check(RongyuanDriver.parse([0, 0, 0x64, 1, 0, 1, 2])?.percent == 100, "frame real con mouse despierto")
+        check(RongyuanDriver.parse([1, 80, 55, 0, 0, 1])?.percent == 55, "teclado 80 % + mouse 55 %: se lee el slot del mouse")
+        check(RongyuanDriver.parse([0, 0, 0, 0, 0, 0, 0]) == nil, "0 % = sin dato")
+        check(RongyuanDriver.parse([0x05, 0xAD, 0x04, 0, 0, 0, 0]) == nil, "frame transitorio rechazado")
+        check(RongyuanDriver.modelName(vendorID: 0x3151, productID: 0x402D, product: "AJAZZ 2.4G 8K") == "AJAZZ AJ159 Pro",
+              "402D \"AJAZZ 2.4G 8K\" → AJAZZ AJ159 Pro")
+        check(RongyuanDriver.modelName(vendorID: 0x3151, productID: 0x402D, product: "2.4G Wireless Mouse") == "Attack Shark R3",
+              "402D \"2.4G Wireless Mouse\" → Attack Shark R3")
+        check(RongyuanDriver.brand(of: "Akko 2.4G Wireless Receiver") == "Akko", "marca desde el nombre del receptor")
 
         print("AJAZZ Compx")
         var compx = [UInt8](repeating: 0, count: 33)
@@ -57,6 +64,24 @@ enum DriverTests {
         check(LogitechHIDPPDriver.percent(fromMillivolts: 4200) == 100, "4200 mV → 100 %")
         check(LogitechHIDPPDriver.percent(fromMillivolts: 3800) == 50, "3800 mV → 50 %")
         check(LogitechHIDPPDriver.percent(fromMillivolts: 3400) == 0, "3400 mV → 0 %")
+        check(LogitechHIDPPDriver.parseUnified([62, 0x04, 0]) == BatteryReading(percent: 62, charging: false),
+              "0x1004 soc 62 % descargando")
+        check(LogitechHIDPPDriver.parseUnified([0, 0x08, 2])?.percent == 90, "0x1004 sin soc: flag full → ~90 %")
+        check(LogitechHIDPPDriver.parseUnified([0, 0x08, 2])?.charging == true, "0x1004 estado 2 = cargando")
+        check(LogitechHIDPPDriver.parseUnified([0, 0, 0]) == nil, "0x1004 sin datos")
+        check(LogitechHIDPPDriver.parseRegister0D([80, 0, 0x50])?.charging == true, "registro 0x0D 80 % cargando")
+        check(LogitechHIDPPDriver.parseRegister07([5, 0x00])?.percent == 50, "registro 0x07 nivel 5 → 50 %")
+        var hidppRequest = [UInt8](repeating: 0, count: 20)
+        hidppRequest[0] = 0x11; hidppRequest[1] = 0x01; hidppRequest[2] = 0x00; hidppRequest[3] = 0x0A
+        var hidppReply = hidppRequest; hidppReply[4] = 0x06
+        check(LogitechHIDPPDriver.parseResponse(hidppReply, request: hidppRequest) == .ok(Array(hidppReply[4..<20])),
+              "respuesta larga a la petición")
+        check(LogitechHIDPPDriver.parseResponse([0x10, 0x01, 0x8F, 0x00, 0x0A, 0x01, 0], request: hidppRequest) == .error(0x01),
+              "8F … 01 = HID++ 1.0 (pasa a registros)")
+        check(LogitechHIDPPDriver.parseResponse([0x10, 0x02, 0x8F, 0x00, 0x0A, 0x09, 0], request: hidppRequest) == nil,
+              "error de otro dispositivo ignorado")
+        check(LogitechHIDPPDriver.receiverPIDs.contains(0xC54D) && LogitechHIDPPDriver.receiverPIDs.contains(0xC52B),
+              "receptores Lightspeed C54D y Unifying C52B")
 
         print("Razer")
         let r = RazerDriver.makeReport(transaction: 0x1F, commandClass: 0x07, command: 0x80, dataSize: 0x02)
@@ -92,6 +117,53 @@ enum DriverTests {
         check(SinowealthDriver.parse([0xA1, 0, 2, 8, 2, 0, 1, 0xFF]) == nil, "frame de SignalRGB (sin 83) rechazado")
         check(SinowealthDriver.glorious.models[0x2022] == "Glorious Model O Wireless", "PID 258A:2022 → Model O")
         check(SinowealthDriver.lamzuMayaX.models[0x001E] == "LAMZU Maya X", "PID 373E:001E → Maya X")
+        // WLmouse Beast X Max por cable (HaloBattery wlmouse.py): 00 a1 00 02 02 00 83 01 60 = 96 %, cargando.
+        check(SinowealthDriver.parse([0x00, 0xA1, 0x00, 0x02, 0x02, 0x00, 0x83, 0x01, 0x60, 0, 0, 0])
+              == BatteryReading(percent: 96, charging: true), "WLmouse Beast X Max 96 % cargando (frame real)")
+        check(SinowealthDriver.wlmouse.models[0xA880] == "WLmouse Beast X Max", "36A7:A880 → Beast X Max")
+        check(SinowealthDriver.gwolves.models[0x3854] != nil, "G-Wolves receptor 8K 33E4:3854")
+
+        print("Report 0x08 (Endgame Gear XM2we / DAREU / Fantech)")
+        let r08 = Report08Driver.request()
+        check(r08.count == 17 && r08[0] == 0x08 && r08[1] == 0x04 && r08[16] == 0x49, "petición 08 04 … 49")
+        // DAREU A950 (HaloBattery dareu.py): 09 04 00 00 00 02 5a 00 … = 90 %, sin cargar.
+        check(Report08Driver.parse([0x09, 0x04, 0, 0, 0, 0x02, 0x5A, 0x00]) == BatteryReading(percent: 90, charging: false),
+              "DAREU A950 09 04 … 5a 00 → 90 %")
+        var xm2we: [UInt8] = [0x09, 0x04, 0, 0, 0, 0x02, 77, 1] + [UInt8](repeating: 0, count: 9)
+        xm2we[16] = Report08Driver.checksum(xm2we[0..<16])
+        check(Report08Driver.parse(xm2we) == BatteryReading(percent: 77, charging: true), "XM2we 77 % cargando con checksum")
+        xm2we[16] &+= 1
+        check(Report08Driver.parse(xm2we) == nil, "checksum incorrecto rechazado")
+        check(Report08Driver.parse([0x09, 0x04, 0x01, 0, 0, 0, 0, 0]) == nil, "estado 1 = ack vacío")
+        check(Report08Driver.parse([0x08, 0x04, 0, 0, 0, 0x02, 8, 0], tenths: true)?.percent == 80, "Redragon Invader Pro en décimas")
+
+        print("VAXEE")
+        check(VaxeeDriver.request(0x0B).prefix(5) == [0x0E, 0xA5, 0x0B, 0x01, 0x01], "petición 0e a5 0b 01 01")
+        check(VaxeeDriver.parse([0x0E, 0xA5, 0x0B, 0x01, 0x01, 17], command: 0x0B).flatMap(VaxeeDriver.percent(fromSteps:)) == 85,
+              "0e a5 0b … 17 → 85 %")
+        check(VaxeeDriver.parse([0x0E, 0xA5, 0x10, 0x01, 0x01, 1], command: 0x0B) == nil, "respuesta a otro comando rechazada")
+        check(VaxeeDriver.percent(fromSteps: 21) == nil, "más de 20 pasos rechazado")
+
+        print("Keychron")
+        var kc = [UInt8](repeating: 0, count: 64)
+        kc[0] = 0xB4; kc[1] = 0x06; kc[20] = 0x80 | 64
+        check(KeychronDriver.parse(kc) == BatteryReading(percent: 64, charging: true), "b4 06 … byte20 = 0xC0 → 64 % cargando")
+        kc[1] = 0x07
+        check(KeychronDriver.parse(kc) == nil, "otro comando rechazado")
+
+        print("Finalmouse")
+        let fm = FinalmouseDriver.request(.battery)
+        check(fm[0] == 0x04 && fm[1] == 2 && fm[2] == 0xA6 && fm.count == 64, "petición 04 02 a6 00")
+        let fmFrame = FinalmouseDriver.parseFrame([0x05, 5, 0xA6, 3, 73, 0x10, 0x0F])
+        check(fmFrame?.0 == 38 && fmFrame.flatMap { FinalmouseDriver.parseBatteryStatus($0.1) } == 73, "05 … 26 03 49 → 73 %")
+        check(FinalmouseDriver.percent(fromMillivolts: 3880) == 50, "3,88 V → 50 % (curva XPanel)")
+        check(FinalmouseDriver.percent(fromMillivolts: 0xFFFF) == nil, "voltaje inválido")
+
+        print("ZOWIE")
+        check(ZowieDriver.parseCW([0x68, 0x10, 80]) == BatteryReading(percent: 80, charging: nil), "EC-CW 4200 mV + 80 %")
+        check(ZowieDriver.parseCW([0, 0, 0]) == nil, "EC-CW 0 mV = sin enlace")
+        check(ZowieDriver.parseDW([0x09, 0x01, 0x85, 0, 0xC8])?.percent == 50, "DW 389 × 10 mV → 50 %")
+        check(ZowieDriver.parseDW([0x09, 0xE6, 0x85, 0, 0xC8]) == nil, "DW E6 rechazado")
 
         print("Compx (Pulsar / VXE / ATK / LAMZU / VGN / Zaopin)")
         let request = CompxDriver.makeRequest(command: 0x04)
