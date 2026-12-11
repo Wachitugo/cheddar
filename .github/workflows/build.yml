@@ -41,8 +41,17 @@ jobs:
       - name: Compilar
         run: make build
 
-      - name: Pruebas
+      - name: Pruebas (drivers + traducciones)
         run: make test
+
+      - name: Enlaces y selector de idioma de la documentación
+        run: ./scripts/check-links.sh
+
+      - name: Notas de la versión actual (validación)
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
+          ./scripts/release-notes.sh "$version" > "$RUNNER_TEMP/notes.md"
+          echo "Notas de v$version: $(wc -l < "$RUNNER_TEMP/notes.md") líneas"
 
       - name: Empaquetar (zip + DMG con nombres estables)
         run: make dist dmg
@@ -55,9 +64,9 @@ jobs:
             dist/Cheddar.dmg
             dist/Cheddar-macOS.zip
 
-      - name: Notas del release desde el CHANGELOG
+      - name: Notas del release (CHANGELOG en inglés + resumen en español)
         if: startsWith(github.ref, 'refs/tags/v')
-        run: scripts/changelog-section.sh "${GITHUB_REF_NAME}" > dist/RELEASE_NOTES.md
+        run: scripts/release-notes.sh "${GITHUB_REF_NAME}" > dist/RELEASE_NOTES.md
 
       - name: Publicar release
         if: startsWith(github.ref, 'refs/tags/v')
