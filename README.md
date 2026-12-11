@@ -80,32 +80,50 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 | 🧪 | **Experimental**: implementado a partir de documentación de otros proyectos, sin probar en hardware. [¡Ayúdanos a verificarlo!](#ayuda-a-verificar-tu-mouse) |
 | 🔜 | **Planificado**: buscamos contribuciones |
 
-| Marca | Modelos / receptor | VID:PID | Estado |
-|---|---|---|:--:|
-| **AJAZZ** | AJ159 Pro con receptor "AJAZZ 2.4G 8K" | `3151:402D` | ✅ |
-| AJAZZ | Otros receptores "2.4G 8K" SONiX (AJ159 APEX, AJ199…) | `3151:5007`, `3151:4026`, `3151:4027`, `3151:5008` | 🧪 mismo protocolo, sin probar |
-| AJAZZ | AJ159 con receptor Compx (inalámbrico / cable) | `248A:5B2F`, `248A:5B2E` | 🧪 |
-| AJAZZ | AJ159P / AJ159 Pro con receptor XCTECH | `249A:5C2F` | 🧪 |
+| Marca | Modelos / receptor | VID:PID | Estado | Fuente |
+|---|---|---|:--:|---|
+| **AJAZZ** | AJ159 Pro con receptor "AJAZZ 2.4G 8K" ¹ | `3151:402D` | ✅ | ajazz-control-center, BatteryTray |
+| AJAZZ | AJ159 APEX (base 8K) y otros receptores "8K" de SONiX | `3151:5007`, `3151:*` con "8K" | 🧪 | BatteryTray (receptores Rongyuan) |
+| AJAZZ | AJ159 con receptor Compx (inalámbrico / cable) | `248A:5B2F`, `248A:5B2E` | 🧪 | aj159-battery-plasmoid |
+| AJAZZ | AJ159P / AJ159 Pro con receptor XCTECH | `249A:5C2F` | 🧪 | Ajazz-AJ159P-Linux |
+| Rongyuan / ROYUAN | Receptores 2.4G de la familia Rongyuan (Akko, MonsGeek, Epomaker, Dareu, Attack Shark R3…) ² | 88 PIDs de `3151`, `0C45`, `05AC`… | 🧪 | BatteryTray |
 | **Attack Shark** | X11, X3, X6, R1, V3 Pro, V6 (receptor Xenta) | `1D57:FA60`, `1D57:FA65` | 🧪 |
-| **Logitech** | Receptores Unifying, Bolt y Lightspeed; mouses HID++ 2.0 | `046D:*` | 🧪 |
-| **Razer** | Mouses inalámbricos con el protocolo de 90 bytes | `1532:*` | 🧪 |
-| **SteelSeries** | Aerox 3 / 5 / 9 Wireless, Prime (Mini) Wireless | `1038:1838`, `183A`, `1878`, `187A`, `1852`, `1854`, `185C`, `185E`, `1860`, `1862`, `1858`, `185A`, `1874`, `1876`, `1840`, `1842`, `1848`, `184A` | 🧪 |
-| SteelSeries | Rival 3 Wireless (Gen 1 y 2), Rival 650 Wireless | `1038:1830`, `1872`, `1726`, `172B` | 🧪 |
-| **HyperX** | Pulsefire Haste Wireless (receptor / cable) | `03F0:028E`, `03F0:048E` | 🧪 |
-| HyperX | Pulsefire Haste 2 Wireless | `03F0:0D97`, `03F0:0F98` | 🧪 |
-| **Glorious** | Model O, O-, D y D- Wireless (receptor y cable) | `258A:2022`, `2024`, `2023`, `2025`, `2011`, `2013`, `2012`, `2014` | 🧪 |
-| **Pulsar** | X2 V2 Mini, X2 CrazyLight Mini, X2N CrazyLight, 8K Dongle Gen.2 | `3710:5406`, `3414`, `3510`, `3554:F508`, `F507` | 🧪 |
-| **VXE / ATK** | VXE R1 Pro / Pro Max / SE+, ATK X1 Pro, ATK Fire X 8K | `3554:F58A`, `F58C`, `F58F`, `373B:1272`, `1273`, `1085`, `101A`, `101B` | 🧪 |
-| **LAMZU** | Atlantis V2 (receptor Compx) | `3554:F50D`, `F50F` | 🧪 |
-| LAMZU | Maya X (8K dongle / cable) | `373E:001E`, `001C` | 🧪 |
-| **VGN** | Dragonfly 4K | `3554:F505`, `F506` | 🧪 |
-| **Zaopin** | Z2 4K | `3554:F527`, `F526` | 🧪 |
-| **Teevolution** | Terra Pro | `3554:F523`, `F520` | 🧪 |
-| Otros receptores Compx | Cualquier mouse de `3554` / `373B` / `3710` con la colección `FF02:0002` | `3554:*`, `373B:*`, `3710:*` | 🧪 genérico |
-| **Ninjutso** | Sora V3 | `093A:EB02`, `093A:E010` | 🧪 |
-| **Darmoshark** | N5 y otros con receptor "1K NRF Receiver" | `1915:0723`, `1915:073C` | 🧪 |
-| **Bluetooth** | Magic Mouse y mouses que macOS ya reconoce (`BatteryPercent`) | — | ✅ mecanismo nativo de macOS |
-| Darmoshark (chip Telink `248A:FF**`), Ninjutso Sora V2, WLmouse, G-Wolves, LAMZU Tachi, Endgame Gear, VAXEE… | — | — | 🔜 hay protocolos documentados, faltan pruebas y PIDs confirmados |
+| **Logitech** | Receptores Lightspeed (`C539`, `C53A`, `C53D`, `C53F`, `C541`, `C545`, `C547`, `C54D`), Unifying (`C52B`, `C532`), Nano (`C52F`, `C534`, `C531`…), Bolt (`C548`) y PRO X3 (`C54F`, `C0A9`): G Pro X Superlight 1/2, G502 X, G305, G703/G903, MX Master 3/3S, MX Anywhere… | `046D:*` | 🧪 | Solaar (hechos), HaloBattery |
+| **Razer** | Viper V2/V3 Pro, DeathAdder V3 Pro/HyperSpeed, Basilisk V3 Pro/X HyperSpeed, Orochi V2, Naga V2 Pro, Cobra Pro, dongles HyperSpeed… (report de 90 bytes) | `1532:*` | 🧪 | openrazer (hechos) |
+| **SteelSeries** | Aerox 3 / 5 / 9 Wireless, Prime (Mini) Wireless | `1038:1838`, `183A`, `1878`, `187A`, `1852`, `1854`, `185C`, `185E`, `1860`, `1862`, `1858`, `185A`, `1874`, `1876`, `1840`, `1842`, `1848`, `184A` | 🧪 | rivalcfg, HaloBattery |
+| SteelSeries | Rival 3 Wireless (Gen 1 y 2), Rival 650 Wireless | `1038:1830`, `1872`, `1726`, `172B` | 🧪 | rivalcfg |
+| **HyperX** | Pulsefire Haste Wireless (receptor / cable) | `03F0:028E`, `03F0:048E` | 🧪 | haste-control |
+| HyperX | Pulsefire Haste 2 Wireless | `03F0:0D97`, `03F0:0F98` | 🧪 | HaloBattery |
+| **Glorious** | Model O, O-, D y D- Wireless (receptor y cable) | `258A:2022`, `2024`, `2023`, `2025`, `2011`, `2013`, `2012`, `2014` | 🧪 | HaloBattery, mxw |
+| **WLmouse** | Beast X, Beast X Max, Beast X Mini Pro | `36A7:A887`, `A880`, `A881`, `A868` | 🧪 | mouse-battery-tray vía HaloBattery |
+| **G-Wolves** | Receptor 8K compartido; HTS Plus, Lycan, HTXU, Fenrir Pro/Asym, HTX Mini, WARG, HTM Plus, HSK Pro 2.0 | `33E4:3854` y PIDs de cada modelo | 🧪 | mouse.xyz vía HaloBattery |
+| **Endgame Gear** | XM2we | `3367:1961` | 🧪 | xm2we-linux vía HaloBattery |
+| **DAREU** | A950 (receptor Compx) | `260D:1074`, `1084` | 🧪 | MousePower vía HaloBattery |
+| **Fantech** / Redragon | Helios Go XD5 (cable / receptor), Redragon Invader Pro | `25A7:FA7B`, `FA7C`, `FA7E` | 🧪 | xd5-go-web vía HaloBattery |
+| **VAXEE** | XE-S, E1 y otros inalámbricos (receptores VXD) | `3057:*` (página `FF05`) | 🧪 | VAXEE web driver vía HaloBattery |
+| **ZOWIE** | EC-CW (receptor / cable), U2, serie DW | `04A5:8006`, `8005`, `8008`, `800A` | 🧪 | zowie-battery-tray vía HaloBattery |
+| **Finalmouse** | UltralightX (dongle) | `361D:0100` | 🧪 | XPanel vía HaloBattery |
+| **Keychron** | M5, receptores Ultra-Link 8K y Link-KM | `3434:D048`, `D028`, `D026` | 🧪 | keychron-battery-dkms vía HaloBattery |
+| **Pulsar** | X2 V2 Mini, X2 CrazyLight Mini, X2N CrazyLight, 8K Dongle Gen.2 | `3710:5406`, `3414`, `3510`, `3554:F508`, `F507` | 🧪 | vxe-mouse-battery, HaloBattery |
+| **VXE / ATK** | VXE R1 Pro / Pro Max / SE+, ATK X1 Pro, ATK Fire X 8K | `3554:F58A`, `F58C`, `F58F`, `373B:1272`, `1273`, `1085`, `101A`, `101B` | 🧪 | vxe-mouse-battery, HaloBattery |
+| **LAMZU** | Atlantis V2 (receptor Compx) | `3554:F50D`, `F50F` | 🧪 | HaloBattery |
+| LAMZU | Maya X (8K dongle / cable) | `373E:001E`, `001C` | 🧪 | HaloBattery |
+| **VGN** | Dragonfly 4K | `3554:F505`, `F506` | 🧪 | HaloBattery |
+| **Zaopin** | Z2 4K | `3554:F527`, `F526` | 🧪 | HaloBattery |
+| **Teevolution** | Terra Pro | `3554:F523`, `F520` | 🧪 | HaloBattery |
+| Otros receptores Compx | Cualquier mouse de `3554` / `373B` / `3710` con la colección `FF02:0002` | `3554:*`, `373B:*`, `3710:*` | 🧪 genérico | vxe-mouse-battery |
+| **Ninjutso** | Sora V3 | `093A:EB02`, `093A:E010` | 🧪 | HaloBattery |
+| **Darmoshark** | N5 y otros con receptor "1K NRF Receiver" | `1915:0723`, `1915:073C` | 🧪 | darmoshark-battery (hechos) |
+| **Bluetooth** | Magic Mouse y mouses que macOS ya reconoce (`BatteryPercent`) | — | ✅ mecanismo nativo de macOS | — |
+| **Corsair** | Dark Core RGB Pro SE, M65 RGB Ultra Wireless, M75 Wireless (protocolo "bragi"); Sabre v2 Pro (Compx) | `1B1C:1B7F`, `1BA6`, `1BB5`, `1BDC`, `2B2A` | 🔜 | ckb-next / OpenLinkHub vía HaloBattery |
+| **MCHOSE** | L7 / M7 / A7 / K7 (bytes invertidos), G7 | `5253:*`, `A8A5:2255` | 🔜 | mchose-linux vía HaloBattery |
+| **Rapoo** | VT7, VT9 Pro (reportes pasivos) | `24AE:1413`, `4613`, `185A` | 🔜 | RAPOO HUB vía HaloBattery |
+| **G-Wolves** (protocolo antiguo) | VUK, HT-S2, Fenrir Max, HTS Ultra, HTR, HSK Pro/Plus/Lite, ACE… | `33E4:*` | 🔜 | mouse.xyz vía HaloBattery |
+| Darmoshark (chip Telink `248A:FF**`), Ninjutso Sora V2, LAMZU Tachi, Scyrox, Cougar, HECATE, Hitscan, Roccat / Turtle Beach | — | — | 🔜 | hay protocolos documentados, faltan pruebas y PIDs confirmados |
+
+¹ El receptor `3151:402D` también lo usan el **AJ179 Pro** y el **Attack Shark R3**. Cheddar lo distingue por el nombre del producto: "AJAZZ 2.4G 8K" se muestra como AJ159 Pro y "2.4G Wireless Mouse" como Attack Shark R3. El modelo exacto (AJ159 Pro vs AJ179 Pro) solo se puede leer con una consulta de ID que el mouse responde estando despierto; todavía no está implementada.
+
+² Solo se consulta la colección `FFFF:0002` de los receptores de mouse; se excluyen los receptores de teclado conocidos.
 
 > [!NOTE]
 > Los drivers experimentales vienen activados. Si alguno te da problemas, puedes desactivarlos en **Preferencias → Dispositivos**.
@@ -200,7 +218,7 @@ Haz **3 mediciones**: Cheddar muestra el promedio y te avisa si difieren más de
 APP=/Applications/Cheddar.app/Contents/MacOS/Cheddar
 
 $APP --print   # lee la batería de todos los mouses compatibles
-# [Verificado] AJAZZ AJ159 Pro (AJAZZ, 3151:402D): 100%
+# [Verificado] AJAZZ AJ159 Pro (AJAZZ / Attack Shark, 3151:402D): 100%
 
 $APP --list    # lista todas las colecciones HID (para reportar mouses nuevos)
 # VID:PID    Página:Uso  Transporte  Driver                 Producto
@@ -313,7 +331,7 @@ cheddar/
 │   │   ├── BatteryDriver.swift    # protocolo + registro de drivers
 │   │   ├── ConfigurableDriver.swift # arquitectura para configurar mouses (DPI, polling…)
 │   │   ├── HIDChannel.swift       # E/S HID síncrona con timeouts
-│   │   ├── AjazzSonix8KDriver.swift  AjazzCompxDriver.swift  AjazzXctechDriver.swift
+│   │   ├── RongyuanDriver.swift   AjazzCompxDriver.swift  AjazzXctechDriver.swift
 │   │   ├── AttackSharkDriver.swift   LogitechHIDPPDriver.swift  RazerDriver.swift
 │   │   └── GenericHIDBatteryDriver.swift
 │   └── UI/                        # ícono de la barra, tarjetas, preferencias y configuración
@@ -330,7 +348,7 @@ cheddar/
 - [x] Arquitectura de configuración (`ConfigurableDriver`, ventana por dispositivo)
 - [ ] Verificar en hardware los drivers 🧪 (Attack Shark, Logitech, Razer y otras variantes de AJAZZ)
 - [ ] Estado de carga en el receptor AJAZZ 2.4G 8K (el byte candidato está identificado, pero falta confirmarlo)
-- [ ] Más marcas: SteelSeries, HyperX, Glorious, Pulsar, Lamzu, VXE… ([busca contribuciones](CONTRIBUTING.md))
+- [ ] Más marcas: Corsair, MCHOSE, Rapoo, G-Wolves (protocolo antiguo)… ([busca contribuciones](CONTRIBUTING.md))
 - [ ] Historial y gráfico de descarga
 - [ ] Firma y notarización con Apple Developer ID
 - [ ] **Configuración del mouse** (DPI, polling rate, botones, RGB, LOD…). Está **deshabilitada a propósito**: escribir comandos sin verificar puede dejar el mouse desconfigurado. Cada capacidad se habilitará por modelo solo cuando su protocolo esté capturado del driver oficial y probado en hardware real.
@@ -353,18 +371,21 @@ Cheddar **reimplementa** protocolos que otros proyectos documentaron públicamen
 | [Rafael-Ibarra-Beltran/aj159-battery-plasmoid](https://github.com/Rafael-Ibarra-Beltran/aj159-battery-plasmoid) | MIT | Feature report `0x0C` de los receptores AJAZZ Compx |
 | [Khabarovsk6000/Ajazz-AJ159P-Linux](https://github.com/Khabarovsk6000/Ajazz-AJ159P-Linux) | MIT | Query `0x10` y frames `C0` del receptor XCTECH |
 | [Attack-Shark-Battery-KDE](https://gitlab.com/kxinha/Attack-Shark-Battery-KDE) y [daeoxide/attackshark-battery-windows](https://github.com/daeoxide/attackshark-battery-windows) | MIT | Frames pasivos `03 MM 40 ST NN` de Attack Shark |
-| [Solaar](https://github.com/pwr-Solaar/Solaar) | GPL-2.0 | Referencia de las features de batería de Logitech HID++ 2.0 |
-| [openrazer](https://github.com/openrazer/openrazer) | GPL-2.0 (driver) | Formato de los reports de 90 bytes de Razer |
+| [Solaar](https://github.com/pwr-Solaar/Solaar) | GPL-2.0 | Referencia (solo hechos) de las features de batería HID++ 2.0, los registros HID++ 1.0 y los PIDs de receptores de Logitech |
+| [openrazer](https://github.com/openrazer/openrazer) | GPL-2.0 (driver) | Formato (solo hechos) de los reports de 90 bytes de Razer, PIDs y transaction IDs |
+| [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) | MIT | Lista de receptores Rongyuan y significado de los bytes de la consulta `0xF7` |
+| [krisgfx9/Wireless-Device-Battery-Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) | GPL-3.0 (solo hechos) | Consulta de ID de modelo de los receptores Rongyuan (AJ159 / AJ179) |
+| [vamyane/MousePower](https://github.com/vamyane/MousePower) | MIT | Variante DAREU (feature `0x08` → input `0x09`) |
 | [flozz/rivalcfg](https://github.com/flozz/rivalcfg) | WTFPL | Comandos de batería `0x92`/`0xD2` y `AA 01` de SteelSeries y sus PIDs |
 | [3F3Feng/trafficmonitor-mousemonitor](https://github.com/3F3Feng/trafficmonitor-mousemonitor) | MIT | Colección `0xFFC0` y decodificación del nivel en SteelSeries |
 | [okms/haste-control](https://github.com/okms/haste-control) | MIT | Protocolo del HyperX Pulsefire Haste Wireless (heartbeat `0x51`), verificado en macOS |
-| [HeyOkay/HaloBattery](https://github.com/HeyOkay/HaloBattery) | MIT | Notas de protocolo y confirmaciones en hardware: HyperX Haste 2, Glorious, LAMZU, Pulsar/VXE/ATK/VGN/Zaopin/Teevolution, Ninjutso Sora V3, Darmoshark, SteelSeries |
+| [HeyOkay/HaloBattery](https://github.com/HeyOkay/HaloBattery) | MIT | Notas de protocolo y confirmaciones en hardware: HyperX Haste 2, Glorious, LAMZU, Pulsar/VXE/ATK/VGN/Zaopin/Teevolution, Ninjutso Sora V3, Darmoshark, SteelSeries, WLmouse, G-Wolves, Endgame Gear, DAREU, Fantech, VAXEE, ZOWIE, Finalmouse, Keychron y receptores Logitech (cada proveedor cita su fuente original) |
 | [sizzlins/vxe-mouse-battery](https://github.com/sizzlins/vxe-mouse-battery) | MIT | Paquete Compx de 16 bytes (report `0x08`) y su checksum, verificado en VXE R1 PRO |
 | [Ryu-CZ/hid-glorious-battery](https://github.com/Ryu-CZ/hid-glorious-battery) y [korkje/mxw](https://github.com/korkje/mxw) | GPL-2.0 / — | Consulta `00 00 02 02 00 83` de Glorious (Sinowealth) |
 | [ayasaki-exs/darmoshark-battery](https://github.com/ayasaki-exs/darmoshark-battery) | GPL-2.0 | Consulta de energía y formatos de respuesta de Darmoshark (Nordic) |
 
 > [!IMPORTANT]
-> Este proyecto **no está afiliado ni respaldado** por AJAZZ, Attack Shark, Logitech, Razer, SteelSeries, HyperX, Glorious, Pulsar, LAMZU, VXE, ATK, VGN, Zaopin, Teevolution, Ninjutso, Darmoshark ni Apple. Las marcas mencionadas pertenecen a sus respectivos dueños.
+> Este proyecto **no está afiliado ni respaldado** por AJAZZ, Attack Shark, Logitech, Razer, SteelSeries, HyperX, Glorious, Pulsar, LAMZU, VXE, ATK, VGN, Zaopin, Teevolution, Ninjutso, Darmoshark, WLmouse, G-Wolves, Endgame Gear, DAREU, Fantech, Redragon, VAXEE, BenQ ZOWIE, Finalmouse, Keychron, Corsair, MCHOSE, Rapoo ni Apple. Las marcas mencionadas pertenecen a sus respectivos dueños.
 
 ## 💖 Apoya el proyecto
 

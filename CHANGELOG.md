@@ -7,6 +7,24 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ## [Unreleased]
 
+### Corregido
+- macOS crea un `IOHIDDevice` por interfaz USB y solo expone la primera colección como "primaria": los drivers que usan una colección secundaria (p. ej. Logitech `FF00:0002`) nunca coincidían. Ahora se evalúan todas las colecciones de `DeviceUsagePairs`.
+- Receptor AJAZZ "2.4G 8K": el parser ahora entiende la respuesta `0xF7` por slots (teclado / mouse / dormido); se sigue rechazando el frame transitorio `05 AD 04`.
+
+### Cambiado
+- El driver AJAZZ SONiX 8K pasa a ser **RongyuanDriver** (mismo id `ajazz-sonix-8k`, se conservan las preferencias). El receptor `3151:402D` se nombra según el producto: "AJAZZ 2.4G 8K" → AJ159 Pro, "2.4G Wireless Mouse" → Attack Shark R3. Se quitó `3151:4026` (mouse con cable, sin consulta de batería).
+- 🧪 **Logitech**: receptores detectados por PID (Lightspeed, Unifying, Nano, Bolt), PRO X3 (`C54F`/`C0A9`) en `FF43`, registros de batería HID++ 1.0 (`0x0D`/`0x07`) y niveles por flags de la feature `0x1004`.
+- 🧪 **Razer**: también se prueba el transaction ID `0x80` (Mamba Wireless).
+- README: tabla de compatibilidad con columna **Fuente**, entradas 🔜 de Corsair, MCHOSE, Rapoo y G-Wolves (protocolo antiguo), y créditos con licencias.
+
+### Agregado
+- Drivers experimentales de solo lectura, reimplementados desde las descripciones de HaloBattery (MIT) y sus fuentes:
+  - 🧪 **Rongyuan / ROYUAN**: 88 receptores 2.4G (BatteryTray, MIT).
+  - 🧪 **WLmouse** Beast X / X Max / X Mini Pro (`36A7`) y **G-Wolves** (`33E4`, receptor 8K y modelos de protocolo nuevo): consulta Sinowealth.
+  - 🧪 **Endgame Gear** XM2we (`3367:1961`), **DAREU** A950 (`260D`), **Fantech** Helios Go XD5 y **Redragon** Invader Pro (`25A7`): feature `0x08` → input `0x09`.
+  - 🧪 **VAXEE** (`3057`, feature `0x0E`), **BenQ ZOWIE** EC-CW / U2 / DW (`04A5`), **Finalmouse** UltralightX (`361D:0100`) y **Keychron** M5 / Ultra-Link 8K (`3434`).
+- Pruebas de los parsers nuevos con frames citados de sus fuentes.
+
 ## [1.1.0] - 2026-12-10
 
 ### Agregado
