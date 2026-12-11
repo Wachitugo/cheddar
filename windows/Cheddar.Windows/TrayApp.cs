@@ -59,7 +59,9 @@ public sealed class TrayApp : ApplicationContext
     public TrayApp(bool showWindow, bool splash)
     {
         Current = this;
-        _ui.CreateControl();
+        // A hidden control only gets a window handle when asked for it; without one, InvokeRequired is
+        // false and OnUi would run UI work (tray icon, taskbar COM calls) on the reading thread.
+        _ = _ui.Handle;
         _devices = new DeviceManager(_settings.IncludeExperimental);
         _devices.Changed += () => OnUi(RenderAll);
         _devices.ReadingReceived += (mouse, reading) => OnUi(() => CheckLowBattery(mouse, reading));
@@ -263,7 +265,7 @@ public sealed class TrayApp : ApplicationContext
         var (known, found, rect) = Shell.NotifyIconRect(_tray);
         Shell.Debug($"pin check: identity={known} found={found} rect={rect} taskbar={bar?.Bounds} edge={bar?.Edge} tray={bar?.Tray} dpi={bar?.Dpi} autohide={bar?.AutoHide} dark={Shell.IsTaskbarDark()}");
         if (!known || bar is null) return;
-        var hidden = TaskbarLogic.IsIconHidden(found, rect, bar.Bounds);
+        var hidden = TaskbarLogic.IsIconHidden(found, rect, bar.Bounds, bar.Tray);
         Shell.Debug($"pin check: hidden={hidden}");
         if (hidden != _iconHidden)
         {

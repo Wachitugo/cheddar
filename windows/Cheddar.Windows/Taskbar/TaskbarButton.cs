@@ -32,6 +32,11 @@ internal static unsafe class TaskbarButton
         get
         {
             if (_list != IntPtr.Zero || _failed) return _list;
+            if (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
+            {
+                Shell.Debug("ITaskbarList3 failed: called outside the UI thread");
+                return IntPtr.Zero;
+            }
             var clsid = ClsidTaskbarList;
             var iid = IidTaskbarList3;
             var hr = CoCreateInstance(ref clsid, IntPtr.Zero, CLSCTX_INPROC_SERVER, ref iid, out var list);

@@ -201,6 +201,16 @@ public class TaskbarTests
     }
 
     [Fact]
+    public void IconReportedAtTheChevronIsHidden()
+    {
+        // Windows 11 (seen in CI): a hidden icon reports the ^ button, the first element of the tray.
+        var bar = new Rectangle(0, 720, 1024, 48);
+        var tray = new Rectangle(790, 720, 234, 48);
+        Assert.True(TaskbarLogic.IsIconHidden(true, new Rectangle(790, 720, 32, 48), bar, tray));
+        Assert.False(TaskbarLogic.IsIconHidden(true, new Rectangle(822, 720, 32, 48), bar, tray));
+    }
+
+    [Fact]
     public void PinGuideOnlyWhenHiddenAndNotDismissed()
     {
         Assert.True(TaskbarLogic.ShouldShowPinGuide(true, true, false));

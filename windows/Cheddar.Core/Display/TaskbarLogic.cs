@@ -132,9 +132,12 @@ public static class TaskbarLogic
     /// The tray icon is in the overflow (behind "^") when <c>Shell_NotifyIconGetRect</c> fails or returns a
     /// rectangle that is not on the taskbar.
     /// </summary>
-    public static bool IsIconHidden(bool rectFound, Rectangle icon, Rectangle taskbar)
+    /// <param name="tray">Notification area; on Windows 11 a hidden icon reports the rectangle of the ^ button,
+    /// which is the first element of the notification area.</param>
+    public static bool IsIconHidden(bool rectFound, Rectangle icon, Rectangle taskbar, Rectangle tray = default)
     {
         if (!rectFound || icon.Width <= 0 || icon.Height <= 0 || taskbar.IsEmpty) return true;
+        if (!tray.IsEmpty && Math.Abs(icon.Left - tray.Left) <= 2 && Math.Abs(icon.Top - tray.Top) <= 2) return true;
         var overlap = Rectangle.Intersect(icon, taskbar);
         return overlap.Width * 2 < icon.Width || overlap.Height * 2 < icon.Height;
     }
