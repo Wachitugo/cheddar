@@ -1,0 +1,73 @@
+name: Windows (beta)
+
+on:
+  push:
+    branches: [main, windows-beta]
+    tags: ["v*"]
+    paths-ignore: ["Sources/**", "Tests/**", "Resources/**"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Pruebas
+        run: dotnet test windows/Cheddar.Windows.Tests/Cheddar.Windows.Tests.csproj -c Release --logger "console;verbosity=normal"
+
+      - name: Publicar (x64 y ARM64, un solo .exe autocontenido y comprimido)
+        run: |
+          foreach ($rid in @("win-x64", "win-arm64")) {
+            $out = "dist/$rid"
+            dotnet publish windows/Cheddar.Windows/Cheddar.Windows.csproj -c Release -r $rid -o $out
+            Copy-Item windows/LEEME.txt $out/
+            Get-ChildItem $out -Exclude Cheddar.exe, LEEME.txt | Remove-Item -Recurse -Force
+            Get-ChildItem $out | Format-Table Name, @{n="MB"; e={[math]::Round($_.Length / 1MB, 1)}}
+          }
+          Compress-Archive -Path dist/win-x64/* -DestinationPath dist/Cheddar-Windows.zip -Force
+          Compress-Archive -Path dist/win-arm64/* -DestinationPath dist/Cheddar-Windows-arm64.zip -Force
+          Get-ChildItem dist -File | Format-Table Name, Length, @{n="MiB"; e={[math]::Round($_.Length / 1MB, 1)}}
+
+      - name: Probar el exe publicado (x64)
+        run: |
+          $exe = "dist/win-x64/Cheddar.exe"
+          foreach ($arg in @("--version", "--list", "--print")) {
+            $p = Start-Process $exe -ArgumentList $arg -RedirectStandardOutput "smoke.txt" -RedirectStandardError "smoke-err.txt" -Wait -PassThru -NoNewWindow
+            Write-Host "== Cheddar.exe $arg (código $($p.ExitCode))"; Get-Content smoke.txt, smoke-err.txt
+            if ($arg -ne "--print" -and $p.ExitCode -ne 0) { throw "Cheddar.exe $arg falló" }
+          }
+          if (-not (Select-String -Path smoke.txt, smoke-err.txt -Pattern "mouse" -Quiet)) { throw "--print no escribió nada" }
+          # La app de bandeja debe arrancar y seguir abierta (detecta ensamblados faltantes).
+          $tray = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 10
+          if ($tray.HasExited) { throw "La app de bandeja se cerró con código $($tray.ExitCode)" }
+          Stop-Process -Id $tray.Id -Force
+          Write-Host "La app de bandeja arrancó bien."
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cheddar-Windows
+          path: |
+            dist/Cheddar-Windows.zip
+            dist/Cheddar-Windows-arm64.zip
+
+      - name: Publicar en el release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Cheddar-Windows.zip
+            dist/Cheddar-Windows-arm64.zip

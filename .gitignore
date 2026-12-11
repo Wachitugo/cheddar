@@ -5,5 +5,11 @@ dist/
 xcuserdata/
 .swiftpm/
 
+# Windows (.NET)
+windows/**/bin/
+windows/**/obj/
+*.user
+.vs/
+
 # Claude Code (agent worktrees, local settings)
 .claude/

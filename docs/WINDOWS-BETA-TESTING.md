@@ -1,0 +1,68 @@
+# Guía para probar Cheddar en Windows (beta)
+
+¡Gracias por ayudar! 🧀 Esta guía toma unos 10 minutos. No necesitas saber programar.
+
+Cheddar **solo lee** la batería: no cambia nada del mouse ni del sistema, no pide permisos de administrador y se quita borrando la carpeta.
+
+## 1. Descargar
+
+- Si hay release: [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) (o `Cheddar-Windows-arm64.zip` si tu PC es ARM/Snapdragon).
+- Si no, quien te pidió la prueba te pasará el zip directamente.
+
+Descomprime el zip en una carpeta normal (no lo ejecutes desde dentro del zip).
+
+## 2. Abrir la app
+
+1. Doble clic en `Cheddar.exe`.
+2. Si aparece **"Windows protegió su PC"**: haz clic en **Más información** → **Ejecutar de todas formas**. Aparece porque la app no tiene una firma de pago de Microsoft.
+3. Busca el ícono del mouse junto al reloj (si no está, abre la flecha **^** de la bandeja).
+
+## 3. Qué probar
+
+Marca lo que funcione y lo que no:
+
+- [ ] ¿Aparece el ícono en la bandeja?
+- [ ] Al hacer clic, ¿el menú muestra tu mouse con un porcentaje?
+- [ ] ¿El porcentaje coincide con el del programa oficial del fabricante (si lo tienes)?
+- [ ] Desconecta y vuelve a conectar el receptor: ¿el menú se actualiza en unos segundos?
+- [ ] **Medir DPI…**: con una regla, desliza el mouse 10 cm. ¿El resultado se parece al DPI configurado?
+- [ ] **Medir polling rate…**: ¿muestra un valor razonable (125 / 500 / 1000 Hz…)?
+- [ ] **Preferencias…**: cambia el umbral de batería baja y "Mostrar el porcentaje en el ícono". ¿Se aplica?
+- [ ] ¿Algún error, cuelgue o ventana extraña?
+
+## 4. Enviar los resultados
+
+1. En la carpeta de Cheddar, haz clic derecho en un espacio vacío → **Abrir en Terminal** (o escribe `powershell` en la barra de direcciones del Explorador y pulsa Enter).
+2. Ejecuta y copia la salida completa de estos comandos:
+
+   ```powershell
+   .\Cheddar.exe --version | Out-Host
+   .\Cheddar.exe --list | Out-Host
+   .\Cheddar.exe --print | Out-Host
+   ```
+
+3. Abre un issue con la plantilla **"Prueba de la beta de Windows"**: <https://github.com/Wachitugo/cheddar/issues/new?template=windows_beta.md> y pega ahí todo, junto con la marca y el modelo exactos de tu mouse y tu versión de Windows.
+
+Si no tienes cuenta de GitHub, mándale el texto a quien te pidió la prueba.
+
+## 5. (Opcional, avanzado) Capturar el protocolo con Wireshark + USBPcap
+
+Esto sirve para que Cheddar aprenda a leer (y en el futuro configurar) mouses que todavía no entiende, por ejemplo el **DPI del AJAZZ AJ159 Pro**. Solo hace falta el programa oficial del fabricante y unos 15 minutos.
+
+> La captura guarda **solo** el tráfico USB del mouse que elijas. No contiene contraseñas ni lo que escribes si filtras por el mouse, pero revísala antes de compartirla si capturas todo el bus.
+
+1. **Instala Wireshark** desde <https://www.wireshark.org/download.html>. Durante la instalación, marca **"Install USBPcap"** y reinicia el PC cuando lo pida.
+2. **Instala el programa oficial** de tu mouse (p. ej. el driver de AJAZZ para el AJ159 Pro) y comprueba que lo detecta.
+3. **Averigua el VID del mouse:** ejecuta `.\Cheddar.exe --list | Out-Host` y apunta el `VID:PID` de tu receptor (p. ej. `3151:402D` → VID `0x3151`).
+4. **Empieza a capturar:** abre Wireshark y haz doble clic en la interfaz **USBPcap1** (si hay varias, usa la que muestre tráfico al mover el mouse).
+5. **Encuentra tu mouse:** con la captura en marcha, **desconecta y vuelve a conectar el receptor** (así Windows vuelve a leer sus descriptores). Escribe en la barra de filtro `usb.idVendor == 0x3151` (cambia el número por tu VID) y pulsa Enter. En el paquete que aparece, mira el campo **Device address** (`usb.device_address`), por ejemplo `7`. Luego cambia el filtro a `usb.device_address == 7` para ver solo el tráfico de tu receptor.
+6. **Graba estas acciones, de una en una**, esperando ~3 segundos entre cada una y anotando la hora o el orden:
+   1. Abrir el programa oficial (lee la configuración actual).
+   2. Cambiar el DPI de una etapa (p. ej. de 800 a 1600) y **guardar/aplicar**.
+   3. Volver a dejarlo como estaba.
+   4. Cambiar el polling rate (p. ej. de 1000 a 500 Hz) y aplicar; luego volver al valor original.
+   5. (Si existe) cambiar el debounce, el LOD o el tiempo de reposo, y volver al original.
+7. **Detén la captura** (cuadrado rojo) y guárdala: **Archivo → Guardar como… → formato `pcapng`** (por ejemplo `aj159pro-dpi.pcapng`).
+8. **Envíala:** súbela a un issue nuevo (arrastra el archivo; si GitHub no acepta `.pcapng`, comprímelo en `.zip`) junto con la lista de acciones y los valores que usaste.
+
+Con eso se puede implementar la configuración de forma segura: Cheddar solo enviará comandos que se hayan visto en una captura real y verificado en hardware (ver [CONTRIBUTING](../CONTRIBUTING.md#capturar-protocolo)).

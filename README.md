@@ -13,16 +13,14 @@ Multimarca, nativa y sin drivers del fabricante.
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 [![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)](#cómo-funciona)
 [![Build](https://github.com/Wachitugo/cheddar/actions/workflows/build.yml/badge.svg)](https://github.com/Wachitugo/cheddar/actions/workflows/build.yml)
+[![Windows beta](https://github.com/Wachitugo/cheddar/actions/workflows/windows.yml/badge.svg)](https://github.com/Wachitugo/cheddar/actions/workflows/windows.yml)
 
 ### Descargar
 
 <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg"><img src="https://img.shields.io/badge/Descargar_para_macOS-.dmg-FFB020?style=for-the-badge&logo=apple&logoColor=white" alt="Descargar para macOS (.dmg)"></a>
-<img src="https://img.shields.io/badge/Windows_(beta)-pr%C3%B3ximamente-9E9E9E?style=for-the-badge&logo=windows&logoColor=white" alt="Windows (beta): próximamente">
-<!-- Cuando exista la versión de Windows, reemplaza la imagen anterior por:
 <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip"><img src="https://img.shields.io/badge/Descargar_para_Windows_(beta)-.zip-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows (beta)"></a>
--->
 
-<sub>macOS 13 o posterior · Apple Silicon e Intel · <a href="#instalación">Cómo instalar</a> · <a href="https://github.com/Wachitugo/cheddar/releases">Todas las versiones</a></sub>
+<sub>macOS 13 o posterior (Apple Silicon e Intel) · Windows 10/11 <b>beta</b> (x64; <a href="https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows-arm64.zip">ARM64</a>) · <a href="#instalación">Cómo instalar</a> · <a href="https://github.com/Wachitugo/cheddar/releases">Todas las versiones</a></sub>
 
 <img src="docs/images/menu-preview.png" width="420" alt="Menú de Cheddar con varios mouses">
 
@@ -38,6 +36,8 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 
 - [Características](#características)
 - [Compatibilidad](#compatibilidad)
+- [Plataformas](#plataformas)
+- [Windows (beta)](#windows-beta)
 - [Instalación](#instalación)
 - [Uso](#uso)
 - [Preferencias](#preferencias)
@@ -156,6 +156,27 @@ Los fabricantes de mouses gaming (AJAZZ, Attack Shark, Razer…) casi nunca publ
 ### Ayuda a verificar tu mouse
 
 ¿Tienes uno de los mouses 🧪? Ejecuta `--print` (ver [Uso por terminal](#uso-por-terminal)) y abre un [issue de dispositivo](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.md) con el resultado. Si la lectura coincide con la del software oficial, el driver pasa a ✅.
+
+## Plataformas
+
+| Plataforma | Estado | Descarga | Notas |
+|---|---|---|---|
+| **macOS 13+** (Apple Silicon e Intel) | ✅ Estable | [`Cheddar.dmg`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar.dmg) | Barra de menú, ajustes por software, Medir DPI/polling |
+| **Windows 10/11** (x64 y ARM64) | 🧪 Beta, sin probar en hardware | [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) | Bandeja del sistema, mismos drivers, Medir DPI/polling, [detalles](windows/README.md) |
+
+## Windows (beta)
+
+Cheddar también tiene una versión para **Windows**: ícono en la bandeja del sistema con la batería de tus mouses, los **mismos drivers** que macOS (solo lectura), aviso de batería baja, Medir DPI y polling rate con Raw Input, inicio con Windows, aviso de actualizaciones y un modo terminal (`Cheddar.exe --print | more`, `--list`).
+
+1. Descarga [`Cheddar-Windows.zip`](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-Windows.zip) y descomprímelo.
+2. Abre `Cheddar.exe`. Si aparece **"Windows protegió su PC"** (SmartScreen), haz clic en **Más información → Ejecutar de todas formas**: la app no tiene una firma de pago de Microsoft.
+3. Busca el ícono junto al reloj (o en la flecha **^**).
+
+Es un único `.exe` autocontenido: no instala .NET ni drivers y no pide permisos de administrador.
+
+> ⚠️ **Beta sin probar en hardware:** compila y pasa sus pruebas en GitHub Actions, pero aún no se ha ejecutado con mouses reales. Si tienes Windows, sigue la [guía para testers](docs/WINDOWS-BETA-TESTING.md) (10 min) y cuéntanos cómo te fue. La guía también explica cómo **capturar el protocolo** del programa oficial de tu mouse con Wireshark + USBPcap para que Cheddar aprenda a configurarlo.
+
+Más información técnica: [windows/README.md](windows/README.md).
 
 ## Instalación
 
@@ -379,8 +400,9 @@ cheddar/
 │   └── UI/                        # ícono de la barra, tarjetas, preferencias y configuración
 ├── Tests/DriverTests.swift        # pruebas de parsers y timeouts (make test)
 ├── Resources/                     # Info.plist y AppIcon.icns
-├── scripts/                       # build, test, ícono y previews
-└── docs/                          # PROTOCOL.md, ADDING_A_DRIVER.md e imágenes
+├── scripts/                       # build, test, ícono (.icns/.ico) y previews
+├── windows/                       # beta de Windows (.NET 8): Core, app de bandeja, CLI y tests
+└── docs/                          # PROTOCOL.md, ADDING_A_DRIVER.md, WINDOWS-BETA-TESTING.md e imágenes
 ```
 
 ## Roadmap
@@ -391,6 +413,8 @@ cheddar/
 - [ ] Verificar en hardware los drivers 🧪 (Attack Shark, Logitech, Razer y otras variantes de AJAZZ)
 - [ ] Estado de carga en el receptor AJAZZ 2.4G 8K (el byte candidato está identificado, pero falta confirmarlo)
 - [ ] Más marcas: Corsair, MCHOSE, Rapoo, G-Wolves (protocolo antiguo)… ([busca contribuciones](CONTRIBUTING.md))
+- [x] Versión para Windows (beta): bandeja del sistema, mismos drivers, Medir DPI/polling
+- [ ] Verificar la beta de Windows en hardware real ([guía para testers](docs/WINDOWS-BETA-TESTING.md))
 - [ ] Historial y gráfico de descarga
 - [ ] Firma y notarización con Apple Developer ID
 - [ ] **Configuración del mouse** (DPI, polling rate, botones, RGB, LOD…). Está **deshabilitada a propósito**: escribir comandos sin verificar puede dejar el mouse desconfigurado. Cada capacidad se habilitará por modelo solo cuando su protocolo esté capturado del driver oficial y probado en hardware real.
