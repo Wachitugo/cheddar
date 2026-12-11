@@ -7,6 +7,18 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ## [Unreleased]
 
+### Agregado
+- 🧪 **Cheddar para Windows (beta)** en `windows/` (.NET 8, WinForms, sin dependencias NuGet en la app):
+  - App de bandeja del sistema con ícono dinámico (mouse que se llena o porcentaje), tooltip y menú con una línea por mouse.
+  - Port de **todos los drivers** de macOS (mismos VID/PID, colecciones, bytes y parsers; solo lectura) sobre SetupAPI + `hid.dll` por P/Invoke. `ReportCodec` adapta el byte de report ID que Windows antepone siempre (p. ej. AJAZZ: `00 00 00 64` → % en `buffer[3]`).
+  - Batería de mouses **Bluetooth LE** por el servicio GATT Battery (`0x180F`), experimental.
+  - Aviso de batería baja, preferencias (intervalo, umbral, ícono, drivers experimentales, mouse principal), **iniciar con Windows** (`HKCU\…\Run`).
+  - **Medir DPI** y **Medir polling rate** con Raw Input (sin permisos).
+  - **Aviso de actualizaciones** desde GitHub Releases (al iniciar y cada 24 h; Descargar / Más tarde / Omitir esta versión).
+  - `cheddar-cli.exe` con `--print`, `--list`, `--measure-dpi`, `--measure-polling` y `--version`.
+  - Pruebas xUnit (parsers, conversión de reports, medición y versiones) y workflow `windows.yml` que publica `Cheddar-Windows.zip` (x64) y `Cheddar-Windows-arm64.zip`.
+- Guía para testers de Windows con captura de protocolo por Wireshark + USBPcap (`docs/WINDOWS-BETA-TESTING.md`) y plantilla de issue *Prueba de la beta de Windows*.
+
 ## [1.1.0] - 2026-12-10
 
 ### Agregado
