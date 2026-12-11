@@ -12,13 +12,18 @@ final class HIDChannel {
 
     init?(_ info: HIDDeviceInfo) {
         let service = info.service
-        guard service != IO_OBJECT_NULL,
-              let device = IOHIDDeviceCreate(kCFAllocatorDefault, service),
-              IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone)) == kIOReturnSuccess
-        else { return nil }
+        guard service != IO_OBJECT_NULL, let device = IOHIDDeviceCreate(kCFAllocatorDefault, service) else { return nil }
+        let result = IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone))
+        Self.lastOpenResult = result
+        guard result == kIOReturnSuccess else { return nil }
         self.device = device
         inputBuffer = .allocate(capacity: inputBufferSize)
     }
+
+    /// Resultado del último `IOHIDDeviceOpen` (diagnóstico de `--print`). Abrir una interfaz que
+    /// además contiene un teclado o un mouse puede exigir el permiso «Monitoreo de entrada»
+    /// (`kIOReturnNotPermitted`).
+    static var lastOpenResult: IOReturn = kIOReturnSuccess
 
     deinit {
         IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone))
@@ -46,7 +51,11 @@ final class HIDChannel {
 
     /// Escucha input reports hasta que `accept` devuelva un valor o venza el timeout.
     /// `send` se ejecuta después de registrar el callback, para no perder la respuesta.
-    func listen<T>(timeout: TimeInterval, send: () -> Void = {}, accept: ([UInt8]) -> T?) -> T? {
+    ///
+    /// En una interfaz con varias colecciones llegan también los reports de las demás (movimiento,
+    /// teclas…). IOKit entrega los reports numerados con el report ID en el byte 0; con `reportID`
+    /// se descartan los que no lo llevan.
+    func listen<T>(timeout: TimeInterval, reportID: UInt8? = nil, send: () -> Void = {}, accept: ([UInt8]) -> T?) -> T? {
         guard let runLoop = CFRunLoopGetCurrent() else { return nil }
         received.removeAll()
         let context = Unmanaged.passUnretained(self).toOpaque()
@@ -65,7 +74,9 @@ final class HIDChannel {
         let deadline = Date().addingTimeInterval(timeout)
         while true {
             while !received.isEmpty {
-                if let value = accept(received.removeFirst()) { return value }
+                let report = received.removeFirst()
+                if let reportID, report.first != reportID { continue }
+                if let value = accept(report) { return value }
             }
             let remaining = deadline.timeIntervalSinceNow
             if remaining <= 0 { return nil }

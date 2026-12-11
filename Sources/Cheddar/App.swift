@@ -1,10 +1,11 @@
 import AppKit
+import IOKit
 
 @main
 enum CheddarMain {
     static func main() {
         let args = CommandLine.arguments
-        if args.contains("--list") { CLI.list() }
+        if args.contains("--list") { CLI.list(verbose: args.contains("--verbose") || args.contains("-v")) }
         if args.contains("--print") { CLI.printReadings() }
         if let index = args.firstIndex(of: "--measure-dpi") {
             let next = args.dropFirst(index + 1).first.flatMap(Double.init)
@@ -30,6 +31,8 @@ enum CLI {
           (sin opción)  Abre la app en la barra de menú
           --print       Lee la batería de todos los mouses compatibles y sale
           --list        Lista todas las colecciones HID conectadas (para reportar mouses nuevos)
+          --list --verbose
+                        Además imprime el report descriptor de cada interfaz en hexadecimal
           --measure-dpi [cm]
                         Mide el DPI: Enter para empezar, mueve el mouse [cm] (10 por defecto)
                         en línea recta y Enter para terminar. Requiere «Monitoreo de entrada»
@@ -39,17 +42,29 @@ enum CLI {
         exit(0)
     }
 
-    static func list() -> Never {
+    static func list(verbose: Bool) -> Never {
         let manager = DeviceManager(includeExperimental: true)
-        print("VID:PID    Página:Uso  Transporte  Driver                 Producto")
+        print("VID:PID    Página:Uso  Transporte  Driver                 Producto · Colecciones de la interfaz")
         for info in manager.allDevices() {
             let driver = DriverRegistry.driver(for: info, includeExperimental: true)
             let page = String(format: "%04X:%04X", info.usagePage, info.usage)
             let name = info.product.isEmpty ? "(sin nombre)" : info.product
+            let collections = info.usagePairs.map { String(format: "%04X:%04X", $0.page, $0.usage) }.joined(separator: ", ")
             print("\(info.vidPid.padding(toLength: 10, withPad: " ", startingAt: 0)) "
                 + "\(page.padding(toLength: 11, withPad: " ", startingAt: 0)) "
                 + "\(info.transport.padding(toLength: 11, withPad: " ", startingAt: 0)) "
-                + "\((driver?.id ?? "-").padding(toLength: 22, withPad: " ", startingAt: 0)) \(name)")
+                + "\((driver?.id ?? "-").padding(toLength: 22, withPad: " ", startingAt: 0)) \(name) · Colecciones: \(collections)")
+            guard verbose, info.isPrimaryCollection else { continue }
+            print(String(format: "           Location 0x%08X · reports in/out/feature %d/%d/%d",
+                         info.locationID, info.maxInputReportSize, info.maxOutputReportSize, info.maxFeatureReportSize))
+            if let descriptor = info.reportDescriptor {
+                let hex = descriptor.map { String(format: "%02X", $0) }
+                for start in stride(from: 0, to: hex.count, by: 32) {
+                    print("           " + hex[start..<min(start + 32, hex.count)].joined(separator: " "))
+                }
+            } else {
+                print("           (sin ReportDescriptor)")
+            }
         }
         exit(0)
     }
@@ -94,13 +109,18 @@ enum CLI {
         var failures = 0
         for mouse in mice {
             let tag = "[\(mouse.driver.status.title)] \(mouse.name) (\(mouse.brand), \(mouse.info.vidPid))"
+            HIDChannel.lastOpenResult = kIOReturnSuccess
             if let r = mouse.driver.read(mouse.info) {
                 let charging = r.charging == true ? " · cargando" : ""
                 let model = r.deviceName.map { " · \($0)" } ?? ""
                 print("\(tag): \(r.percent)%\(charging)\(model)")
             } else {
                 failures += 1
-                print("\(tag): sin respuesta (¿mouse dormido o apagado?)")
+                if HIDChannel.lastOpenResult == kIOReturnNotPermitted {
+                    print("\(tag): macOS no permitió abrir la interfaz. Da el permiso «Monitoreo de entrada» a tu app de terminal (o a Cheddar).")
+                } else {
+                    print("\(tag): sin respuesta (¿mouse dormido o apagado?)")
+                }
             }
         }
         exit(failures == mice.count ? 1 : 0)

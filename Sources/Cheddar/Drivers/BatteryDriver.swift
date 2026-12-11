@@ -59,6 +59,15 @@ enum DriverRegistry {
     ]
 
     static func driver(for info: HIDDeviceInfo, includeExperimental: Bool) -> (any BatteryDriver)? {
-        all.first { (includeExperimental || $0.status == .verified) && $0.matches(info) }
+        match(info, includeExperimental: includeExperimental)?.driver
+    }
+
+    /// El primer driver que coincide con la colección y su posición en el registro (prioridad).
+    static func match(_ info: HIDDeviceInfo, includeExperimental: Bool) -> (driver: any BatteryDriver, rank: Int)? {
+        for (rank, driver) in all.enumerated()
+        where (includeExperimental || driver.status == .verified) && driver.matches(info) {
+            return (driver, rank)
+        }
+        return nil
     }
 }

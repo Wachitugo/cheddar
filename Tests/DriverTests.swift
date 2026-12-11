@@ -192,6 +192,55 @@ enum DriverTests {
         check(CompxDriver.all.firstIndex { $0.brand == "Attack Shark" }! < CompxDriver.all.firstIndex { $0.brand == "Compx" }!,
               "Attack Shark antes que el genérico")
 
+        print("Colecciones HID secundarias (interfaces con varias top-level collections)")
+        func detectOne(_ interfaces: [HIDDeviceInfo]) -> [DetectedMouse] {
+            DeviceManager.choose(interfaces.flatMap(\.simulatedCollections).sorted {
+                ($0.vendorID, $0.productID, $0.usagePage, $0.usage) < ($1.vendorID, $1.productID, $1.usagePage, $1.usage)
+            }, includeExperimental: true)
+        }
+        // Issue #1: Attack Shark X8 Plus, receptor 1D57:FA60 en macOS (vía hub USB). Interfaz real:
+        // PrimaryUsage 0001:0080, DeviceUsagePairs (1,128),(12,1),(10,0),(11,0); las demás interfaces del
+        // receptor son teclado (1,6), mouse (1,2)+(1,1) y NKRO (1,6).
+        let fa60 = HIDDeviceInfo(vendorID: 0x1D57, productID: 0xFA60, usagePage: 0x0001, usage: 0x0080,
+                                 usagePairs: [HIDUsagePair(page: 0x0001, usage: 0x0080), HIDUsagePair(page: 0x000C, usage: 0x0001),
+                                              HIDUsagePair(page: 0x000A, usage: 0x0000), HIDUsagePair(page: 0x000B, usage: 0x0000)],
+                                 product: "2.4G Wireless Device", locationID: 1, maxInputReportSize: 5)
+        let fa60Others = [
+            HIDDeviceInfo(vendorID: 0x1D57, productID: 0xFA60, usagePage: 0x0001, usage: 0x0006, locationID: 1),
+            HIDDeviceInfo(vendorID: 0x1D57, productID: 0xFA60, usagePage: 0x0001, usage: 0x0002,
+                          usagePairs: [HIDUsagePair(page: 0x0001, usage: 0x0002), HIDUsagePair(page: 0x0001, usage: 0x0001)], locationID: 1),
+            HIDDeviceInfo(vendorID: 0x1D57, productID: 0xFA60, usagePage: 0x0001, usage: 0x0006, locationID: 1),
+        ]
+        check(!AttackSharkDriver().matches(fa60), "la primaria 0001:0080 sola no basta")
+        check(fa60.has(page: 0x000A) && fa60.hasPage(0x000C) && !fa60.has(page: 0x000A, usage: 2), "has(page:usage:) mira todas las colecciones")
+        let fa60Detected = detectOne(fa60Others + [fa60])
+        check(fa60Detected.count == 1 && fa60Detected.first?.driver.id == AttackSharkDriver().id
+              && fa60Detected.first?.info.usagePage == 0x000A, "X8 Plus: un solo mouse, AttackShark en la colección 000A")
+        check(fa60Others.flatMap(\.simulatedCollections).allSatisfy { !AttackSharkDriver().matches($0) },
+              "las interfaces de teclado / mouse / NKRO no coinciden")
+        check(detectOne(fa60Others).isEmpty, "sin la interfaz 000A no se detecta nada")
+        check(AttackSharkDriver.parse([0x03, 0x06, 0x40, 0x01, 0x50], productID: 0xFA60)
+              == BatteryReading(percent: 80, charging: false, deviceName: "Attack Shark X8 Plus"), "03 06 40 01 50 → X8 Plus 80 %")
+        if let descriptor = HIDDescriptorFixture.load("Tests/Fixtures/attackshark-x8plus-fa60.hex") {
+            let collections = HIDDescriptorFixture.topLevelCollections(descriptor)
+            check(collections.map { HIDUsagePair(page: $0.page, usage: $0.usage) } == fa60.usagePairs,
+                  "fixture (issue #1): las colecciones del descriptor = DeviceUsagePairs")
+            check(collections.first { $0.page == 0x000A }?.inputReportIDs == [0x03], "fixture: 000A usa el input report 03 (el que filtra listen)")
+            check(collections.filter { $0.page != 0x000A }.allSatisfy { !$0.inputReportIDs.contains(0x03) },
+                  "fixture: ninguna otra colección emite el report 03")
+        } else {
+            check(false, "fixture Tests/Fixtures/attackshark-x8plus-fa60.hex legible")
+        }
+        // AJAZZ 3151:402D: su colección FFFF:0002 es la primaria de su propia interfaz.
+        let ajazz = HIDDeviceInfo(vendorID: 0x3151, productID: 0x402D, usagePage: 0xFFFF, usage: 0x0002,
+                                  product: "AJAZZ 2.4G 8K", maxInputReportSize: 64, maxOutputReportSize: 64, maxFeatureReportSize: 64)
+        check(ajazz.simulatedCollections.count == 1, "una sola colección si no hay pairs")
+        // Un driver específico en una colección vendor secundaria gana a uno de menor prioridad.
+        let compxSecondary = HIDDeviceInfo(vendorID: 0x3554, productID: 0xF58A, usagePage: 0x0001, usage: 0x0002,
+                                           usagePairs: [HIDUsagePair(page: 0x0001, usage: 0x0002), HIDUsagePair(page: 0xFF02, usage: 0x0002)],
+                                           maxOutputReportSize: 16)
+        check(detectOne([compxSecondary]).first?.driver.id == CompxDriver.vxe.id, "Compx: FF02:0002 secundaria detectada")
+
         print("Ninjutso Sora V3")
         check(NinjutsoDriver.parseValue([6, 0x12, 0, 0, 1, 0, 1, 0, 80], command: 0x12) == 80, "06 12 … 50 → 80 %")
         check(NinjutsoDriver.parseValue([6, 0x11, 0, 0, 1, 0, 1, 0, 1], command: 0x12) == nil, "comando distinto rechazado")

@@ -50,8 +50,10 @@ struct AttackSharkDriver: BatteryDriver {
     func read(_ info: HIDDeviceInfo) -> BatteryReading? {
         guard let channel = HIDChannel(info) else { return nil }
         // Se necesitan dos frames iguales seguidos: tras reconectar puede llegar un 100 % falso.
+        // La colección 000A usa el report ID 03; en macOS puede compartir interfaz con el teclado y
+        // el mouse (IOKit entrega el ID en el byte 0), así que se filtra por él.
         var frames: [BatteryReading] = []
-        let confirmed: BatteryReading? = channel.listen(timeout: 5.5) { raw in
+        let confirmed: BatteryReading? = channel.listen(timeout: 5.5, reportID: 0x03) { raw in
             guard let reading = Self.parse(raw, productID: info.productID) else { return nil }
             frames.append(reading)
             return frames.count >= 2 && frames[frames.count - 2] == reading ? reading : nil
