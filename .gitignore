@@ -4,3 +4,6 @@ dist/
 *.xcuserstate
 xcuserdata/
 .swiftpm/
+
+# Claude Code (agent worktrees, local settings)
+.claude/
