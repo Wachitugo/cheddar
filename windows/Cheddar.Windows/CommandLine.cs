@@ -43,6 +43,7 @@ internal static class CommandLine
         finally
         {
             Console.Out.Flush();
+            RestoreConsole();
             if (_ownConsole)
             {
                 Console.Write("\nPulsa Enter para cerrar…");
@@ -73,7 +74,7 @@ internal static class CommandLine
     private static int Help()
     {
         Console.WriteLine($"""
-            Cheddar para Windows v{UpdateChecker.CurrentVersion} (beta) — modo terminal
+            Cheddar para Windows v{UpdateChecker.CurrentVersion} (beta) - modo terminal
 
             Uso: Cheddar.exe [opción]
               (sin opción)         Abre la app en la bandeja del sistema
@@ -128,7 +129,7 @@ internal static class CommandLine
             var elapsed = (DateTime.Now - started).TotalSeconds;
             var text = reading is null
                 ? "sin lectura (¿mouse dormido o apagado?)"
-                : $"{reading.Percent}%{(reading.Charging == true ? " (cargando)" : "")}{(reading.DeviceName is { } n ? $" — {n}" : "")}";
+                : $"{reading.Percent}%{(reading.Charging == true ? " (cargando)" : "")}{(reading.DeviceName is { } n ? $" - {n}" : "")}";
             Console.WriteLine($"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}, driver {mouse.DriverId}): {text}  [{elapsed:0.00} s]");
         }
         return 0;
@@ -137,11 +138,11 @@ internal static class CommandLine
     private static int MeasureDpi(double centimeters)
     {
         if (centimeters <= 0) { Console.WriteLine("La distancia debe ser mayor que 0."); return 2; }
-        Console.Write("Pon una regla junto al mouse. Pulsa Enter para empezar…");
+        Console.Write("Pon una regla junto al mouse. Pulsa Enter para empezar...");
         Console.ReadLine();
         using var monitor = new RawMouseMonitor();
         monitor.Start();
-        Console.Write($"Midiendo: desliza el mouse {centimeters} cm en línea recta y pulsa Enter…");
+        Console.Write($"Midiendo: desliza el mouse {centimeters} cm en línea recta y pulsa Enter...");
         Console.ReadLine();
         var (x, y) = monitor.Sums();
         monitor.Stop();
@@ -151,13 +152,13 @@ internal static class CommandLine
             Console.WriteLine("No se registró movimiento.");
             return 1;
         }
-        Console.WriteLine($"DPI ≈ {DpiMath.Rounded(dpi)} (exacto: {dpi:0.0})");
+        Console.WriteLine($"DPI ~ {DpiMath.Rounded(dpi)} (exacto: {dpi:0.0})");
         return 0;
     }
 
     private static int MeasurePolling()
     {
-        Console.Write("Pulsa Enter y mueve el mouse en círculos durante 3 segundos…");
+        Console.Write("Pulsa Enter y mueve el mouse en círculos durante 3 segundos...");
         Console.ReadLine();
         using var monitor = new RawMouseMonitor();
         monitor.Start();
@@ -169,7 +170,7 @@ internal static class CommandLine
             Console.WriteLine("No se recibió suficiente movimiento.");
             return 1;
         }
-        Console.WriteLine($"Polling ≈ {result.Nearest} Hz (promedio {result.Average:0} Hz, pico {result.Peak:0} Hz, {result.Samples} reports)");
+        Console.WriteLine($"Polling ~ {result.Nearest} Hz (promedio {result.Average:0} Hz, pico {result.Peak:0} Hz, {result.Samples} reports)");
         return 0;
     }
 
@@ -177,8 +178,20 @@ internal static class CommandLine
 
     private static void AttachConsoleFor(bool interactive)
     {
-        var redirected = IsRedirected(STD_OUTPUT_HANDLE);
-        if (!redirected)
+        Encoding encoding;
+        if (IsRedirected(STD_OUTPUT_HANDLE))
+        {
+            // `| more`, `| Out-Host`, `> archivo`: se escribe en la tubería con la página de códigos de la consola
+            // de quien nos lanzó, que es la que usan more/PowerShell para decodificar. Sin consola padre, UTF-8.
+            encoding = new UTF8Encoding(false);
+            if (AttachConsole(ATTACH_PARENT_PROCESS))
+            {
+                var codePage = GetConsoleOutputCP();
+                FreeConsole();
+                encoding = EncodingFor(codePage) ?? encoding;
+            }
+        }
+        else
         {
             if (interactive || !AttachConsole(ATTACH_PARENT_PROCESS))
             {
@@ -189,13 +202,36 @@ internal static class CommandLine
             {
                 Console.WriteLine(); // la salida empieza en una línea nueva, después del prompt
             }
+            // UTF-8 en la consola; la página original se restaura al salir para no cambiarle la consola al usuario.
+            _originalCodePage = GetConsoleOutputCP();
+            SetConsoleOutputCP(65001);
+            encoding = new UTF8Encoding(false);
         }
         // Reabrir los flujos estándar con los handles actuales (los de una app de ventanas están vacíos al arrancar).
-        var utf8 = new UTF8Encoding(false);
-        Console.OutputEncoding = utf8;
-        Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), utf8) { AutoFlush = true });
-        Console.SetError(new StreamWriter(Console.OpenStandardError(), utf8) { AutoFlush = true });
+        Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), encoding) { AutoFlush = true });
+        Console.SetError(new StreamWriter(Console.OpenStandardError(), encoding) { AutoFlush = true });
         Console.SetIn(new StreamReader(Console.OpenStandardInput()));
+    }
+
+    private static uint _originalCodePage;
+
+    private static void RestoreConsole()
+    {
+        if (_originalCodePage != 0 && !_ownConsole) SetConsoleOutputCP(_originalCodePage);
+    }
+
+    private static Encoding? EncodingFor(uint codePage)
+    {
+        if (codePage is 0 or 65001) return null;
+        try
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            return Encoding.GetEncoding((int)codePage);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     /// <summary><c>true</c> si la salida ya va a un archivo o tubería (p. ej. <c>| more</c>): entonces no hace falta consola.</summary>
@@ -213,6 +249,9 @@ internal static class CommandLine
 
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool AttachConsole(int processId);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool AllocConsole();
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern bool FreeConsole();
+    [DllImport("kernel32.dll")] private static extern uint GetConsoleOutputCP();
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern bool SetConsoleOutputCP(uint codePage);
     [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr GetStdHandle(int handle);
     [DllImport("kernel32.dll")] private static extern uint GetFileType(IntPtr handle);
 }
