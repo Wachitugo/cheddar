@@ -127,10 +127,9 @@ internal static class CommandLine
             try { reading = mouse.Read(); }
             catch (Exception e) { Console.WriteLine($"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}): error {e.Message}"); continue; }
             var elapsed = (DateTime.Now - started).TotalSeconds;
-            var text = reading is null
-                ? "no reading (mouse asleep or off?)"
-                : $"{reading.Percent}%{(reading.Charging == true ? " (charging)" : "")}{(reading.DeviceName is { } n ? $" - {n}" : "")}";
-            Console.WriteLine($"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}, driver {mouse.DriverId}): {text}  [{elapsed:0.00} s]");
+            Console.WriteLine(reading is null
+                ? $"[{mouse.Status.Title()}] {mouse.Name} ({mouse.Brand}, {mouse.Identifier}): no reading (mouse asleep or off?)  [{elapsed:0.00} s]"
+                : $"{mouse.CliLine(reading)}  [{elapsed:0.00} s]");
         }
         return 0;
     }

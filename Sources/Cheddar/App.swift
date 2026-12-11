@@ -137,13 +137,12 @@ enum CLI {
         }
         var failures = 0
         for mouse in mice {
-            let tag = "[\(mouse.driver.status.cliTitle)] \(mouse.name) (\(mouse.brand), \(mouse.info.vidPid))"
+            let baseTag = "[\(mouse.driver.status.cliTitle)] \(mouse.name) (\(mouse.brand), \(mouse.info.vidPid))"
             HIDChannel.lastOpenResult = kIOReturnSuccess
             if let r = mouse.driver.read(mouse.info) {
-                let charging = r.charging == true ? " · charging" : ""
-                let model = r.deviceName.map { " · \($0)" } ?? ""
-                print("\(tag): \(r.percent)%\(charging)\(model)")
+                print(mouse.cliLine(r))
             } else {
+                let tag = baseTag
                 failures += 1
                 if HIDChannel.lastOpenResult == kIOReturnNotPermitted {
                     print("\(tag): macOS did not allow opening the interface. Give the \"Input Monitoring\" permission to your terminal app (or to Cheddar).")

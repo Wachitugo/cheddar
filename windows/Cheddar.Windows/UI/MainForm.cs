@@ -388,7 +388,7 @@ internal sealed class MainForm : Form
         return devices.Mice.Select(m =>
         {
             var s = devices.State(m.Id);
-            return new DeviceView(m.Id, s?.ModelName ?? m.Name, m.Brand, m.Identifier, m.Status, s?.Percent, s?.Charging, s?.Stale == true, s?.Updated);
+            return new DeviceView(m.Id, m.DisplayName(s), m.Brand, m.Identifier, m.EffectiveStatus(s), s?.Percent, s?.Charging, s?.Stale == true, s?.Updated);
         }).ToList();
     }
 
@@ -472,7 +472,7 @@ internal sealed class MainForm : Form
         var primaryId = _app.Devices.PrimaryMouse(_app.Settings.PrimaryMouseId)?.Id;
         var mouse = mice.FirstOrDefault(m => m.Id == primaryId) ?? mice.FirstOrDefault();
         page.Controls.Add(Header(L.T("Mouse configuration"),
-            mouse is null ? L.T("Connect a supported mouse to see its settings.") : $"{mouse.Name} · {mouse.Brand} · {mouse.Identifier}"));
+            mouse is null ? L.T("Connect a supported mouse to see its settings.") : $"{mouse.DisplayName(_app.Devices.State(mouse.Id))} · {mouse.Brand} · {mouse.Identifier}"));
 
         var card = NewCard(new TextBlock(L.T("Mouse settings (hardware)"), Theme.Semibold(11f), _theme.Text, _theme.Card));
         foreach (var (title, measure) in new (string, Action?)[]
@@ -540,7 +540,7 @@ internal sealed class MainForm : Form
         // Window and tray icon
         page.Controls.Add(SectionTitle(L.T("Window and tray icon")));
         var primaryItems = new List<(string Id, string Name)> { ("", L.T("Automatic (lowest battery)")) };
-        primaryItems.AddRange(_app.Devices.Mice.Select(m => (m.Id, m.Name)));
+        primaryItems.AddRange(_app.Devices.Mice.Select(m => (Id: m.Id, Name: m.DisplayName(_app.Devices.State(m.Id)))));
         var primary = MakeCombo(primaryItems.Select(i => i.Name), Math.Max(0, primaryItems.FindIndex(i => i.Id == s.PrimaryMouseId)), 240,
             i => Change(() => s.PrimaryMouseId = primaryItems[i].Id));
         var onClose = MakeCombo([L.T("Keep running in the tray"), L.T("Exit Cheddar")], s.CloseToTray ? 0 : 1, 220,

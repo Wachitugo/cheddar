@@ -33,7 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         manager.onReading = { [weak self] mouse, reading in
             guard let self else { return }
-            self.notifier.evaluate(mouseID: mouse.id, name: mouse.name, reading: reading,
+            self.notifier.evaluate(mouseID: mouse.id, name: reading.deviceName ?? mouse.name, reading: reading,
                                    threshold: self.settings.lowThreshold, enabled: self.settings.notifyLowBattery)
         }
         manager.start()
@@ -159,7 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             button.image = StatusIcon.withUpdateBadge(image)
         }
         if let primary {
-            button.toolTip = "\(primary.name): " + (percent.map { "\($0)%" } ?? L("no reading"))
+            button.toolTip = "\(primary.displayName(manager.states[primary.id])): " + (percent.map { "\($0)%" } ?? L("no reading"))
         } else {
             button.toolTip = L("Cheddar: no supported mice")
         }
@@ -213,7 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let window = configurationWindows[mouse.id] ?? {
             let view = ConfigurationView(mouse: mouse, settings: settings, tap: tap, actions: softwareActions)
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = L("Configure %@", mouse.name)
+            window.title = L("Configure %@", mouse.displayName(manager.states[mouse.id]))
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()

@@ -110,6 +110,7 @@ final class DeviceManager: ObservableObject {
             state.percent = reading.percent
             state.charging = reading.charging
             state.modelName = reading.deviceName ?? state.modelName
+            state.verified = reading.verified
             state.updated = Date()
             state.stale = false
             onReading?(mouse, reading)

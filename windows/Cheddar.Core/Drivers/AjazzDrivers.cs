@@ -138,15 +138,30 @@ public sealed class AttackSharkDriver : IBatteryDriver
     public string Brand => "Attack Shark";
     public DriverStatus Status => DriverStatus.Experimental;
 
-    public static readonly HashSet<int> ProductIds = [0xFA60, 0xFA65, 0x2015];
+    /// <summary>Receptores 2.4 GHz (FA60, FA62, FA65) y el mouse por cable (FA55 X11, 2126 X8 Pro, 2155,
+    /// 2015 IO Nova SE), igual que en macOS.</summary>
+    public static readonly HashSet<int> ProductIds = [0xFA60, 0xFA62, 0xFA65, 0xFA55, 0x2126, 0x2155, 0x2015];
+    public static readonly HashSet<byte> BatteryFrames = [0x40, 0x41, 0x43];
+
+    /// <summary>Código de modelo (byte 1 del frame) → nombre. Tabla de BatteryTray y BrimDeck.</summary>
     public static readonly Dictionary<byte, string> ModelNames = new()
     {
-        [0x55] = "Attack Shark X11", [0x4E] = "Attack Shark X3 Max", [0xE5] = "Attack Shark V3 Pro",
-        [0x24] = "Attack Shark V6", [0x10] = "Attack Shark X6 / R1",
+        [0x01] = "Attack Shark X3 Pro", [0x02] = "Attack Shark X8 SE", [0x04] = "Attack Shark G3",
+        [0x06] = "Attack Shark X8 Plus", [0x07] = "Attack Shark X11 SE", [0x08] = "Attack Shark X8 Pro",
+        [0x0E] = "Attack Shark G3 Pro", [0x10] = "Attack Shark X6 / R1", [0x24] = "Attack Shark V6",
+        [0x47] = "IO Nova SE", [0x4D] = "Attack Shark X3", [0x4E] = "Attack Shark X3 Max",
+        [0x55] = "Attack Shark X11", [0x85] = "Attack Shark X6", [0xB1] = "Attack Shark X1",
+        [0xBE] = "Attack Shark X11 Pro", [0xE5] = "Attack Shark V3 Pro", [0xE8] = "Attack Shark X11 SE",
+        [0xEA] = "Attack Shark V3",
     };
 
+    /// <summary>Modelos verificados en hardware real, por (receptor, código de modelo).
+    /// 1D57:FA60 + 0x06 = Attack Shark X8 Plus, verificado por @FCollante (issue #1).</summary>
+    public static readonly HashSet<(int ProductId, byte Model)> VerifiedModels = [(0xFA60, 0x06)];
+
     public bool Matches(HidDeviceInfo info) =>
-        info.VendorId == 0x1D57 && ProductIds.Contains(info.ProductId) && info.UsagePage == 0x000A;
+        info.VendorId == 0x1D57 && ProductIds.Contains(info.ProductId)
+        && (info.UsagePage == 0x000A || (info.ProductId == 0xFA65 && info.UsagePage == 0xFF00 && info.Usage == 0x0001));
 
     public BatteryReading? Read(HidDeviceInfo info)
     {
@@ -168,11 +183,12 @@ public sealed class AttackSharkDriver : IBatteryDriver
 
     public static BatteryReading? Parse(byte[] r, int productId)
     {
-        if (r.Length < 5 || r[0] != 0x03 || (r[2] != 0x40 && r[2] != 0x41) || r[3] > 0x03 || r[4] > 100) return null;
+        if (r.Length < 5 || r[0] != 0x03 || !BatteryFrames.Contains(r[2]) || r[3] > 0x03 || r[4] > 100) return null;
         var model = r[1];
         int percent = r[4];
         if (productId == 0xFA60 && model == 0x10 && percent <= 10) percent *= 10;
         if (percent <= 0) return null;
-        return new BatteryReading(percent, r[3] == 0x03, ModelNames.GetValueOrDefault(model));
+        return new BatteryReading(percent, r[3] == 0x03, ModelNames.GetValueOrDefault(model),
+                                  VerifiedModels.Contains((productId, model)));
     }
 }

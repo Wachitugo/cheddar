@@ -124,6 +124,33 @@ public class DriverParserTests
         Assert.Equal(new BatteryReading(72, false, "Attack Shark X11"), AttackSharkDriver.Parse([3, 0x55, 0x40, 1, 72], 0xFA60));
         Assert.Equal(90, AttackSharkDriver.Parse([3, 0x10, 0x40, 1, 9], 0xFA60)?.Percent);
         Assert.Null(AttackSharkDriver.Parse([3, 0x55, 0x01, 0, 0], 0xFA60));
+        Assert.Equal(30, AttackSharkDriver.Parse([3, 0x06, 0x43, 1, 30], 0xFA60)?.Percent);
+    }
+
+    [Fact]
+    public void AttackSharkX8PlusVerifiedAndNamedFirst()
+    {
+        // Issue #1 (@FCollante): Attack Shark X8 Plus, receptor Xenta 1D57:FA60, código de modelo 0x06.
+        var reading = AttackSharkDriver.Parse([0x03, 0x06, 0x40, 0x01, 0x64], 0xFA60);
+        Assert.Equal(new BatteryReading(100, false, "Attack Shark X8 Plus", Verified: true), reading);
+        Assert.False(AttackSharkDriver.Parse([3, 0x08, 0x40, 1, 0x41], 0xFA65)!.Verified);
+        Assert.False(AttackSharkDriver.Parse([3, 0x06, 0x40, 1, 0x50], 0xFA65)!.Verified);
+        Assert.True(new AttackSharkDriver().Matches(new HidDeviceInfo { Path = "t", VendorId = 0x1D57, ProductId = 0xFA62, UsagePage = 0x000A, Usage = 0 }));
+
+        var mouse = new DetectedMouse
+        {
+            Id = "x8", Name = "2.4G Wireless Device", Brand = "Attack Shark", DriverId = "attack-shark-xenta",
+            Status = DriverStatus.Experimental, Identifier = "1D57:FA60",
+            Info = new HidDeviceInfo { Path = "t", VendorId = 0x1D57, ProductId = 0xFA60, UsagePage = 0x000A, Usage = 0, Product = "2.4G Wireless Device" },
+            Reader = () => null,
+        };
+        Assert.Equal("[Verified] Attack Shark X8 Plus (Attack Shark, 1D57:FA60): 100% · receiver: 2.4G Wireless Device",
+                     mouse.CliLine(reading!));
+        var state = new MouseState { ModelName = reading!.DeviceName, Verified = reading.Verified };
+        Assert.Equal("Attack Shark X8 Plus", mouse.DisplayName(state));
+        Assert.Equal(DriverStatus.Verified, mouse.EffectiveStatus(state));
+        Assert.Equal("2.4G Wireless Device", mouse.DisplayName(null));
+        Assert.Equal(DriverStatus.Experimental, mouse.EffectiveStatus(null));
     }
 
     [Theory]

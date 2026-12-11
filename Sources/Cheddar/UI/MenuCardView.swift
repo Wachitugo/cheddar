@@ -97,7 +97,7 @@ struct MenuCardView: View {
             when = f.localizedString(for: updated, relativeTo: now)
         }
         if state.stale { return L("Asleep · last reading %@", when) }
-        let label = state.modelName.map { "\(model.brand) · \($0)" } ?? model.brand
+        let label = model.brand
         return state.charging == true ? L("%@ · charging", label) : "\(label) · \(when)"
     }
 }
@@ -111,9 +111,10 @@ struct LiveMouseCard: View {
 
     var body: some View {
         if let mouse = manager.mice.first(where: { $0.id == mouseID }) {
-            MenuCardView(model: MouseCardModel(name: mouse.name, brand: mouse.brand,
-                                               experimental: mouse.driver.status == .experimental,
-                                               state: manager.states[mouse.id] ?? MouseState()),
+            let state = manager.states[mouse.id]
+            MenuCardView(model: MouseCardModel(name: mouse.displayName(state), brand: mouse.brand,
+                                               experimental: mouse.status(state) == .experimental,
+                                               state: state ?? MouseState()),
                          settings: settings,
                          onConfigure: { onConfigure(mouse) })
         }

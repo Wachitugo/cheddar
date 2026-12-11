@@ -134,7 +134,7 @@ public sealed class TrayApp : ApplicationContext
         }
         if (!_settings.LowBatteryNotification || reading.Charging == true || !_lowNotified.Add(mouse.Id)) return;
         _lastBalloonIsUpdate = false;
-        ShowBalloon(8000, L.T("Low battery"), L.T("{0}: {1} % left. Plug it in to charge.", mouse.Name, reading.Percent), ToolTipIcon.Warning);
+        ShowBalloon(8000, L.T("Low battery"), L.T("{0}: {1} % left. Plug it in to charge.", reading.DeviceName ?? mouse.Name, reading.Percent), ToolTipIcon.Warning);
     }
 
     /// <summary>Balloons need a visible tray icon: when it is hidden, it is shown just for the notification.</summary>
@@ -190,7 +190,7 @@ public sealed class TrayApp : ApplicationContext
             var s = _devices.State(m.Id);
             var pct = s?.Percent is { } p ? $"{p} %" : "--";
             var charging = s?.Charging == true ? " ⚡" : "";
-            return $"{m.Name}: {pct}{charging}";
+            return $"{m.DisplayName(s)}: {pct}{charging}";
         });
         return "Cheddar\n" + string.Join("\n", lines);
     }

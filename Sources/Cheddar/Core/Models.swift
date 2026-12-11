@@ -21,6 +21,9 @@ struct BatteryReading: Equatable {
     var charging: Bool?
     /// Nombre del mouse si el protocolo lo informa (p. ej. modelo detrás de un receptor).
     var deviceName: String?
+    /// `true` si este modelo concreto fue verificado en hardware real, aunque el driver
+    /// sea experimental (p. ej. Attack Shark X8 Plus, confirmado por la comunidad en el issue #1).
+    var verified: Bool = false
 }
 
 /// Un par usage page / usage de una top-level collection.
@@ -164,6 +167,38 @@ struct DetectedMouse: Identifiable {
         driver.modelName(for: info) ?? (info.product.isEmpty ? driver.displayName : info.product)
     }
     var brand: String { driver.brand }
+
+    /// Nombre a mostrar: el modelo identificado por el driver va primero; si no, el nombre del receptor.
+    func displayName(_ state: MouseState?) -> String {
+        Self.displayName(model: state?.modelName, fallback: name)
+    }
+
+    /// Estado efectivo: verificado si el driver lo está o si el modelo leído está verificado.
+    func status(_ state: MouseState?) -> DriverStatus {
+        Self.status(driver: driver.status, modelVerified: state?.verified == true)
+    }
+
+    /// Línea de `--print` (siempre en inglés):
+    /// `[Verified] Attack Shark X8 Plus (Attack Shark, 1D57:FA60): 100% · receiver: 2.4G Wireless Device`
+    func cliLine(_ r: BatteryReading) -> String {
+        var state = MouseState()
+        state.modelName = r.deviceName
+        state.verified = r.verified
+        let shown = displayName(state)
+        var line = "[\(status(state).cliTitle)] \(shown) (\(brand), \(info.vidPid)): \(r.percent)%"
+        if r.charging == true { line += " · charging" }
+        if r.deviceName != nil, !info.product.isEmpty, info.product != shown { line += " · receiver: \(info.product)" }
+        return line
+    }
+
+    static func displayName(model: String?, fallback: String) -> String {
+        guard let model, !model.isEmpty else { return fallback }
+        return model
+    }
+
+    static func status(driver: DriverStatus, modelVerified: Bool) -> DriverStatus {
+        driver == .verified || modelVerified ? .verified : .experimental
+    }
 }
 
 /// Último estado conocido de un mouse.
@@ -171,6 +206,8 @@ struct MouseState: Equatable {
     var percent: Int?
     var charging: Bool?
     var modelName: String?
+    /// El modelo leído está verificado en hardware (ver `BatteryReading.verified`).
+    var verified = false
     var updated: Date?
     /// La última consulta falló y se muestra un valor guardado (mouse dormido o apagado).
     var stale = false

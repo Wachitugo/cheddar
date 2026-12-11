@@ -64,12 +64,17 @@ struct AttackSharkDriver: BatteryDriver {
         return last
     }
 
+    /// Modelos verificados en hardware real, por (receptor, código de modelo).
+    /// - `1D57:FA60` + `0x06` = Attack Shark X8 Plus, verificado por @FCollante (issue #1).
+    static let verifiedModels: Set<[Int]> = [[0xFA60, 0x06]]
+
     static func parse(_ r: [UInt8], productID: Int) -> BatteryReading? {
         guard r.count >= 5, r[0] == 0x03, batteryFrames.contains(r[2]), r[3] <= 0x03, r[4] <= 100 else { return nil }
         let model = r[1]
         var percent = Int(r[4])
         if productID == 0xFA60, model == 0x10, percent <= 10 { percent *= 10 }
         guard percent > 0 else { return nil }
-        return BatteryReading(percent: percent, charging: r[3] == 0x03, deviceName: modelNames[model])
+        return BatteryReading(percent: percent, charging: r[3] == 0x03, deviceName: modelNames[model],
+                              verified: verifiedModels.contains([productID, Int(model)]))
     }
 }
