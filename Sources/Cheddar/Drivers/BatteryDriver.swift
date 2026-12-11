@@ -44,10 +44,17 @@ enum DriverRegistry {
         HyperXDriver(),
         SinowealthDriver.glorious,
         SinowealthDriver.lamzuMayaX,
+        SinowealthDriver.wlmouse,
+        SinowealthDriver.gwolves,
+        VaxeeDriver(),
+        ZowieDriver(),
+        FinalmouseDriver(),
+        KeychronDriver(),
         NinjutsoDriver(),
         DarmosharkDriver(),
         RongyuanDriver.others,
-    ] + CompxDriver.all.map { $0 as any BatteryDriver } + [
+    ] + Report08Driver.all.map { $0 as any BatteryDriver }
+      + CompxDriver.all.map { $0 as any BatteryDriver } + [
         GenericHIDBatteryDriver(),
     ]
 

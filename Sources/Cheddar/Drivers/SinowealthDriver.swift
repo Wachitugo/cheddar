@@ -1,7 +1,10 @@
 import Foundation
 
 /// Receptores Sinowealth con la consulta de batería por feature report de 64 bytes:
-/// Glorious Model O / O- / D / D- Wireless (VID `0x258A`) y LAMZU Maya X (VID `0x373E`).
+/// Glorious Model O / O- / D / D- Wireless (VID `0x258A`), LAMZU Maya X (VID `0x373E`),
+/// WLmouse Beast X / X Max / X Mini Pro (VID `0x36A7`, incconutwo/mouse-battery-tray, MIT; trama real
+/// del Beast X Max por cable: `a1 00 02 02 00 83 01 60` = 96 %, cargando) y G-Wolves con el
+/// "IsNewProtocol" de su web driver mouse.xyz (VID `0x33E4`, receptor 8K compartido `3854`).
 ///
 /// Documentado por HaloBattery (MIT, confirmado en Model O, O- y Maya X), Ryu-CZ/
 /// hid-glorious-battery y korkje/mxw; reimplementado desde la descripción:
@@ -12,7 +15,7 @@ import Foundation
 ///   la respuesta no trae `83` y se descarta.
 struct SinowealthDriver: BatteryDriver {
     var id: String { "sinowealth-\(brand.lowercased())" }
-    let displayName = "Glorious / LAMZU (Sinowealth)"
+    let displayName: String
     let brand: String
     let status = DriverStatus.experimental
 
@@ -20,16 +23,37 @@ struct SinowealthDriver: BatteryDriver {
     let models: [Int: String]
     let usagePages: Set<Int>
 
-    static let glorious = SinowealthDriver(brand: "Glorious", vendorID: 0x258A, models: [
+    static let glorious = SinowealthDriver(displayName: "Glorious (Sinowealth)", brand: "Glorious", vendorID: 0x258A, models: [
         0x2022: "Glorious Model O Wireless", 0x2011: "Glorious Model O Wireless",
         0x2024: "Glorious Model O- Wireless", 0x2013: "Glorious Model O- Wireless",
         0x2023: "Glorious Model D Wireless", 0x2012: "Glorious Model D Wireless",
         0x2025: "Glorious Model D- Wireless", 0x2014: "Glorious Model D- Wireless",
     ], usagePages: [0xFFFF, 0xFFA0])
 
-    static let lamzuMayaX = SinowealthDriver(brand: "LAMZU", vendorID: 0x373E, models: [
+    static let lamzuMayaX = SinowealthDriver(displayName: "LAMZU Maya X (Sinowealth)", brand: "LAMZU", vendorID: 0x373E, models: [
         0x001E: "LAMZU Maya X", 0x001C: "LAMZU Maya X",
     ], usagePages: [0xFFFF])
+
+    /// HaloBattery `providers/wlmouse.py` (MIT): receptores 8K/1K y cable, colección FFFF:0000.
+    static let wlmouse = SinowealthDriver(displayName: "WLmouse", brand: "WLmouse", vendorID: 0x36A7, models: [
+        0xA887: "WLmouse Beast X", 0xA868: "WLmouse Beast X Mini Pro",
+        0xA880: "WLmouse Beast X Max", 0xA881: "WLmouse Beast X Max",
+    ], usagePages: [0xFFFF])
+
+    /// HaloBattery `providers/gwolves.py` (MIT), desde Config/env-models.json de mouse.xyz.
+    /// Solo los modelos con "IsNewProtocol" = 1 (misma consulta `…02 02 00 83`); los de
+    /// protocolo antiguo (`00 02 8F …`) quedan fuera hasta poder probarlos.
+    static let gwolves = SinowealthDriver(displayName: "G-Wolves", brand: "G-Wolves", vendorID: 0x33E4, models: [
+        0x3854: "Mouse G-Wolves (receptor 8K)",
+        0x5418: "G-Wolves HTS Plus", 0x5419: "G-Wolves HTS Plus", 0x5219: "G-Wolves HTS Plus Pro",
+        0x4718: "G-Wolves Lycan", 0x4719: "G-Wolves Lycan", 0x5618: "G-Wolves HTXU", 0x5619: "G-Wolves HTXU",
+        0x3619: "G-Wolves Fenrir Pro", 0x3519: "G-Wolves Fenrir Asym", 0x2719: "G-Wolves HTX Mini",
+        0x4219: "G-Wolves WARG",
+        0x3808: "G-Wolves HTM Plus", 0x3817: "G-Wolves HTM Plus",
+        0x6808: "G-Wolves HSK Pro 2.0", 0x6817: "G-Wolves HSK Pro 2.0",
+        0x5608: "G-Wolves HTXU", 0x5617: "G-Wolves HTXU",
+        0x3608: "G-Wolves Fenrir Pro", 0x3617: "G-Wolves Fenrir Pro",
+    ], usagePages: [0xFFFF, 0xFF00, 0xFF01, 0xFF02])
 
     static let reportLength = 64
 
