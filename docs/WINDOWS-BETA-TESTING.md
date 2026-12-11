@@ -34,6 +34,18 @@ Check what works and what doesn't:
 - [ ] **Preferences → Language**: choose another language and click **Restart Cheddar**. Does the app reopen in that language?
 - [ ] Any error, freeze or strange window?
 
+## 3b. Battery on the taskbar (new in 1.3.0)
+
+Windows hides new tray icons behind the **^** arrow. Cheddar now offers several ways to keep the battery in sight:
+
+- [ ] **Tray icon:** by default it shows the percentage in big digits with a colored bar underneath. Is it legible on your taskbar (dark and light theme, 100 % / 125 % / 150 % scale)?
+- [ ] **Pin guide:** if the icon is hidden behind **^**, does Cheddar show a notice ("Keep the battery in sight") and a banner in **Devices**? Does **Open taskbar settings** take you to the right page? After pinning it, does the banner go away within a minute?
+- [ ] **Taskbar button:** with the Cheddar window open or minimized, does its taskbar button show a colored progress bar (green / yellow / red) and a badge with the percentage? Tip: **Preferences → When closing the window → Minimize to the taskbar** keeps the button there.
+- [ ] **Widget (experimental):** turn on **Preferences → Taskbar → Battery widget on the taskbar**. Does a small battery with the percentage appear next to the tray (or at the start, per **Widget position**)? Does it hide in a full-screen game or video, and with an auto-hidden taskbar? Does it overlap other icons? Try moving the taskbar to the top or sides (Windows 10) if you can.
+- [ ] Restart File Explorer (Task Manager → Windows Explorer → Restart): do the icon and the widget come back?
+
+Please attach a screenshot of the taskbar zone. If the pin guide doesn't behave as expected, start Cheddar from PowerShell with `$env:CHEDDAR_DEBUG_TASKBAR = "1"; .\Cheddar.exe` and attach the file `%TEMP%\cheddar-taskbar.txt`.
+
 ## 4. Send the results
 
 1. In the Cheddar folder (with the installer: paste `%LOCALAPPDATA%\Programs\Cheddar` in File Explorer's address bar), right-click an empty area → **Open in Terminal** (or type `powershell` in File Explorer's address bar and press Enter).

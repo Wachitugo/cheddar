@@ -34,6 +34,18 @@ Marca lo que funcione y lo que no:
 - [ ] **Preferencias → Idioma**: elige otro idioma y pulsa **Reiniciar Cheddar**. ¿La app vuelve a abrirse en ese idioma?
 - [ ] ¿Algún error, cuelgue o ventana extraña?
 
+## 3b. Batería en la barra de tareas (nuevo en 1.3.0)
+
+Windows oculta los íconos nuevos detrás de la flecha **^**. Cheddar ahora ofrece varias formas de tener la batería a la vista:
+
+- [ ] **Ícono de la bandeja:** por defecto muestra el porcentaje en números grandes con una barra de color debajo. ¿Se lee bien en tu barra de tareas (tema oscuro y claro, escala 100 % / 125 % / 150 %)?
+- [ ] **Guía para fijarlo:** si el ícono está oculto detrás de **^**, ¿Cheddar muestra un aviso («Ten la batería siempre a la vista») y un banner en **Dispositivos**? ¿**Abrir configuración de la barra de tareas** te lleva a la página correcta? Después de fijarlo, ¿desaparece el banner en menos de un minuto?
+- [ ] **Botón de la barra de tareas:** con la ventana de Cheddar abierta o minimizada, ¿su botón muestra una barra de progreso de color (verde / amarilla / roja) y una insignia con el porcentaje? Consejo: **Preferencias → Al cerrar la ventana → Minimizar a la barra de tareas** deja el botón ahí.
+- [ ] **Widget (experimental):** activa **Preferencias → Barra de tareas → Widget de batería en la barra de tareas**. ¿Aparece una pequeña batería con el porcentaje junto a la bandeja (o al inicio, según **Posición del widget**)? ¿Se oculta con un juego o video a pantalla completa y con la barra de tareas en ocultación automática? ¿Tapa otros íconos? Si puedes, prueba la barra arriba o a los lados (Windows 10).
+- [ ] Reinicia el Explorador de Windows (Administrador de tareas → Explorador de Windows → Reiniciar): ¿vuelven el ícono y el widget?
+
+Adjunta una captura de la zona de la barra de tareas. Si la guía para fijar el ícono no se comporta como esperas, abre Cheddar desde PowerShell con `$env:CHEDDAR_DEBUG_TASKBAR = "1"; .\Cheddar.exe` y adjunta el archivo `%TEMP%\cheddar-taskbar.txt`.
+
 ## 4. Enviar los resultados
 
 1. En la carpeta de Cheddar (con el instalador: pega `%LOCALAPPDATA%\Programs\Cheddar` en la barra de direcciones del Explorador), haz clic derecho en un espacio vacío → **Abrir en Terminal** (o escribe `powershell` en la barra de direcciones del Explorador y pulsa Enter).

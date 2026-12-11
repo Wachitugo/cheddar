@@ -153,4 +153,30 @@
   <data name="for Windows · beta" xml:space="preserve"><value>Windows 版 · 测试版</value></data>
   <data name="installed" xml:space="preserve"><value>已安装</value></data>
   <data name="portable" xml:space="preserve"><value>便携版</value></data>
+  <data name="A colored progress bar and a badge with the percentage, while the window is open or minimized." xml:space="preserve"><value>窗口打开或最小化时，显示彩色进度条和带百分比的角标。</value></data>
+  <data name="Battery widget on the taskbar (experimental)" xml:space="preserve"><value>任务栏电量小组件（实验性）</value></data>
+  <data name="Battery: {0} %" xml:space="preserve"><value>电量：{0} %</value></data>
+  <data name="Cheddar's icon is hidden behind the ^ arrow" xml:space="preserve"><value>Cheddar 的图标被隐藏在 ^ 箭头后面</value></data>
+  <data name="Don't show again" xml:space="preserve"><value>不再显示</value></data>
+  <data name="How to pin it" xml:space="preserve"><value>如何固定</value></data>
+  <data name="Keep the battery in sight" xml:space="preserve"><value>让电量一直可见</value></data>
+  <data name="Minimize to the taskbar" xml:space="preserve"><value>最小化到任务栏</value></data>
+  <data name="Next to the notification area" xml:space="preserve"><value>通知区域旁边</value></data>
+  <data name="Open taskbar settings" xml:space="preserve"><value>打开任务栏设置</value></data>
+  <data name="Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar." xml:space="preserve"><value>把它固定到任务栏，一眼就能看到电量：在任务栏设置中打开 Cheddar，或把图标从 ^ 菜单拖到任务栏上。</value></data>
+  <data name="Pin the icon so it's always visible" xml:space="preserve"><value>固定图标，让它始终可见</value></data>
+  <data name="Show the battery on Cheddar's taskbar button" xml:space="preserve"><value>在任务栏的 Cheddar 按钮上显示电量</value></data>
+  <data name="Start of the taskbar" xml:space="preserve"><value>任务栏起始位置</value></data>
+  <data name="Taskbar" xml:space="preserve"><value>任务栏</value></data>
+  <data name="Widget position" xml:space="preserve"><value>小组件位置</value></data>
+  <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps and may overlap other icons." xml:space="preserve"><value>Windows 没有为此提供官方 API：Cheddar 会在任务栏上方绘制一个小窗口。全屏应用运行时它会自动隐藏，也可能遮住其他图标。</value></data>
+  <data name="Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar." xml:space="preserve"><value>Windows 把 Cheddar 的图标隐藏在了 ^ 箭头后面。点击这里打开任务栏设置并打开 Cheddar，或把图标拖到任务栏上。</value></data>
+  <data name="Windows hides new tray icons behind the ^ arrow." xml:space="preserve"><value>Windows 会把新的托盘图标隐藏在 ^ 箭头后面。</value></data>
+  <data name="Windows hides new tray icons behind the ^ arrow. To always see the battery:&#10;&#10;• Drag Cheddar's icon from the ^ menu onto the taskbar, or&#10;• Windows 11: Settings › Personalization › Taskbar › Other system tray icons › turn on Cheddar.&#10;• Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.&#10;&#10;Open the taskbar settings now?" xml:space="preserve"><value>Windows 会把新的托盘图标隐藏在 ^ 箭头后面。要一直看到电量：
+
+• 把 Cheddar 的图标从 ^ 菜单拖到任务栏上，或
+• Windows 11：设置 › 个性化 › 任务栏 › 其他系统托盘图标 › 打开 Cheddar。
+• Windows 10：设置 › 个性化 › 任务栏 › 选择哪些图标显示在任务栏上 › 打开 Cheddar。
+
+现在打开任务栏设置吗？</value></data>
 </root>

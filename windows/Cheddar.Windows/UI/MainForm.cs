@@ -1,5 +1,6 @@
 using Cheddar.Core;
 using Cheddar.Core.Updates;
+using Cheddar.Windows.Taskbar;
 using Microsoft.Win32;
 
 namespace Cheddar.Windows.UI;
@@ -64,6 +65,21 @@ internal sealed class MainForm : Form
     {
         base.OnHandleCreated(e);
         Dwm.Apply(Handle, _theme.Dark);
+        Shell.AllowShellMessage(Handle, TaskbarButton.ButtonCreatedMessage);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        base.WndProc(ref m);
+        // Explorer created (or re-created) this window's taskbar button: show the battery on it.
+        if (m.Msg == TaskbarButton.ButtonCreatedMessage && TaskbarButton.ButtonCreatedMessage != 0) _app.ApplyTaskbarButton();
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        // Backup for TaskbarButtonCreated (it can arrive before the window is fully set up).
+        BeginInvoke(_app.ApplyTaskbarButton);
     }
 
     protected override void OnDpiChanged(DpiChangedEventArgs e)
@@ -99,7 +115,8 @@ internal sealed class MainForm : Form
         if (!_allowClose && e.CloseReason == CloseReason.UserClosing)
         {
             e.Cancel = true;
-            if (_app.Settings.CloseToTray) _app.HideMainWindow();
+            if (_app.Settings.CloseToTaskbar) WindowState = FormWindowState.Minimized;
+            else if (_app.Settings.CloseToTray) _app.HideMainWindow();
             else _app.Quit();
             return;
         }
@@ -404,6 +421,17 @@ internal sealed class MainForm : Form
                 MakeButton(L.T("See what's new"), () => _app.ShowUpdateWindow(update), primary: true))));
         }
 
+        if (_app.PinGuideVisible || Environment.GetEnvironmentVariable("CHEDDAR_DEMO_PIN_GUIDE") == "1")
+        {
+            var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = _theme.Card };
+            buttons.Controls.Add(MakeButton(L.T("Open taskbar settings"), Shell.OpenTaskbarSettings, primary: true));
+            buttons.Controls.Add(MakeButton(L.T("Don't show again"), _app.DismissPinGuide, back: _theme.Card));
+            page.Controls.Add(NewCard(
+                new SettingRow(_theme, L.T("Cheddar's icon is hidden behind the ^ arrow"),
+                    L.T("Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar."),
+                    buttons)));
+        }
+
         var mice = CurrentDevices();
         if (mice.Count == 0)
         {
@@ -428,11 +456,13 @@ internal sealed class MainForm : Form
     }
 
     /// <summary>New readings: updates the cards in place, or rebuilds the page if the list of mice changed.</summary>
-    public void RefreshDevices()
+    /// <param name="rebuild">Rebuild the Devices page (the pin guide banner appeared or was dismissed).</param>
+    public void RefreshDevices(bool rebuild = false)
     {
         if (IsDisposed) return;
         if (_section == Section.Configuration) { ShowSection(_section); return; }
         if (_section != Section.Devices) return;
+        if (rebuild) { ShowSection(Section.Devices); return; }
         var mice = CurrentDevices();
         if (mice.Count != _cards.Count || mice.Any(m => !_cards.ContainsKey(m.Id)))
         {
@@ -543,8 +573,13 @@ internal sealed class MainForm : Form
         primaryItems.AddRange(_app.Devices.Mice.Select(m => (Id: m.Id, Name: m.DisplayName(_app.Devices.State(m.Id)))));
         var primary = MakeCombo(primaryItems.Select(i => i.Name), Math.Max(0, primaryItems.FindIndex(i => i.Id == s.PrimaryMouseId)), 240,
             i => Change(() => s.PrimaryMouseId = primaryItems[i].Id));
-        var onClose = MakeCombo([L.T("Keep running in the tray"), L.T("Exit Cheddar")], s.CloseToTray ? 0 : 1, 220,
-            i => Change(() => s.CloseToTray = i == 0));
+        var onClose = MakeCombo([L.T("Keep running in the tray"), L.T("Minimize to the taskbar"), L.T("Exit Cheddar")],
+            s.CloseToTaskbar ? 1 : s.CloseToTray ? 0 : 2, 220,
+            i => Change(() =>
+            {
+                s.CloseToTaskbar = i == 1;
+                s.CloseToTray = i != 2;
+            }));
         page.Controls.Add(NewCard(
             new SettingRow(_theme, L.T("Show the tray icon"), L.T("If you hide it, open Cheddar from the Start menu to see this window."),
                 MakeToggle(s.ShowTrayIcon, v => Change(() => s.ShowTrayIcon = v))),
@@ -552,6 +587,22 @@ internal sealed class MainForm : Form
                 MakeToggle(s.ShowPercentInIcon, v => Change(() => s.ShowPercentInIcon = v))),
             new SettingRow(_theme, L.T("Show in the icon:"), null, primary),
             new SettingRow(_theme, L.T("When closing the window"), null, onClose)));
+
+        // Taskbar
+        page.Controls.Add(SectionTitle(L.T("Taskbar")));
+        var widgetPosition = MakeCombo([L.T("Next to the notification area"), L.T("Start of the taskbar")],
+            Math.Clamp(s.TaskbarWidgetPosition, 0, 1), 240, i => Change(() => s.TaskbarWidgetPosition = i));
+        page.Controls.Add(NewCard(
+            new SettingRow(_theme, L.T("Pin the icon so it's always visible"),
+                L.T("Windows hides new tray icons behind the ^ arrow."),
+                MakeButton(L.T("How to pin it"), _app.ShowPinGuide, back: _theme.Card)),
+            new SettingRow(_theme, L.T("Show the battery on Cheddar's taskbar button"),
+                L.T("A colored progress bar and a badge with the percentage, while the window is open or minimized."),
+                MakeToggle(s.ShowOnTaskbarButton, v => Change(() => s.ShowOnTaskbarButton = v))),
+            new SettingRow(_theme, L.T("Battery widget on the taskbar (experimental)"),
+                L.T("Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps and may overlap other icons."),
+                MakeToggle(s.TaskbarWidget, v => Change(() => s.TaskbarWidget = v))),
+            new SettingRow(_theme, L.T("Widget position"), null, widgetPosition)));
 
         // Low battery
         page.Controls.Add(SectionTitle(L.T("Low battery")));

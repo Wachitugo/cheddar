@@ -153,4 +153,30 @@
   <data name="for Windows · beta" xml:space="preserve"><value>para Windows · beta</value></data>
   <data name="installed" xml:space="preserve"><value>instalada</value></data>
   <data name="portable" xml:space="preserve"><value>portable</value></data>
+  <data name="A colored progress bar and a badge with the percentage, while the window is open or minimized." xml:space="preserve"><value>Una barra de progreso de color y una insignia con el porcentaje, mientras la ventana está abierta o minimizada.</value></data>
+  <data name="Battery widget on the taskbar (experimental)" xml:space="preserve"><value>Widget de batería en la barra de tareas (experimental)</value></data>
+  <data name="Battery: {0} %" xml:space="preserve"><value>Batería: {0} %</value></data>
+  <data name="Cheddar's icon is hidden behind the ^ arrow" xml:space="preserve"><value>El ícono de Cheddar está oculto detrás de la flecha ^</value></data>
+  <data name="Don't show again" xml:space="preserve"><value>No volver a mostrar</value></data>
+  <data name="How to pin it" xml:space="preserve"><value>Cómo fijarlo</value></data>
+  <data name="Keep the battery in sight" xml:space="preserve"><value>Ten la batería siempre a la vista</value></data>
+  <data name="Minimize to the taskbar" xml:space="preserve"><value>Minimizar a la barra de tareas</value></data>
+  <data name="Next to the notification area" xml:space="preserve"><value>Junto al área de notificaciones</value></data>
+  <data name="Open taskbar settings" xml:space="preserve"><value>Abrir configuración de la barra de tareas</value></data>
+  <data name="Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar." xml:space="preserve"><value>Fíjalo en la barra de tareas para ver la batería de un vistazo: activa Cheddar en la configuración de la barra de tareas o arrastra el ícono desde el menú ^ hasta la barra.</value></data>
+  <data name="Pin the icon so it's always visible" xml:space="preserve"><value>Fijar el ícono para que siempre se vea</value></data>
+  <data name="Show the battery on Cheddar's taskbar button" xml:space="preserve"><value>Mostrar la batería en el botón de Cheddar de la barra de tareas</value></data>
+  <data name="Start of the taskbar" xml:space="preserve"><value>Inicio de la barra de tareas</value></data>
+  <data name="Taskbar" xml:space="preserve"><value>Barra de tareas</value></data>
+  <data name="Widget position" xml:space="preserve"><value>Posición del widget</value></data>
+  <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps and may overlap other icons." xml:space="preserve"><value>Windows no tiene una API oficial para esto: Cheddar dibuja una ventanita sobre la barra de tareas. Se oculta en apps a pantalla completa y puede tapar otros íconos.</value></data>
+  <data name="Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar." xml:space="preserve"><value>Windows ocultó el ícono de Cheddar detrás de la flecha ^. Haz clic aquí para abrir la configuración de la barra de tareas y activar Cheddar, o arrastra el ícono a la barra.</value></data>
+  <data name="Windows hides new tray icons behind the ^ arrow." xml:space="preserve"><value>Windows oculta los íconos nuevos detrás de la flecha ^.</value></data>
+  <data name="Windows hides new tray icons behind the ^ arrow. To always see the battery:&#10;&#10;• Drag Cheddar's icon from the ^ menu onto the taskbar, or&#10;• Windows 11: Settings › Personalization › Taskbar › Other system tray icons › turn on Cheddar.&#10;• Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.&#10;&#10;Open the taskbar settings now?" xml:space="preserve"><value>Windows oculta los íconos nuevos de la bandeja detrás de la flecha ^. Para ver siempre la batería:
+
+• Arrastra el ícono de Cheddar desde el menú ^ hasta la barra de tareas, o
+• Windows 11: Configuración › Personalización › Barra de tareas › Otros iconos de la bandeja del sistema › activa Cheddar.
+• Windows 10: Configuración › Personalización › Barra de tareas › Seleccionar los iconos que aparecerán en la barra de tareas › activa Cheddar.
+
+¿Abrir ahora la configuración de la barra de tareas?</value></data>
 </root>

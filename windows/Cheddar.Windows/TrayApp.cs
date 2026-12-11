@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using Cheddar.Core;
+using Cheddar.Core.Display;
 using Cheddar.Core.Updates;
+using Cheddar.Windows.Taskbar;
 using Cheddar.Windows.UI;
 
 namespace Cheddar.Windows;
@@ -22,9 +24,13 @@ public sealed class TrayApp : ApplicationContext
     private readonly System.Windows.Forms.Timer _updateTimer = new();
     private readonly DeviceChangeWindow _deviceWindow;
     private readonly HashSet<string> _lowNotified = [];
+    private readonly System.Windows.Forms.Timer _pinTimer = new() { Interval = 8000 };
     private ReleaseInfo? _availableUpdate;
-    private bool _lastBalloonIsUpdate;
+    private BalloonKind _lastBalloon;
     private Icon? _currentIcon;
+    private Icon? _badgeIcon;
+    private TaskbarWidget? _widget;
+    private bool _iconHidden;
     private volatile bool _firstReadDone;
 
     private MainForm? _main;
@@ -38,12 +44,24 @@ public sealed class TrayApp : ApplicationContext
     internal DeviceManager Devices => _devices;
     internal ReleaseInfo? AvailableUpdate => _availableUpdate;
 
+    private enum BalloonKind { Info, Update, PinGuide }
+
+    /// <summary>The tray icon is hidden behind "^" and the guide was not dismissed (MainForm shows a banner).</summary>
+    internal bool PinGuideVisible => TaskbarLogic.ShouldShowPinGuide(_settings.ShowTrayIcon, _iconHidden, _settings.PinGuideDismissed);
+
+    /// <summary>CHEDDAR_DEMO=1 (CI screenshots): a sample reading instead of the real mouse.</summary>
+    private static readonly int? DemoPercent = Environment.GetEnvironmentVariable("CHEDDAR_DEMO") == "1"
+        ? int.TryParse(Environment.GetEnvironmentVariable("CHEDDAR_DEMO_PERCENT"), out var demo) ? demo : 41
+        : null;
+
     /// <param name="showWindow"><c>false</c> with <c>--background</c> (start with Windows): only the tray icon.</param>
     /// <param name="splash">Show the animated splash before the window.</param>
     public TrayApp(bool showWindow, bool splash)
     {
         Current = this;
-        _ui.CreateControl();
+        // A hidden control only gets a window handle when asked for it; without one, InvokeRequired is
+        // false and OnUi would run UI work (tray icon, taskbar COM calls) on the reading thread.
+        _ = _ui.Handle;
         _devices = new DeviceManager(_settings.IncludeExperimental);
         _devices.Changed += () => OnUi(RenderAll);
         _devices.ReadingReceived += (mouse, reading) => OnUi(() => CheckLowBattery(mouse, reading));
@@ -55,7 +73,8 @@ public sealed class TrayApp : ApplicationContext
         };
         _tray.BalloonTipClicked += (_, _) =>
         {
-            if (_lastBalloonIsUpdate && _availableUpdate is not null) ShowUpdateWindow(_availableUpdate);
+            if (_lastBalloon == BalloonKind.Update && _availableUpdate is not null) ShowUpdateWindow(_availableUpdate);
+            else if (_lastBalloon == BalloonKind.PinGuide) Shell.OpenTaskbarSettings();
             else ShowMainWindow();
         };
         _menu.Opening += (_, _) => BuildMenu();
@@ -65,7 +84,16 @@ public sealed class TrayApp : ApplicationContext
         _refreshTimer.Tick += (_, _) => RefreshInBackground(redetect: false);
         ApplyRefreshInterval();
 
-        _deviceWindow = new DeviceChangeWindow(() => RefreshInBackground(redetect: true), () => OnUi(ShowMainWindow));
+        _deviceWindow = new DeviceChangeWindow(() => RefreshInBackground(redetect: true), () => OnUi(ShowMainWindow), OnShellChanged);
+        ApplyWidget();
+
+        // Windows puts new tray icons behind "^": check a few seconds after start (the icon needs to be placed first).
+        _pinTimer.Tick += (_, _) =>
+        {
+            _pinTimer.Interval = 60_000;
+            CheckPinGuide();
+        };
+        _pinTimer.Start();
 
         _updateTimer.Interval = 10_000; // primer chequeo a los 10 s
         _updateTimer.Tick += (_, _) =>
@@ -133,7 +161,7 @@ public sealed class TrayApp : ApplicationContext
             return;
         }
         if (!_settings.LowBatteryNotification || reading.Charging == true || !_lowNotified.Add(mouse.Id)) return;
-        _lastBalloonIsUpdate = false;
+        _lastBalloon = BalloonKind.Info;
         ShowBalloon(8000, L.T("Low battery"), L.T("{0}: {1} % left. Plug it in to charge.", reading.DeviceName ?? mouse.Name, reading.Percent), ToolTipIcon.Warning);
     }
 
@@ -168,17 +196,109 @@ public sealed class TrayApp : ApplicationContext
         _main?.RefreshDevices();
     }
 
-    private void RenderIcon()
+    /// <summary>Reading shown in the tray icon, the taskbar button and the widget.</summary>
+    private (int? Percent, bool? Charging, bool Stale) PrimaryReading()
     {
+        if (DemoPercent is { } demo) return (demo, false, false);
         var primary = _devices.PrimaryMouse(_settings.PrimaryMouseId);
         var state = primary is null ? null : _devices.State(primary.Id);
-        var size = SystemInformation.SmallIconSize.Width;
-        var icon = TrayIconRenderer.Render(state?.Percent, _settings.LowBatteryThreshold, _settings.ShowPercentInIcon,
-            state?.Stale == true, TrayIconRenderer.IsTaskbarDark(), Math.Max(16, size));
+        return (state?.Percent, state?.Charging, state?.Stale == true);
+    }
+
+    private void RenderIcon()
+    {
+        var (percent, charging, stale) = PrimaryReading();
+        var icon = TrayIconRenderer.Render(percent, _settings.LowBatteryThreshold, _settings.ShowPercentInIcon,
+            stale, TrayIconRenderer.IsTaskbarDark(), TrayIconRenderer.TrayIconSize());
         _tray.Icon = icon;
         _currentIcon?.Dispose();
         _currentIcon = icon;
         _tray.Text = Truncate(Tooltip(), 127);
+        ApplyTaskbarButton();
+        _widget?.SetState(percent, charging, _settings.LowBatteryThreshold, (WidgetPosition)_settings.TaskbarWidgetPosition);
+    }
+
+    /// <summary>Progress bar and badge on the main window's taskbar button (called again on TaskbarButtonCreated).</summary>
+    internal void ApplyTaskbarButton()
+    {
+        if (_main is null || _main.IsDisposed || !_main.IsHandleCreated) return;
+        var (percent, _, _) = PrimaryReading();
+        _badgeIcon?.Dispose();
+        _badgeIcon = null;
+        if (!_settings.ShowOnTaskbarButton || percent is null)
+        {
+            TaskbarButton.Clear(_main.Handle);
+            return;
+        }
+        _badgeIcon = TrayIconRenderer.RenderBadge(percent.Value, _settings.LowBatteryThreshold, TrayIconRenderer.TrayIconSize());
+        TaskbarButton.Apply(_main.Handle, percent, _settings.LowBatteryThreshold, _badgeIcon, L.T("Battery: {0} %", percent.Value));
+    }
+
+    private void ApplyWidget()
+    {
+        if (_settings.TaskbarWidget && _widget is null)
+        {
+            _widget = new TaskbarWidget(() => OnUi(ShowMainWindow), _deviceWindow.Handle);
+            var (percent, charging, _) = PrimaryReading();
+            _widget.SetState(percent, charging, _settings.LowBatteryThreshold, (WidgetPosition)_settings.TaskbarWidgetPosition);
+        }
+        else if (!_settings.TaskbarWidget && _widget is not null)
+        {
+            _widget.Dispose();
+            _widget = null;
+        }
+    }
+
+    /// <summary>Theme, DPI or display changed, or Explorer restarted (TaskbarCreated): redraw everything.</summary>
+    private void OnShellChanged()
+    {
+        RenderIcon();
+        _widget?.Invalidate();
+        CheckPinGuide();
+    }
+
+    /// <summary>Detects whether the tray icon is hidden behind "^" and, once, suggests pinning it.</summary>
+    internal void CheckPinGuide()
+    {
+        if (!_settings.ShowTrayIcon || !_tray.Visible) return;
+        var bar = Shell.PrimaryTaskbar();
+        var (known, found, rect) = Shell.NotifyIconRect(_tray);
+        Shell.Debug($"pin check: identity={known} found={found} rect={rect} taskbar={bar?.Bounds} edge={bar?.Edge} tray={bar?.Tray} dpi={bar?.Dpi} autohide={bar?.AutoHide} dark={Shell.IsTaskbarDark()}");
+        if (!known || bar is null) return;
+        var hidden = TaskbarLogic.IsIconHidden(found, rect, bar.Bounds, bar.Tray);
+        Shell.Debug($"pin check: hidden={hidden}");
+        if (hidden != _iconHidden)
+        {
+            _iconHidden = hidden;
+            _main?.RefreshDevices(rebuild: true);
+        }
+        if (!PinGuideVisible || _settings.PinGuideNotified) return;
+        _settings.PinGuideNotified = true;
+        _settings.Save();
+        _lastBalloon = BalloonKind.PinGuide;
+        ShowBalloon(10000, L.T("Keep the battery in sight"),
+            L.T("Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar."),
+            ToolTipIcon.Info);
+    }
+
+    internal void DismissPinGuide()
+    {
+        _settings.PinGuideDismissed = true;
+        _settings.Save();
+        _main?.RefreshDevices(rebuild: true);
+    }
+
+    /// <summary>Preferences › "How to pin it": explains the steps and offers to open the taskbar settings.</summary>
+    internal void ShowPinGuide()
+    {
+        _settings.PinGuideDismissed = false;
+        _settings.Save();
+        var answer = MessageBox.Show(
+            L.T("Windows hides new tray icons behind the ^ arrow. To always see the battery:\n\n• Drag Cheddar's icon from the ^ menu onto the taskbar, or\n• Windows 11: Settings › Personalization › Taskbar › Other system tray icons › turn on Cheddar.\n• Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.\n\nOpen the taskbar settings now?"),
+            "Cheddar", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+        if (answer == DialogResult.Yes) Shell.OpenTaskbarSettings();
+        CheckPinGuide();
+        _main?.RefreshDevices(rebuild: true);
     }
 
     private string Tooltip()
@@ -248,7 +368,7 @@ public sealed class TrayApp : ApplicationContext
         {
             _settings.TrayHintShown = true;
             _settings.Save();
-            _lastBalloonIsUpdate = false;
+            _lastBalloon = BalloonKind.Info;
             ShowBalloon(6000, L.T("Cheddar is still running"),
                 L.T("It keeps watching your mouse's battery from the tray. You can change this in Preferences."), ToolTipIcon.Info);
         }
@@ -270,6 +390,7 @@ public sealed class TrayApp : ApplicationContext
         _settings.Save();
         ApplyRefreshInterval();
         _tray.Visible = _settings.ShowTrayIcon;
+        ApplyWidget();
         if (_devices.IncludeExperimental != _settings.IncludeExperimental)
         {
             _devices.IncludeExperimental = _settings.IncludeExperimental;
@@ -319,7 +440,7 @@ public sealed class TrayApp : ApplicationContext
             {
                 _settings.NotifiedVersion = update.Version.ToString();
                 _settings.Save();
-                _lastBalloonIsUpdate = true;
+                _lastBalloon = BalloonKind.Update;
                 ShowBalloon(10000, L.T("Update available"),
                     L.T("Cheddar v{0} is available. Click to see what's new.", update.Version), ToolTipIcon.Info);
             }
@@ -345,6 +466,9 @@ public sealed class TrayApp : ApplicationContext
         _main?.Dispose();
         _refreshTimer.Dispose();
         _updateTimer.Dispose();
+        _pinTimer.Dispose();
+        _widget?.Dispose();
+        _badgeIcon?.Dispose();
         _deviceWindow.DestroyHandle();
         _tray.Visible = false;
         _tray.Dispose();
@@ -384,16 +508,25 @@ internal static class SingleInstance
     }
 }
 
-/// <summary>Ventana oculta que recibe <c>WM_DEVICECHANGE</c> (se conecta o desconecta un receptor) y avisa con retraso.</summary>
+/// <summary>
+/// Hidden top-level window that receives broadcasts: <c>WM_DEVICECHANGE</c> (a receiver was plugged in or out),
+/// and theme, DPI, display and <c>TaskbarCreated</c> changes (the tray icon and widget are redrawn). Both debounced.
+/// </summary>
 internal sealed class DeviceChangeWindow : NativeWindow
 {
     private const int WM_DEVICECHANGE = 0x0219;
+    private const int WM_SETTINGCHANGE = 0x001A;
+    private const int WM_DISPLAYCHANGE = 0x007E;
+    private const int WM_DPICHANGED = 0x02E0;
+    private static readonly int TaskbarCreated = NativeMethods.RegisterWindowMessage("TaskbarCreated");
     private readonly System.Windows.Forms.Timer _debounce = new() { Interval = 1500 };
+    private readonly System.Windows.Forms.Timer _shellDebounce = new() { Interval = 500 };
 
     private readonly Action _onShowRequest;
 
     /// <param name="onShowRequest">Another instance asked to show the main window (<see cref="SingleInstance"/>).</param>
-    public DeviceChangeWindow(Action onChange, Action onShowRequest)
+    /// <param name="onShellChange">Taskbar theme, DPI or position changed, or Explorer restarted.</param>
+    public DeviceChangeWindow(Action onChange, Action onShowRequest, Action onShellChange)
     {
         _onShowRequest = onShowRequest;
         _debounce.Tick += (_, _) =>
@@ -401,7 +534,13 @@ internal sealed class DeviceChangeWindow : NativeWindow
             _debounce.Stop();
             onChange();
         };
+        _shellDebounce.Tick += (_, _) =>
+        {
+            _shellDebounce.Stop();
+            onShellChange();
+        };
         CreateHandle(new CreateParams { Caption = "CheddarDeviceWatcher" });
+        Cheddar.Windows.Taskbar.Shell.AllowShellMessage(Handle, TaskbarCreated);
     }
 
     protected override void WndProc(ref Message m)
@@ -410,6 +549,11 @@ internal sealed class DeviceChangeWindow : NativeWindow
         {
             _onShowRequest();
             return;
+        }
+        if (m.Msg is WM_SETTINGCHANGE or WM_DISPLAYCHANGE or WM_DPICHANGED || (m.Msg == TaskbarCreated && TaskbarCreated != 0))
+        {
+            _shellDebounce.Stop();
+            _shellDebounce.Start();
         }
         if (m.Msg == WM_DEVICECHANGE)
         {
