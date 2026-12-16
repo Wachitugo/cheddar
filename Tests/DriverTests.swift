@@ -411,6 +411,7 @@ enum DriverTests {
         refreshGateTests()
         splashTests()
         mainWindowTests()
+        lowBatteryTests()
         dockPinTests()
         quitTests()
         keyboardTests()
