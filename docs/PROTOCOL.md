@@ -119,6 +119,21 @@ Sources: [Attack-Shark-Battery-KDE](https://gitlab.com/kxinha/Attack-Shark-Batte
 
 Reference: the public HID++ 2.0 specification and [Solaar](https://github.com/pwr-Solaar/Solaar) (facts only).
 
+## Logitech G headsets (VID `0x046D`, HID++ `0x1F20`) · 🧪 experimental
+
+Sources: [Sapd/HeadsetControl](https://github.com/Sapd/HeadsetControl) (GPL-3.0, facts only: PIDs and voltage curves) and [Solaar](https://github.com/pwr-Solaar/Solaar) (GPL-2.0, facts only: `0x1F20` reply flags).
+
+- PIDs: G933 `0A5B`, G935 `0A87`, G733 `0AB5` / `0AFE` / `0B1F`, G533 `0A66`, G PRO `0AA7`, G PRO X `0AAA` / `0ABA`, G PRO X 2 `0AFB` / `0AFC`. For these PIDs only the dongle's `0xFF43 / 0x0202` collection is used (long reports `0x11`); mice and receivers keep `0xFF00 / 0x0002` (and `0xFF43 / 0x0302` on the PRO X3).
+- Device index `0xFF` only: no reply means the headset is off (`1–6` aren't tried).
+- `IRoot` `getFeature(0x1F20)` → feature index; then `0x1F20` ADC Measurement, function 0 → `[mV high, mV low, flags]`. Flags bit 0 = valid reading (clear: no reading), bit 1 = charging. A voltage outside 3000–4500 mV (`0`, `FFFF`) is no reading either.
+- Millivolts → percent: linear interpolation on a curve for each model family, clamped to 0–100 %:
+
+| Family | Curve (mV → %) |
+|---|---|
+| G933, G935, G733 | 4100 → 100, 3950 → 80, 3850 → 60, 3750 → 40, 3650 → 20, 3500 → 10, 3300 → 5, 3150 → 0 |
+| G533 | 4200 → 100, 3850 → 50, 3790 → 30, 3750 → 20, 3680 → 5, 3330 → 0 |
+| G PRO, PRO X, PRO X 2 | 4150 → 100, 3830 → 50, 3780 → 30, 3740 → 20, 3670 → 5, 3320 → 0 |
+
 ## Razer (VID `0x1532`) · 🧪 experimental
 
 90-byte feature report with report ID 0:
@@ -151,6 +166,23 @@ Sources: [flozz/rivalcfg](https://github.com/flozz/rivalcfg) (WTFPL), [3F3Feng/t
 
 - **Pulsefire Haste Wireless** (`028E` receiver, `048E` wired), from [okms/haste-control](https://github.com/okms/haste-control) (MIT, verified on macOS). Collection `0xFF00`/`0x01`, 64-byte output without ID `51 00…`. Response `51 00 00 09 <level> <charging> <threshold> … <mV LE>`. The response `51 … 02 EC AC` means "no data" (mouse asleep).
 - **Pulsefire Haste 2 Wireless** (`0D97`, `0F98`), NGENUITY protocol documented by HaloBattery. Output with report ID `0x50`: `50 02 00…`. Response with ID `0x51`: `51 02 <level> <state> <temp i16> <mV u16>`. State: 0 not charging, 1 charging, 2 full, 3 error, `FF` unknown.
+
+## HyperX headsets (VID `0x0951`, `0x03F0`) · ✅ Cloud Flight `0951:1723` verified, others 🧪 experimental
+
+Sources: [LennardKittner/HyperHeadset](https://github.com/LennardKittner/HyperHeadset) (MIT, voltage table and all four protocols), [srn/hyperx-cloud-flight-wireless](https://github.com/srn/hyperx-cloud-flight-wireless) and [kondinskis/hyperx-cloud-flight](https://github.com/kondinskis/hyperx-cloud-flight) (MIT, Cloud Flight), and [Sapd/HeadsetControl](https://github.com/Sapd/HeadsetControl) (GPL-3.0, facts only).
+
+Every request is a status query sent as an output report (report ID first, zero-padded), answered by an input report that echoes the request header. With the headset off there is no reply.
+
+- **Cloud Flight Wireless** (`0951:1723` ✅, `0951:16C4` 🧪): request `21 FF 05` padded to 20 bytes, through collection `FF90:0303` (`FF53:0303` on `16C4`). Response `21 FF 05 <mV hi> <mV lo> …` (big-endian millivolts). Power (`64 01`/`64 03`), mute (`65 …`) and volume reports are ignored.
+  - Millivolts → percent with HyperHeadset's table: each threshold reached adds 5 % (`3328 3584 3674 3704 3732 3744 3754 3764 3774 3784 3794 3804 3824 3840 3860 3890 3910 3940 3960 3970`), 5 % minimum. Verified example: `21 FF 05 0F 5D` = 3933 mV → 85 %.
+  - The headset doesn't report charging; it's deduced from the voltage. Measured on `0951:1723`: unplugged, a steady 3929 mV; 5–10 s after plugging in the cable it climbs past 4116 mV (3981, 4115, 4238, 4391) and settles at 4406–4426 mV while charging; unplugged, it drops at once to ~3950 mV and then decays slowly.
+  - From 4116 mV on the voltage is the charger's: the reading is *charging, level unknown* and Cheddar keeps the last level read before charging (or shows `--` if there's none).
+  - Near full and unplugged it also sits at a steady 4013 mV, so a first sample in 3940–4115 mV gets a second one 0.5 s later: a rise of 20 mV or more is the charge ramp (charging, level unknown); otherwise the second sample is the reading.
+  - The interface has several collections and the reply arrives through any of them: the driver claims only one, so the headset is listed once.
+- **Cloud II Wireless** (`03F0:0696`, `03F0:018B`), collection `FF90:0303`, 20 bytes: `06 FF BB 02` → byte 7 = percent; `06 FF BB 03` → byte 4 = charging state.
+- **Cloud Alpha Wireless** (`03F0:098D`), the interface's primary collection, 64 bytes: `21 BB 0B` → byte 3 = percent; `21 BB 0C` → byte 3 = charging state.
+- **Cloud III S Wireless** (`03F0:02CC`), collection `01C0:0001`, 64 bytes: `0C 02 03 01 00 06` → byte 6 = percent (`FF` = headset off); `0C 02 03 01 00 48` → byte 6 = charging state.
+- Charging state: `0` not charging, `1` charging, `2` full. A percent of `0` or `FF` is no reading.
 
 ## Glorious and LAMZU Maya X (Sinowealth) · 🧪 experimental
 
