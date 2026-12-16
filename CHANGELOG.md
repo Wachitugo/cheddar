@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Added
 - `make release-local`: plan B to build, verify and publish the macOS files of a release from a Mac when GitHub has no macOS runner available. CI workflows can be run by hand and have a 30-minute limit.
 
+### Fixed
+- **Magic Mouse over Bluetooth** (macOS 26): its battery shows up again. macOS now publishes `BatteryPercent` under a sibling interface of the same device (same VendorID, ProductID and LocationID), and Cheddar now looks for it there too.
+- macOS: a device that appeared while a battery read was running (a receiver plugged in, experimental drivers toggled, or a wake from sleep) stayed at "waiting for a reading…" until the next refresh interval, up to 5 minutes. A refresh requested during a read now runs once right after it.
+- macOS: the low battery notification no longer repeats when the level wobbles around the threshold (e.g. 15 → 20 → 15 on devices that report in 5 or 10 % steps). It re-arms when the device charges or goes more than 5 points above the threshold.
+- macOS: **Restore system defaults** in *Cheddar settings* now also resets the pointer acceleration slider to the system's value. Before, moving the sensitivity slider afterwards applied the old custom acceleration again.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added
