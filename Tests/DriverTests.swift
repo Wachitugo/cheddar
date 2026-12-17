@@ -461,6 +461,7 @@ enum DriverTests {
         dockPinTests()
         quitTests()
         keyboardTests()
+        headsetTests()
 
         print("Sin dispositivos / timeouts")
         let manager = DeviceManager(includeExperimental: true)
