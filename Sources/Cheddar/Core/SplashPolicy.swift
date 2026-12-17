@@ -112,6 +112,92 @@ enum SplashMath {
     static func countUp(_ percent: Int, progress: Double) -> Int {
         Int((Double(percent) * easeOutCubic(progress)).rounded())
     }
+
+    /// `Rise` (fade in + slide up) progress: 0 before `delay`, then easeOutCubic up to 1.
+    static func rise(_ t: Double, delay: Double, duration: Double = 0.45) -> Double {
+        easeOutCubic(progress(t, start: delay, duration: duration))
+    }
+}
+
+/// The menu bar menu's devices when the menu opens: each item fades in and slides up (`Rise`), one
+/// after another, while its cheese wheel fills up from 0 (`barFraction`) and the percentage counts
+/// up; while charging, the bolt breathes. `t` = seconds since the menu opened, `index` = the item's
+/// position in the menu; `reduced` = Reduce motion (final values, no effects).
+enum MenuCardMotion {
+    /// `openedAt` is stamped in `menuNeedsUpdate`, before the system fades the menu window in: wait
+    /// for it to be on screen.
+    static let startDelay: TimeInterval = 0.15
+    /// Each card starts this much after the one above it.
+    static let stagger: TimeInterval = 0.06
+    /// Card fade-in and slide-up.
+    static let entranceDuration: TimeInterval = 0.45
+    /// Level bar fill-up and count-up.
+    static let fillDuration: TimeInterval = 0.95
+
+    /// When card `index` starts entering and filling up.
+    static func start(_ index: Int) -> Double { startDelay + Double(max(index, 0)) * stagger }
+    /// When card `index` is done (entrance and fill-up): from here it's still unless charging.
+    static func end(_ index: Int) -> Double { start(index) + max(entranceDuration, fillDuration) }
+
+    /// Card entrance, 0…1: its opacity, and how far it has slid up.
+    static func entrance(_ t: Double, index: Int = 0, reduced: Bool) -> Double {
+        reduced ? 1 : SplashMath.rise(t, delay: start(index), duration: entranceDuration)
+    }
+
+    /// Gentle, overshoot-free ease-out (CSS `ease`): soft start, long landing, so the bar is still
+    /// moving once the card is fully visible.
+    static func fillEase(_ x: Double) -> Double { SplashMath.cubicBezier(x, 0.25, 0.1, 0.25, 1) }
+
+    /// Eased fill-up progress, 0…1.
+    static func fillProgress(_ t: Double, index: Int = 0, reduced: Bool) -> Double {
+        reduced ? 1 : fillEase(SplashMath.progress(t, start: start(index), duration: fillDuration))
+    }
+
+    /// Percentage shown while it counts up.
+    static func percent(_ percent: Int, t: Double, index: Int = 0, reduced: Bool) -> Int {
+        Int((Double(percent) * fillProgress(t, index: index, reduced: reduced)).rounded())
+    }
+
+    /// Filled part (0…1) of the level bar, in step with the count-up.
+    static func barFraction(_ percent: Int, t: Double, index: Int = 0, reduced: Bool) -> Double {
+        Double(percent) / 100 * fillProgress(t, index: index, reduced: reduced)
+    }
+
+    /// Charging bolt: a slow breath, 1 → 0 → 1 every 1.6 s (steady 1 with Reduce motion).
+    static func boltPulse(_ t: Double, reduced: Bool) -> Double {
+        reduced ? 1 : 0.5 + 0.5 * cos(2 * .pi * t / 1.6)
+    }
+
+    /// Whether the card still needs frames: during its entrance and fill-up and, while charging, as
+    /// long as the menu stays open.
+    /// - Parameter elapsed: seconds since the menu opened, `nil` while it's closed.
+    static func needsFrames(elapsed: Double?, index: Int = 0, charging: Bool = false, reduced: Bool) -> Bool {
+        guard let elapsed, !reduced else { return false }
+        return charging || elapsed < end(index)
+    }
+}
+
+/// Order of the devices in the menu bar menu, fixed when it opens (the levels keep updating): on
+/// top the device to charge first, then the rest by level.
+enum MenuOrder {
+    typealias Device = (id: String, percent: Int?, charging: Bool)
+
+    /// - Returns: `nil` without devices. `hero`: the first one with a level, not charging and the
+    ///   lowest percent, in that order of priority. `rows`: the rest by percent, lowest first, the
+    ///   ones without a level last. Ties keep the order of `devices`.
+    static func arrange(_ devices: [Device]) -> (hero: String, rows: [String])? {
+        let indexed = devices.enumerated().map { (index: $0.offset, device: $0.element) }
+        func heroRank(_ e: (index: Int, device: Device)) -> [Int] {
+            [e.device.percent == nil ? 1 : 0, e.device.charging ? 1 : 0, e.device.percent ?? 0, e.index]
+        }
+        guard let hero = indexed.min(by: { heroRank($0).lexicographicallyPrecedes(heroRank($1)) }) else { return nil }
+        func rowRank(_ e: (index: Int, device: Device)) -> [Int] {
+            [e.device.percent == nil ? 1 : 0, e.device.percent ?? 0, e.index]
+        }
+        let rows = indexed.filter { $0.index != hero.index }
+            .sorted { rowRank($0).lexicographicallyPrecedes(rowRank($1)) }
+        return (hero.device.id, rows.map(\.device.id))
+    }
 }
 
 /// What the splash shows under the tagline.
@@ -120,8 +206,8 @@ enum SplashStatus: Equatable {
     case none
     /// A supported mouse is connected but hasn't answered yet.
     case searching
-    /// First reading of the primary mouse.
-    case reading(name: String, percent: Int)
+    /// First reading of the primary device (`kind` picks the pill's icon).
+    case reading(name: String, percent: Int, kind: DeviceKind = .mouse)
 
     /// Short model name for the splash ("AJAZZ AJ159 Pro" → "AJ159 Pro"). `brand` may list several
     /// brands that share a receiver ("AJAZZ / Attack Shark").

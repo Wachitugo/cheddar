@@ -22,6 +22,9 @@
 "just now" = "just now";
 "Asleep · last reading %@" = "Asleep · last reading %@";
 "%@ · charging" = "%@ · charging";
+"Charging" = "Charging";
+"Charge first" = "Charge first";
+"By level" = "By level";
 "Cheddar settings" = "Cheddar settings";
 "Performance" = "Performance";
 "Buttons" = "Buttons";
@@ -153,6 +156,7 @@
 "Button 5 (front side)" = "Button 5 (front side)";
 "Mouse battery" = "Mouse battery";
 "update available" = "update available";
+"charging" = "charging";
 "A new version of Cheddar is available" = "A new version of Cheddar is available";
 "Cheddar %@ is available. You have %@." = "Cheddar %@ is available. You have %@.";
 "Released on %@" = "Released on %@";
@@ -254,7 +258,7 @@
 "Connect the receiver or turn on the mouse or keyboard." = "Connect the receiver or turn on the mouse or keyboard.";
 "Custom low battery threshold for this device" = "Custom low battery threshold for this device";
 "Device not listed? Report it" = "Device not listed? Report it";
-"Device with level" = "Device with level";
+"Cheese wheel" = "Cheese wheel";
 "General (%@)" = "General (%@)";
 "Help us add it" = "Help us add it";
 "Keyboard" = "Keyboard";
@@ -266,3 +270,9 @@
 "Other device" = "Other device";
 "Other devices" = "Other devices";
 "Used for the low battery notice, the red and orange colors and the Dock badge." = "Used for the low battery notice, the red and orange colors and the Dock badge.";
+
+/* Headsets */
+"Cheddar only reads the battery of headsets. It never changes their settings." = "Cheddar only reads the battery of headsets. It never changes their settings.";
+"Headset" = "Headset";
+"Headset battery" = "Headset battery";
+"Headsets" = "Headsets";

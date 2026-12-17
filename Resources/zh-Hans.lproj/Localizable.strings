@@ -22,6 +22,9 @@
 "just now" = "刚刚";
 "Asleep · last reading %@" = "休眠中 · 上次读数 %@";
 "%@ · charging" = "%@ · 充电中";
+"Charging" = "正在充电";
+"Charge first" = "优先充电";
+"By level" = "按电量";
 "Cheddar settings" = "Cheddar 设置";
 "Performance" = "性能";
 "Buttons" = "按键";
@@ -153,6 +156,7 @@
 "Button 5 (front side)" = "按键 5（侧键前）";
 "Mouse battery" = "鼠标电量";
 "update available" = "有可用更新";
+"charging" = "正在充电";
 "A new version of Cheddar is available" = "Cheddar 有新版本";
 "Cheddar %@ is available. You have %@." = "Cheddar %@ 已发布，你当前的版本是 %@。";
 "Released on %@" = "发布于 %@";
@@ -254,7 +258,7 @@
 "Connect the receiver or turn on the mouse or keyboard." = "请连接接收器，或打开鼠标或键盘。";
 "Custom low battery threshold for this device" = "为此设备单独设置低电量阈值";
 "Device not listed? Report it" = "设备未列出？报告给我们";
-"Device with level" = "带电量的设备图标";
+"Cheese wheel" = "奶酪轮";
 "General (%@)" = "通用（%@）";
 "Help us add it" = "帮助我们添加";
 "Keyboard" = "键盘";
@@ -266,3 +270,9 @@
 "Other device" = "其他设备";
 "Other devices" = "其他设备";
 "Used for the low battery notice, the red and orange colors and the Dock badge." = "用于低电量通知、红色和橙色提示以及程序坞上的标记。";
+
+/* Headsets */
+"Cheddar only reads the battery of headsets. It never changes their settings." = "Cheddar 只读取耳机的电量，绝不会更改其设置。";
+"Headset" = "耳机";
+"Headset battery" = "耳机电量";
+"Headsets" = "耳机";

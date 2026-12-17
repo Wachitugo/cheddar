@@ -65,8 +65,9 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 
 - 🖱️ **Multi-brand**: one driver per receiver family (AJAZZ, SteelSeries, HyperX, Glorious, Pulsar, VXE/ATK, LAMZU, Attack Shark, Logitech, Razer, Ninjutso, Darmoshark and Bluetooth mice).
 - ⌨️ **Keyboards too**: Bluetooth keyboards (Keychron, MX Keys, Magic Keyboard, NuPhy, Lofree…) and keyboards that report their battery with the standard HID usages, grouped apart from mice, with their own low battery threshold if you want. Read-only, like everything else ([details](#keyboards)).
+- 🎧 **Headsets too** (macOS): HyperX wireless headsets (Cloud Flight, Cloud II, Cloud Alpha and Cloud III S Wireless), with a headphones icon and their own group. Read-only, like everything else ([details](#headsets)).
 - 📊 **Several mice at once**: one card per device with level, charging state and time of the last reading.
-- 🎯 **Its own menu bar icon**: a mouse that fills up with the charge, so it isn't confused with your Mac's battery. It turns red when the battery is low.
+- 🎯 **Its own menu bar icon**: a cheese wheel where what's left of the cheese is the battery that's left, so it isn't confused with your Mac's battery. It turns red when the battery is low.
 - 🔔 **Low battery alert** with a configurable threshold (one notification per mouse, no spam).
 - 🎉 **Update notices**: the menu tells you when a new version is out, with its release notes and a download button.
 - 🔌 **Hot-plugging**: instantly detects when you connect or disconnect a receiver.
@@ -112,6 +113,11 @@ Gaming mouse makers (AJAZZ, Attack Shark, Razer…) rarely ship their software f
 | **HyperX** | Pulsefire Haste Wireless (receiver / wired) | `03F0:028E`, `03F0:048E` | 🧪 | haste-control |
 | HyperX | Pulsefire Haste 2 Wireless, Haste 2 Mini, Haste 2 Core Wireless, Pulsefire Saga Pro | `03F0:0D97`, `0F98`, `0DA0`, `0AB5`, `06BF` | 🧪 | HaloBattery, ngenuity-linux-cli |
 | HyperX | Pulsefire Dart (receiver) | `0951:16E1` | 🧪 | hyperx_pulsefire_dart_reverse_engineering |
+| HyperX | **Cloud Flight Wireless** headset | `0951:1723` | ✅ | verified by [@Perrogamer777](https://github.com/Perrogamer777) |
+| HyperX | Cloud Flight Wireless headset (other PID) | `0951:16C4` | 🧪 | HyperHeadset, hyperx-cloud-flight, hyperx-cloud-flight-wireless, HeadsetControl (facts only) |
+| HyperX | Cloud II Wireless headset (HP version) | `03F0:0696`, `03F0:018B` | 🧪 | HyperHeadset, HeadsetControl (facts only) |
+| HyperX | Cloud Alpha Wireless headset | `03F0:098D` | 🧪 | HyperHeadset, HeadsetControl (facts only) |
+| HyperX | Cloud III S Wireless headset | `03F0:02CC` | 🧪 | HyperHeadset, HeadsetControl (facts only) |
 | **Glorious** | Model O, O-, D and D- Wireless (receiver and wired) | `258A:2022`, `2024`, `2023`, `2025`, `2011`, `2013`, `2012`, `2014` | 🧪 | HaloBattery, mxw |
 | Glorious | Series 2: Model O 2 Wireless, Model O PRO Wireless, Model D 2 PRO | `258A:2033`, `2027`, `2034`, `2036`, `201A` | 🧪 | GloriousBatteryMonitor-Go, Wireless-Device-Battery-Monitor (facts only) |
 | **WLmouse** | Beast X, Beast X Max, Beast X Mini Pro | `36A7:A887`, `A880`, `A881`, `A868` | 🧪 | mouse-battery-tray via HaloBattery |
@@ -174,6 +180,13 @@ Cheddar shows keyboards next to mice (since 1.4.0), with a keyboard icon and a *
 
 Each device can have its own low battery threshold (*Configure… → Battery* on macOS, *Device configuration → Low battery alert per device* on Windows). Cheddar never changes a keyboard's settings.
 
+### Headsets
+
+Cheddar shows wireless headsets next to mice and keyboards (macOS only for now), with a headphones icon and a **Headsets** group in **Devices**. Like keyboards, they're **read-only**: Cheddar only asks for the battery and the charging state and never changes their settings, so **Configure…** only has the **Battery** tab (with the headset's own low battery threshold).
+
+- **HyperX Cloud II, Cloud Alpha and Cloud III S Wireless** (🧪): the headset reports its percentage and whether it's charging.
+- **HyperX Cloud Flight Wireless**: the headset reports its battery **voltage**, which Cheddar converts to a percentage. It doesn't say whether it's charging, so Cheddar detects it from the voltage, 5–10 s after you plug in the cable. While it charges the voltage is the charger's and doesn't tell the level, so the level shown is the **last one read before charging** (or `--` if there's none yet).
+
 ### Help verify your mouse
 
 Do you have one of the 🧪 mice? Run `--print` (see [Command line](#command-line)) and open a [device issue](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml) with the result. If the reading matches the official software, the driver becomes ✅.
@@ -230,7 +243,7 @@ More technical information: [windows/README.md](windows/README.md).
      xattr -dr com.apple.quarantine /Applications/Cheddar.app
      ```
 
-The mouse icon then appears in the menu bar. To open it automatically, turn on **Preferences → Open at login**.
+The cheese wheel then appears in the menu bar. To open it automatically, turn on **Preferences → Open at login**.
 
 > [!TIP]
 > Prefer a zip? Download [Cheddar-macOS.zip](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-macOS.zip), unzip it and move the app to Applications. The first-launch steps are the same.
@@ -258,9 +271,10 @@ make install      # builds, copies to /Applications and opens it
 
 ## Usage
 
-Open the app: the [main window](#main-window) opens, Cheddar appears in the Dock, and a mouse with the percentage appears in the menu bar. Clicking the menu bar icon opens a compact menu with:
+Open the app: the [main window](#main-window) opens, Cheddar appears in the Dock, and a cheese wheel with the percentage appears in the menu bar. Clicking the menu bar icon opens a compact menu with:
 
-- **One card per mouse**, with its level, whether it's charging and when it was read. The **Configure…** link opens the mouse's configuration in the main window.
+- On top, the device to **charge first** (the lowest level among those not charging), with a big cheese wheel, its percentage and when it was read.
+- **By level**: the other devices, lowest first and those without a reading last, each with a small wheel and its percentage (and a green bolt while charging). Clicking a device opens its configuration in the main window.
 - **Open Cheddar** (⌘O).
 - **Refresh now** (⌘R).
 - **Measure DPI…** (⌘D) and **Preferences…** (⌘,), which open those sections of the main window.
@@ -314,7 +328,7 @@ When you open Cheddar (macOS and Windows), the icon fills with cheese while the 
 | **Devices** | List of detected mice (brand, VID:PID, driver, status), the mouse shown in the menu bar (automatic = the one with the lowest battery) and whether experimental drivers are on |
 | **General** | Open at login, launch animation, refresh interval (30 s, 1, 2 or 5 min) and [language](#languages) |
 | **Dock** | [Dock icon](#main-window): only while the window is open (default), always, or never; and show low battery on the Dock icon |
-| **Menu bar** | Icon style (mouse with level, system symbol or text only) and show or hide the percentage |
+| **Menu bar** | Icon style (cheese wheel, system symbol or text only) and show or hide the percentage |
 | **Low battery** | Threshold (5–50 %) and notification. Red is used below the threshold and orange below twice the threshold |
 | **Updates** | Check for updates automatically (on by default), date of the last check and a *Check now* button |
 
@@ -577,6 +591,9 @@ Cheddar **reimplements** protocols that other projects documented publicly. **No
 | [sizzlins/vxe-mouse-battery](https://github.com/sizzlins/vxe-mouse-battery) | MIT | 16-byte Compx packet (report `0x08`) and its checksum, verified on the VXE R1 PRO |
 | [Ryu-CZ/hid-glorious-battery](https://github.com/Ryu-CZ/hid-glorious-battery) and [korkje/mxw](https://github.com/korkje/mxw) | GPL-2.0 / — | Glorious (Sinowealth) `00 00 02 02 00 83` query |
 | [ayasaki-exs/darmoshark-battery](https://github.com/ayasaki-exs/darmoshark-battery) | GPL-2.0 | Darmoshark (Nordic) power query and response formats |
+| [LennardKittner/HyperHeadset](https://github.com/LennardKittner/HyperHeadset) | MIT | Battery and charging queries of the HyperX Cloud Flight, Cloud II, Cloud Alpha and Cloud III S Wireless headsets, and the Cloud Flight voltage table |
+| [kondinskis/hyperx-cloud-flight](https://github.com/kondinskis/hyperx-cloud-flight) and [srn/hyperx-cloud-flight-wireless](https://github.com/srn/hyperx-cloud-flight-wireless) | MIT | HyperX Cloud Flight Wireless battery report (`21 FF 05`, millivolts) |
+| [Sapd/HeadsetControl](https://github.com/Sapd/HeadsetControl) | GPL-3.0 (facts only) | Cross-check of the HyperX headset protocols |
 
 > [!IMPORTANT]
 > This project is **not affiliated with or endorsed** by AJAZZ, Attack Shark, Logitech, Razer, SteelSeries, HyperX, Glorious, Pulsar, LAMZU, VXE, ATK, VGN, Zaopin, Teevolution, Ninjutso, Darmoshark, WLmouse, G-Wolves, Endgame Gear, DAREU, Fantech, Redragon, VAXEE, BenQ ZOWIE, Finalmouse, Keychron, Corsair, MCHOSE, Rapoo or Apple. All trademarks belong to their respective owners.

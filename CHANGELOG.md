@@ -10,6 +10,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 - `make release-local`: plan B to build, verify and publish the macOS files of a release from a Mac when GitHub has no macOS runner available. CI workflows can be run by hand and have a 30-minute limit.
+- **Headsets** (macOS): Cheddar now shows wireless headsets next to mice and keyboards, with a headphones icon in the cards, the menu bar, Preferences and the launch animation, and a **Headsets** group in **Devices**. Like keyboards, headsets are **read-only**: *Configure…* only has the **Battery** tab. Other devices whose name says headset or headphones are shown as headsets too.
+- **HyperX headsets** (macOS): **Cloud Flight Wireless** (`0951:1723`, ✅ verified on real hardware by [@Perrogamer777](https://github.com/Perrogamer777); `0951:16C4` 🧪) and, experimental, **Cloud II Wireless** (`03F0:0696`, `03F0:018B`), **Cloud Alpha Wireless** (`03F0:098D`) and **Cloud III S Wireless** (`03F0:02CC`). The Cloud Flight reports its battery voltage: charging is detected from it 5–10 s after plugging in the cable, and while it charges the level shown is the last one read before charging (or `--`), never a made-up 100 %.
+- `--print` adds `· headset` to headset lines and prints `level unknown` instead of a percentage for a reading without a level (a Cloud Flight that is charging).
+- **The menu comes alive** (macOS): every time the menu bar menu opens, the devices slide in one after another and their cheese wheels fill up while the percentage counts up to the real value. **Reduce motion** shows the final values right away.
+- **Charging bolt** (macOS): while a device charges, the menu shows a green bolt next to it (with **Charging** when it's the device on top), and the menu bar icon gets a small bolt. While the menu is open the bolt on top breathes (still with **Reduce motion**). A charging device without a known level yet shows `--` with the bolt.
+- **Cheese wheel menu** (macOS): what's left of the wheel is the battery that's left. The menu bar menu opens with the device to charge first (it has a level, isn't charging and has the lowest percentage), with a big wheel, its name, the percentage and its status; below, **By level** lists the other devices in compact rows with a small wheel, lowest first and those without a reading last. Clicking a device opens its configuration.
+
+### Changed
+- The launch animation shows the icon of the primary device's kind (headphones, keyboard…) instead of always a mouse.
+- macOS: The menu bar bolt replaces the `⚡︎` that followed the percentage; in the **Text only** style it goes before the percentage. VoiceOver reads the real percentage and "charging", not the value counting up.
+- macOS: The cheese wheel menu replaces the menu's device cards. The menu's actions (**Open Cheddar**, **Refresh now**…) no longer have icons, and a long device name wraps onto more lines instead of being cut.
+- macOS: The menu bar icon style **Cheese wheel** replaces **Device with level** (the saved setting carries over): a wheel cut down to the level for every kind of device, only its outline without a reading and red when critical. Headsets draw their level too, so they don't force the percentage next to the icon. Next to the wheel the charging bolt is green.
+- macOS: Charging is only shown for a fresh reading (menu bar, Dock menu, menu and main window card): a headset turned off while charging no longer keeps the bolt.
 
 ### Fixed
 - **Magic Mouse over Bluetooth** (macOS 26): its battery shows up again. macOS now publishes `BatteryPercent` under a sibling interface of the same device (same VendorID, ProductID and LocationID), and Cheddar now looks for it there too.

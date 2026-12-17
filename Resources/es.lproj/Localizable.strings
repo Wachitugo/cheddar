@@ -22,6 +22,9 @@
 "just now" = "justo ahora";
 "Asleep · last reading %@" = "En reposo · última lectura %@";
 "%@ · charging" = "%@ · cargando";
+"Charging" = "Cargando";
+"Charge first" = "Cargar primero";
+"By level" = "Por nivel";
 "Cheddar settings" = "Ajustes de Cheddar";
 "Performance" = "Rendimiento";
 "Buttons" = "Botones";
@@ -153,6 +156,7 @@
 "Button 5 (front side)" = "Botón 5 (lateral delantero)";
 "Mouse battery" = "Batería del mouse";
 "update available" = "actualización disponible";
+"charging" = "cargando";
 "A new version of Cheddar is available" = "Hay una nueva versión de Cheddar";
 "Cheddar %@ is available. You have %@." = "Cheddar %@ está disponible. Tienes la %@.";
 "Released on %@" = "Publicada el %@";
@@ -254,7 +258,7 @@
 "Connect the receiver or turn on the mouse or keyboard." = "Conecta el receptor o enciende el mouse o el teclado.";
 "Custom low battery threshold for this device" = "Umbral de batería baja propio para este dispositivo";
 "Device not listed? Report it" = "¿Tu dispositivo no aparece? Repórtalo";
-"Device with level" = "Dispositivo con nivel";
+"Cheese wheel" = "Rueda de queso";
 "General (%@)" = "General (%@)";
 "Help us add it" = "Ayúdanos a agregarlo";
 "Keyboard" = "Teclado";
@@ -266,3 +270,9 @@
 "Other device" = "Otro dispositivo";
 "Other devices" = "Otros dispositivos";
 "Used for the low battery notice, the red and orange colors and the Dock badge." = "Se usa para el aviso de batería baja, los colores rojo y naranja y el globito del Dock.";
+
+/* Headsets */
+"Cheddar only reads the battery of headsets. It never changes their settings." = "Cheddar solo lee la batería de los audífonos. Nunca cambia su configuración.";
+"Headset" = "Audífonos";
+"Headset battery" = "Batería de los audífonos";
+"Headsets" = "Audífonos";

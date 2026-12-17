@@ -70,12 +70,12 @@ struct SplashView: View {
                     .foregroundStyle(.white.opacity(0.55))
             }
             .opacity(visible)
-        case .reading(let name, let percent):
+        case .reading(let name, let percent, let kind):
             let start = max(readingTime ?? 0, 0.6)
             let count = reduced ? 1 : SplashMath.progress(t, start: start, duration: 0.45)
             HStack(spacing: 6) {
-                Image(systemName: "computermouse.fill")
-                    .font(.system(size: 11))
+                Image(systemName: kind.symbol)
+                    .font(.system(size: kind == .keyboard ? 9.5 : 11))
                     .foregroundStyle(Cheese.top)
                 Text(verbatim: "\(name) · \(SplashMath.countUp(percent, progress: count))%")
                     .font(.system(size: 13, weight: .semibold).monospacedDigit())
@@ -115,15 +115,20 @@ struct SplashView: View {
     }
 }
 
-/// Title and tagline: fade in and slide up 8 pt.
-private struct Rise: ViewModifier {
-    let t: Double
-    let delay: Double
-    let reduced: Bool
+/// Fade in and slide up 8 pt as `progress` goes 0 → 1: the splash's title and tagline, the menu cards
+/// (`MenuCardMotion.entrance`).
+struct Rise: ViewModifier {
+    let progress: Double
 
     func body(content: Content) -> some View {
-        let p = reduced ? 1 : SplashMath.easeOutCubic(SplashMath.progress(t, start: delay, duration: 0.45))
-        content.opacity(p).offset(y: 8 * (1 - p))
+        content.opacity(progress).offset(y: 8 * (1 - progress))
+    }
+}
+
+extension Rise {
+    /// Splash: 0.45 s from `delay`.
+    init(t: Double, delay: Double, reduced: Bool) {
+        self.init(progress: reduced ? 1 : SplashMath.rise(t, delay: delay))
     }
 }
 

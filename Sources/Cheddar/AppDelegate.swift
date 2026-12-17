@@ -29,6 +29,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     /// Log out, restart or shut down in progress.
     private var poweringOff = false
     private var quitHint: NSPopover?
+    /// When the menu bar menu opened: the devices' wheels fill up from that moment.
+    private let menuClock = MenuClock()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Read before anything else: the launch Apple Event is only available during this call.
@@ -159,7 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         if let primary = manager.primaryMouse(preferredID: settings.primaryMouseID) {
             let state = manager.states[primary.id]
             let percent = state?.percent.map { "\($0)%" } ?? L("no reading")
-            let info = NSMenuItem(title: "\(primary.displayName(state)): \(percent)" + (state?.charging == true ? " ⚡︎" : ""),
+            let info = NSMenuItem(title: "\(primary.displayName(state)): \(percent)" + (state?.isChargingNow == true ? " ⚡︎" : ""),
                                   action: nil, keyEquivalent: "")
             info.isEnabled = false
             info.image = NSImage(systemSymbolName: primary.kind.outlineSymbol, accessibilityDescription: nil)
@@ -184,6 +186,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        // Called on every opening, right before the items are rebuilt: they render their first frame
+        // already at t = 0 (hidden, empty wheel) and enter and fill up from here (`MenuCardMotion`).
+        menuClock.openedAt = Date()
         if let release = updates.available {
             let version = release.version?.description ?? release.tagName
             let update = item(L("Update available: v%@", version), symbol: "sparkles", key: "", action: #selector(showUpdateWindow))
@@ -194,34 +199,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             menu.addItem(update)
             menu.addItem(.separator())
         }
-        if manager.mice.isEmpty {
-            menu.addItem(hosted(EmptyStateView()))
+        // The order is fixed now; the levels keep updating while the menu is open.
+        let order = MenuOrder.arrange(manager.mice.map { mouse in
+            let state = manager.states[mouse.id]
+            return (id: mouse.id, percent: state?.percent, charging: state?.isChargingNow == true)
+        })
+        if let order {
+            let configure: (DetectedMouse) -> Void = { [weak self, weak menu] mouse in
+                menu?.cancelTracking()
+                DispatchQueue.main.async { self?.showConfiguration(for: mouse) }
+            }
+            menu.addItem(hosted(LiveMenuDevice(manager: manager, settings: settings, clock: menuClock, mouseID: order.hero,
+                                               index: 0, hero: true, ranked: !order.rows.isEmpty, onConfigure: configure)))
+            if !order.rows.isEmpty {
+                menu.addItem(.separator())
+                menu.addItem(hosted(MenuTimeline(clock: menuClock, index: 1) { t, reduced in
+                    MenuSectionHeader(title: L("By level"), t: t, reduceMotion: reduced)
+                }))
+                for (offset, id) in order.rows.enumerated() {
+                    menu.addItem(hosted(LiveMenuDevice(manager: manager, settings: settings, clock: menuClock, mouseID: id,
+                                                       index: offset + 1, onConfigure: configure)))
+                }
+            }
+        } else {
+            menu.addItem(hosted(MenuTimeline(clock: menuClock) { t, reduced in
+                EmptyStateView(t: t, reduceMotion: reduced)
+            }))
             let help = item(L("Mouse not listed?"), symbol: "questionmark.circle", key: "", action: #selector(reportDevice))
             menu.addItem(help)
-        } else {
-            for mouse in manager.mice {
-                let card = LiveMouseCard(manager: manager, settings: settings, mouseID: mouse.id) { [weak self, weak menu] mouse in
-                    menu?.cancelTracking()
-                    DispatchQueue.main.async { self?.showConfiguration(for: mouse) }
-                }
-                menu.addItem(hosted(card))
-            }
         }
         menu.addItem(.separator())
-        menu.addItem(item(L("Open Cheddar"), symbol: "macwindow", key: "o", action: #selector(openMainWindow)))
-        menu.addItem(item(L("Refresh now"), symbol: "arrow.clockwise", key: "r", action: #selector(refresh)))
-        menu.addItem(item(L("Measure DPI…"), symbol: "ruler", key: "d", action: #selector(showMeasureDPI)))
-        menu.addItem(item(L("Preferences…"), symbol: "gearshape", key: ",", action: #selector(showPreferences)))
-        menu.addItem(item(L("Check for Updates…"), symbol: "arrow.down.circle", key: "", action: #selector(checkForUpdatesManually)))
+        menu.addItem(item(L("Open Cheddar"), key: "o", action: #selector(openMainWindow)))
+        menu.addItem(item(L("Refresh now"), key: "r", action: #selector(refresh)))
+        menu.addItem(item(L("Measure DPI…"), key: "d", action: #selector(showMeasureDPI)))
+        menu.addItem(item(L("Preferences…"), key: ",", action: #selector(showPreferences)))
+        menu.addItem(item(L("Check for Updates…"), key: "", action: #selector(checkForUpdatesManually)))
         menu.addItem(.separator())
         let quit = NSMenuItem(title: L("Quit Cheddar"), action: #selector(quitForReal), keyEquivalent: "q")
         quit.keyEquivalentModifierMask = [.command, .option]
         quit.target = self
-        quit.image = NSImage(systemSymbolName: "xmark.square", accessibilityDescription: nil)
         menu.addItem(quit)
     }
 
     func menuWillOpen(_ menu: NSMenu) { refresh() }
+
+    /// Stops the items' animation timelines.
+    func menuDidClose(_ menu: NSMenu) { menuClock.openedAt = nil }
 
     private func hosted<V: View>(_ view: V) -> NSMenuItem {
         let menuItem = NSMenuItem()
@@ -231,10 +254,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         return menuItem
     }
 
-    private func item(_ title: String, symbol: String, key: String, action: Selector) -> NSMenuItem {
+    /// `symbol`: SF Symbol shown before the title (the menu bar menu's actions have none).
+    private func item(_ title: String, symbol: String? = nil, key: String, action: Selector) -> NSMenuItem {
         let menuItem = NSMenuItem(title: title, action: action, keyEquivalent: key)
         menuItem.target = self
-        menuItem.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        menuItem.image = symbol.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
         return menuItem
     }
 
@@ -263,12 +287,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let critical = percent.map { settings.level(for: $0, threshold: threshold) == .critical } ?? false
         let color: NSColor? = (critical && state.charging != true) ? .systemRed : nil
 
-        button.image = StatusIcon.image(style: settings.iconStyle, kind: primary?.kind ?? .mouse, percent: percent, color: color)
+        let kind = primary?.kind ?? .mouse
+        var icon = StatusIcon.image(style: settings.iconStyle, kind: kind, percent: percent, color: color)
+        if updates.available != nil, let image = icon { icon = StatusIcon.withUpdateBadge(image) }
+        // The bolt goes after the update dot so they don't overlap (Text only: the bolt alone).
+        button.image = state.isChargingNow ? StatusIcon.withChargingBolt(icon, color: color) : icon
         button.imagePosition = .imageLeading
 
-        let showText = settings.showPercentage || settings.iconStyle == .textOnly || percent == nil
+        let showText = StatusIcon.showsPercentage(style: settings.iconStyle, setting: settings.showPercentage,
+                                                  hasReading: percent != nil)
         var text = showText ? (percent.map { "\($0)%" } ?? "--") : ""
-        if state.charging == true && showText { text += "⚡︎" }
         if showText && button.image != nil { text = " " + text }
         var attributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium),
@@ -277,9 +305,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         if let color { attributes[.foregroundColor] = color }
         button.attributedTitle = NSAttributedString(string: text, attributes: attributes)
         button.alphaValue = state.stale ? 0.6 : 1
-        if updates.available != nil, let image = button.image {
-            button.image = StatusIcon.withUpdateBadge(image)
-        }
         NSApp.dockTile.badgeLabel = DockPolicy.badge(
             percent: percent, charging: state.charging, threshold: threshold,
             enabled: settings.showLowBatteryInDock, inDock: NSApp.activationPolicy() == .regular)
@@ -326,7 +351,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private func splashStatus() -> SplashStatus {
         guard let primary = manager.primaryMouse(preferredID: settings.primaryMouseID) else { return .none }
         guard let percent = manager.states[primary.id]?.percent else { return .searching }
-        return .reading(name: SplashStatus.shortName(primary.name, brand: primary.brand), percent: percent)
+        return .reading(name: SplashStatus.shortName(primary.name, brand: primary.brand), percent: percent, kind: primary.kind)
     }
 
     /// After the splash: highlight the menu bar item twice so the user sees where Cheddar lives.

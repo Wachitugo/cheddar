@@ -64,8 +64,9 @@
 
 - 🖱️ **多品牌**：每个接收器家族一个驱动（AJAZZ、SteelSeries、HyperX、Glorious、Pulsar、VXE/ATK、LAMZU、Attack Shark、Logitech、Razer、Ninjutso、Darmoshark 以及蓝牙鼠标）。
 - ⌨️ **也支持键盘**：蓝牙键盘（Keychron、MX Keys、妙控键盘、NuPhy、Lofree…）以及使用标准 HID 用途报告电量的键盘，与鼠标分组显示，还可以单独设置低电量阈值。和其他功能一样只读（[详情](#键盘)）。
+- 🎧 **也支持耳机**（macOS）：HyperX 无线耳机（Cloud Flight、Cloud II、Cloud Alpha 和 Cloud III S Wireless），带有耳机图标并单独分组。和其他功能一样只读（[详情](#耳机)）。
 - 📊 **同时支持多个鼠标**：每个设备一张卡片，显示电量、充电状态和上次读取时间。
-- 🎯 **专属菜单栏图标**：一个随电量填充的鼠标图标，不会与 Mac 本身的电池混淆。电量低时变为红色。
+- 🎯 **专属菜单栏图标**：一个奶酪轮图标，剩下的奶酪就是剩下的电量，不会与 Mac 本身的电池混淆。电量低时变为红色。
 - 🔔 **低电量提醒**，阈值可调（每个鼠标只通知一次，不会刷屏）。
 - 🎉 **更新提醒**：有新版本时菜单会提示，并附带更新说明和下载按钮。
 - 🔌 **热插拔**：连接或断开接收器时立即识别。
@@ -111,6 +112,11 @@
 | **HyperX** | Pulsefire Haste Wireless（接收器 / 有线） | `03F0:028E`, `03F0:048E` | 🧪 | haste-control |
 | HyperX | Pulsefire Haste 2 Wireless, Haste 2 Mini, Haste 2 Core Wireless, Pulsefire Saga Pro | `03F0:0D97`, `0F98`, `0DA0`, `0AB5`, `06BF` | 🧪 | HaloBattery, ngenuity-linux-cli |
 | HyperX | Pulsefire Dart（接收器） | `0951:16E1` | 🧪 | hyperx_pulsefire_dart_reverse_engineering |
+| HyperX | **Cloud Flight Wireless** 耳机 | `0951:1723` | ✅ | 由 [@Perrogamer777](https://github.com/Perrogamer777) 验证 |
+| HyperX | Cloud Flight Wireless 耳机（其他 PID） | `0951:16C4` | 🧪 | HyperHeadset, hyperx-cloud-flight, hyperx-cloud-flight-wireless, HeadsetControl（仅事实） |
+| HyperX | Cloud II Wireless 耳机（HP 版本） | `03F0:0696`, `03F0:018B` | 🧪 | HyperHeadset, HeadsetControl（仅事实） |
+| HyperX | Cloud Alpha Wireless 耳机 | `03F0:098D` | 🧪 | HyperHeadset, HeadsetControl（仅事实） |
+| HyperX | Cloud III S Wireless 耳机 | `03F0:02CC` | 🧪 | HyperHeadset, HeadsetControl（仅事实） |
 | **Glorious** | Model O、O-、D 和 D- Wireless（接收器和有线） | `258A:2022`, `2024`, `2023`, `2025`, `2011`, `2013`, `2012`, `2014` | 🧪 | HaloBattery, mxw |
 | Glorious | 第二代： Model O 2 Wireless, Model O PRO Wireless, Model D 2 PRO | `258A:2033`, `2027`, `2034`, `2036`, `201A` | 🧪 | GloriousBatteryMonitor-Go, Wireless-Device-Battery-Monitor（仅事实） |
 | **WLmouse** | Beast X, Beast X Max, Beast X Mini Pro | `36A7:A887`, `A880`, `A881`, `A868` | 🧪 | mouse-battery-tray，经由 HaloBattery |
@@ -173,6 +179,13 @@
 
 每个设备都可以单独设置低电量阈值（macOS：*配置… → 电池*；Windows：*鼠标配置 → 按设备设置低电量提醒*）。Cheddar 绝不会更改键盘的设置。
 
+### 耳机
+
+Cheddar 会在鼠标和键盘旁边显示无线耳机（目前仅限 macOS），带有耳机图标，并在**设备**中归为**耳机**一组。和键盘一样，耳机是**只读**的：Cheddar 只查询电量和充电状态，绝不会更改其设置，因此**配置…**中只有**电池**标签页（可单独设置该耳机的低电量阈值）。
+
+- **HyperX Cloud II、Cloud Alpha 和 Cloud III S Wireless**（🧪）：耳机直接报告电量百分比以及是否在充电。
+- **HyperX Cloud Flight Wireless**：耳机报告的是电池**电压**，由 Cheddar 换算成百分比。它不会报告是否在充电，所以 Cheddar 通过电压来判断，插上充电线后 5–10 秒才能检测到。充电时的电压来自充电器，无法反映电量，因此显示的是**充电前最后一次读到的电量**（如果还没有读数则显示 `--`）。
+
 ### 帮忙验证你的鼠标
 
 你有 🧪 列表中的鼠标吗？运行 `--print`（见[命令行](#命令行)），然后带着结果提交一个[设备 issue](https://github.com/Wachitugo/cheddar/issues/new?template=new_device.yml)。如果读数与官方软件一致，该驱动就会升级为 ✅。
@@ -229,7 +242,7 @@ Cheddar 也有 **Windows** 版本：带独立窗口的应用，系统托盘图�
      xattr -dr com.apple.quarantine /Applications/Cheddar.app
      ```
 
-之后菜单栏中会出现鼠标图标。要让它自动启动，请打开 **偏好设置 → 登录时打开**。
+之后菜单栏中会出现奶酪轮图标。要让它自动启动，请打开 **偏好设置 → 登录时打开**。
 
 > [!TIP]
 > 更喜欢 zip？下载 [Cheddar-macOS.zip](https://github.com/Wachitugo/cheddar/releases/latest/download/Cheddar-macOS.zip)，解压后把应用移到“应用程序”文件夹。首次打开的步骤相同。
@@ -257,9 +270,10 @@ make install      # 编译、复制到 /Applications 并打开
 
 ## 使用
 
-打开应用后会显示[主窗口](#主窗口)，Cheddar 出现在程序坞中，菜单栏也会出现一个带百分比的鼠标图标。点击该图标会弹出一个精简菜单：
+打开应用后会显示[主窗口](#主窗口)，Cheddar 出现在程序坞中，菜单栏也会出现一个带百分比的奶酪轮图标。点击该图标会弹出一个精简菜单：
 
-- **每个鼠标一张卡片**，显示电量、是否在充电以及读取时间。**配置…** 链接会在主窗口中打开该鼠标的设置。
+- 顶部是**优先充电**的设备（未在充电的设备中电量最低的那个），显示一个大奶酪轮、百分比和读取时间。
+- **按电量**：其余设备按电量从低到高排列，没有读数的排在最后，每个都有一个小奶酪轮和百分比（充电时还有绿色闪电）。点击设备会在主窗口中打开它的设置。
 - **打开 Cheddar**（⌘O）。
 - **立即刷新**（⌘R）。
 - **测量 DPI…**（⌘D）和**偏好设置…**（⌘,），会打开主窗口中对应的部分。
@@ -313,7 +327,7 @@ Cheddar 在登录时启动（或使用 `--background`）时不会打开窗口：
 | **设备** | 已检测到的鼠标列表（品牌、VID:PID、驱动、状态）、菜单栏显示的鼠标（自动 = 电量最低的那个），以及是否启用实验性驱动 |
 | **通用** | 登录时打开、启动动画、刷新间隔（30 秒、1、2 或 5 分钟）以及[语言](#语言) |
 | **程序坞** | [程序坞图标](#主窗口)：仅在窗口打开时（默认）、始终或从不；以及在程序坞图标上显示低电量 |
-| **菜单栏** | 图标样式（带电量的鼠标、系统符号或仅文字），以及是否显示百分比 |
+| **菜单栏** | 图标样式（奶酪轮、系统符号或仅文字），以及是否显示百分比 |
 | **低电量** | 阈值（5–50%）和通知。低于阈值显示红色，低于两倍阈值显示橙色 |
 | **更新** | 自动检查更新（默认开启）、上次检查时间和 *立即检查* 按钮 |
 
@@ -548,6 +562,9 @@ Cheddar **重新实现**了其他项目公开记录的协议。**没有复制**�
 | [sizzlins/vxe-mouse-battery](https://github.com/sizzlins/vxe-mouse-battery) | MIT | 16 字节 Compx 数据包（report `0x08`）及其校验和，已在 VXE R1 PRO 上验证 |
 | [Ryu-CZ/hid-glorious-battery](https://github.com/Ryu-CZ/hid-glorious-battery) 和 [korkje/mxw](https://github.com/korkje/mxw) | GPL-2.0 / — | Glorious（Sinowealth）的 `00 00 02 02 00 83` 查询 |
 | [ayasaki-exs/darmoshark-battery](https://github.com/ayasaki-exs/darmoshark-battery) | GPL-2.0 | Darmoshark（Nordic）的电量查询和响应格式 |
+| [LennardKittner/HyperHeadset](https://github.com/LennardKittner/HyperHeadset) | MIT | HyperX Cloud Flight、Cloud II、Cloud Alpha 和 Cloud III S Wireless 耳机的电量与充电查询，以及 Cloud Flight 的电压表 |
+| [kondinskis/hyperx-cloud-flight](https://github.com/kondinskis/hyperx-cloud-flight) 和 [srn/hyperx-cloud-flight-wireless](https://github.com/srn/hyperx-cloud-flight-wireless) | MIT | HyperX Cloud Flight Wireless 的电量报告（`21 FF 05`，毫伏） |
+| [Sapd/HeadsetControl](https://github.com/Sapd/HeadsetControl) | GPL-3.0（仅事实） | HyperX 耳机协议的交叉核对 |
 
 > [!IMPORTANT]
 > 本项目与 AJAZZ、Attack Shark、Logitech、Razer、SteelSeries、HyperX、Glorious、Pulsar、LAMZU、VXE、ATK、VGN、Zaopin、Teevolution、Ninjutso、Darmoshark、WLmouse、G-Wolves、Endgame Gear、DAREU、Fantech、Redragon、VAXEE、BenQ ZOWIE、Finalmouse、Keychron、Corsair、MCHOSE、Rapoo 或 Apple **均无关联，也未获得其认可**。文中提及的商标归各自所有者所有。
