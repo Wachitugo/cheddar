@@ -145,7 +145,6 @@
   <data name="View license" xml:space="preserve"><value>View license</value></data>
   <data name="Waiting for the first reading…" xml:space="preserve"><value>Waiting for the first reading…</value></data>
   <data name="When closing the window" xml:space="preserve"><value>When closing the window</value></data>
-  <data name="Window and tray icon" xml:space="preserve"><value>Window and tray icon</value></data>
   <data name="You have v{0}." xml:space="preserve"><value>You have v{0}.</value></data>
   <data name="Your gaming mouse's battery, always in sight. Free and open source." xml:space="preserve"><value>Your gaming mouse's battery, always in sight. Free and open source.</value></data>
   <data name="Your mouse doesn't appear? Tell us which one it is" xml:space="preserve"><value>Your mouse doesn't appear? Tell us which one it is</value></data>
@@ -153,22 +152,18 @@
   <data name="for Windows · beta" xml:space="preserve"><value>for Windows · beta</value></data>
   <data name="installed" xml:space="preserve"><value>installed</value></data>
   <data name="portable" xml:space="preserve"><value>portable</value></data>
-  <data name="A colored progress bar and a badge with the percentage, while the window is open or minimized." xml:space="preserve"><value>A colored progress bar and a badge with the percentage, while the window is open or minimized.</value></data>
-  <data name="Battery widget on the taskbar (experimental)" xml:space="preserve"><value>Battery widget on the taskbar (experimental)</value></data>
+  <data name="The cheese in the icon is your battery. It turns red when it is low." xml:space="preserve"><value>The cheese in the icon is your battery. It turns red when it is low.</value></data>
   <data name="Battery: {0} %" xml:space="preserve"><value>Battery: {0} %</value></data>
   <data name="Cheddar's icon is hidden behind the ^ arrow" xml:space="preserve"><value>Cheddar's icon is hidden behind the ^ arrow</value></data>
   <data name="Don't show again" xml:space="preserve"><value>Don't show again</value></data>
   <data name="How to pin it" xml:space="preserve"><value>How to pin it</value></data>
   <data name="Keep the battery in sight" xml:space="preserve"><value>Keep the battery in sight</value></data>
   <data name="Minimize to the taskbar" xml:space="preserve"><value>Minimize to the taskbar</value></data>
-  <data name="Next to the notification area" xml:space="preserve"><value>Next to the notification area</value></data>
   <data name="Open taskbar settings" xml:space="preserve"><value>Open taskbar settings</value></data>
   <data name="Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar." xml:space="preserve"><value>Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar.</value></data>
   <data name="Pin the icon so it's always visible" xml:space="preserve"><value>Pin the icon so it's always visible</value></data>
   <data name="Show the battery on Cheddar's taskbar button" xml:space="preserve"><value>Show the battery on Cheddar's taskbar button</value></data>
   <data name="Start of the taskbar" xml:space="preserve"><value>Start of the taskbar</value></data>
-  <data name="Taskbar" xml:space="preserve"><value>Taskbar</value></data>
-  <data name="Widget position" xml:space="preserve"><value>Widget position</value></data>
   <data name="Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar." xml:space="preserve"><value>Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar.</value></data>
   <data name="Windows hides new tray icons behind the ^ arrow." xml:space="preserve"><value>Windows hides new tray icons behind the ^ arrow.</value></data>
   <data name="Windows hides new tray icons behind the ^ arrow. To always see the battery:&#10;&#10;• Drag Cheddar's icon from the ^ menu onto the taskbar, or&#10;• Windows 11: Settings › Personalization › Taskbar › Other system tray icons › turn on Cheddar.&#10;• Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.&#10;&#10;Open the taskbar settings now?" xml:space="preserve"><value>Windows hides new tray icons behind the ^ arrow. To always see the battery:
@@ -178,9 +173,6 @@
 • Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.
 
 Open the taskbar settings now?</value></data>
-  <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps." xml:space="preserve"><value>Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps.</value></data>
-  <data name="If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>If there's no free space, the widget hides instead of covering other buttons.</value></data>
-  <data name="“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons.</value></data>
   <data name="Battery not supported yet" xml:space="preserve"><value>Battery not supported yet</value></data>
   <data name="Battery not supported yet: help us add it" xml:space="preserve"><value>Battery not supported yet: help us add it</value></data>
   <data name="Battery of your mice and keyboards. Cheddar reads it every {0}." xml:space="preserve"><value>Battery of your mice and keyboards. Cheddar reads it every {0}.</value></data>
@@ -194,4 +186,68 @@ Open the taskbar settings now?</value></data>
   <data name="No supported device found" xml:space="preserve"><value>No supported device found</value></data>
   <data name="Other devices" xml:space="preserve"><value>Other devices</value></data>
   <data name="Used for the low battery notice and the red and orange colors. Keyboards: Cheddar only reads their battery." xml:space="preserve"><value>Used for the low battery notice and the red and orange colors. Keyboards: Cheddar only reads their battery.</value></data>
+  <data name="On every screen" xml:space="preserve"><value>On every screen</value></data>
+  <data name="Color the number by level" xml:space="preserve"><value>Color the number by level</value></data>
+  <data name="Green, orange or red. Low battery is always red." xml:space="preserve"><value>Green, orange or red. Low battery is always red.</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Also on your other monitors." xml:space="preserve"><value>Also on your other monitors.</value></data>
+  <data name="Background" xml:space="preserve"><value>Background</value></data>
+  <data name="Choose any color…" xml:space="preserve"><value>Choose any color…</value></data>
+  <data name="Click a place, or drag the widget itself wherever you like." xml:space="preserve"><value>Click a place, or drag the widget itself wherever you like.</value></data>
+  <data name="Color of Cheddar" xml:space="preserve"><value>Color of Cheddar</value></data>
+  <data name="Colors" xml:space="preserve"><value>Colors</value></data>
+  <data name="Colors of the widget" xml:space="preserve"><value>Colors of the widget</value></data>
+  <data name="Customize the widget…" xml:space="preserve"><value>Customize the widget…</value></data>
+  <data name="Give each mouse or keyboard its own level." xml:space="preserve"><value>Give each mouse or keyboard its own level.</value></data>
+  <data name="Lock the position" xml:space="preserve"><value>Lock the position</value></data>
+  <data name="Only in the preview: see how it looks with less battery." xml:space="preserve"><value>Only in the preview: see how it looks with less battery.</value></data>
+  <data name="Position" xml:space="preserve"><value>Position</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Reset the widget" xml:space="preserve"><value>Reset the widget</value></data>
+  <data name="Show the number" xml:space="preserve"><value>Show the number</value></data>
+  <data name="Show the widget" xml:space="preserve"><value>Show the widget</value></data>
+  <data name="So you don't move it by accident." xml:space="preserve"><value>So you don't move it by accident.</value></data>
+  <data name="Soft tones that stay the same in the light and dark modes of Windows." xml:space="preserve"><value>Soft tones that stay the same in the light and dark modes of Windows.</value></data>
+  <data name="Style" xml:space="preserve"><value>Style</value></data>
+  <data name="Text" xml:space="preserve"><value>Text</value></data>
+  <data name="The widget keeps its own color on any taskbar. Without a background, the automatic text adapts to the taskbar." xml:space="preserve"><value>The widget keeps its own color on any taskbar. Without a background, the automatic text adapts to the taskbar.</value></data>
+  <data name="They are chosen separately, with a preview." xml:space="preserve"><value>They are chosen separately, with a preview.</value></data>
+  <data name="Try another level" xml:space="preserve"><value>Try another level</value></data>
+  <data name="Turn it off to see only the icon." xml:space="preserve"><value>Turn it off to see only the icon.</value></data>
+  <data name="Widget" xml:space="preserve"><value>Widget</value></data>
+  <data name="Your battery always in sight, on the taskbar or floating on the screen." xml:space="preserve"><value>Your battery always in sight, on the taskbar or floating on the screen.</value></data>
+  <data name="Cheese" xml:space="preserve"><value>Cheese</value></data>
+  <data name="Battery" xml:space="preserve"><value>Battery</value></data>
+  <data name="Ring" xml:space="preserve"><value>Ring</value></data>
+  <data name="Number only" xml:space="preserve"><value>Number only</value></data>
+  <data name="Solid" xml:space="preserve"><value>Solid</value></data>
+  <data name="Translucent" xml:space="preserve"><value>Translucent</value></data>
+  <data name="No background" xml:space="preserve"><value>No background</value></data>
+  <data name="White" xml:space="preserve"><value>White</value></data>
+  <data name="Light blue" xml:space="preserve"><value>Light blue</value></data>
+  <data name="Pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Lilac" xml:space="preserve"><value>Lilac</value></data>
+  <data name="Mint" xml:space="preserve"><value>Mint</value></data>
+  <data name="Slate" xml:space="preserve"><value>Slate</value></data>
+  <data name="Grape" xml:space="preserve"><value>Grape</value></data>
+  <data name="Forest" xml:space="preserve"><value>Forest</value></data>
+  <data name="Cherry" xml:space="preserve"><value>Cherry</value></data>
+  <data name="Butter" xml:space="preserve"><value>Butter</value></data>
+  <data name="Sky" xml:space="preserve"><value>Sky</value></data>
+  <data name="Window and icon" xml:space="preserve"><value>Window and icon</value></data>
+  <data name="Next to your apps" xml:space="preserve"><value>Next to your apps</value></data>
+  <data name="Where you dropped it, on the taskbar" xml:space="preserve"><value>Where you dropped it, on the taskbar</value></data>
+  <data name="Floating, top left" xml:space="preserve"><value>Floating, top left</value></data>
+  <data name="Floating, top center" xml:space="preserve"><value>Floating, top center</value></data>
+  <data name="Floating, top right" xml:space="preserve"><value>Floating, top right</value></data>
+  <data name="Floating, bottom left" xml:space="preserve"><value>Floating, bottom left</value></data>
+  <data name="Floating, bottom center" xml:space="preserve"><value>Floating, bottom center</value></data>
+  <data name="Floating, bottom right" xml:space="preserve"><value>Floating, bottom right</value></data>
+  <data name="Where you dropped it, on the screen" xml:space="preserve"><value>Where you dropped it, on the screen</value></data>
+  <data name="Next to the clock" xml:space="preserve"><value>Next to the clock</value></data>
+  <data name="Animations" xml:space="preserve"><value>Animations</value></data>
+  <data name="Automatic follows the “Show animations in Windows” setting." xml:space="preserve"><value>Automatic follows the “Show animations in Windows” setting.</value></data>
+  <data name="Always on" xml:space="preserve"><value>Always on</value></data>
+  <data name="Off" xml:space="preserve"><value>Off</value></data>
 </root>

@@ -29,9 +29,13 @@ internal static class L
 
     public static string LanguageName(string code) => code == "" ? T("Automatic (Windows)") : Languages.First(l => l.Code == code).Name;
 
+    /// <summary>Language setting Cheddar started with: another one needs a restart.</summary>
+    public static string Applied { get; private set; } = "";
+
     /// <summary>Applies the language chosen in the settings before any window is created.</summary>
     public static void Apply(string? code)
     {
+        Applied = code ?? "";
         if (string.IsNullOrEmpty(code)) return;
         try
         {

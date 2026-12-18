@@ -83,7 +83,7 @@ dotnet publish Cheddar.Windows -c Release -r win-x64 -o ..\dist\win-x64
 | `Cheddar.Windows` | App de bandeja (WinForms) y modo terminal → `Cheddar.exe` |
 | `Cheddar.Windows.Tests` | Pruebas xUnit de parsers, conversión de reports, medición y versiones |
 
-El ícono `Assets/Cheddar.ico` se genera en macOS con `scripts/make-ico.sh` desde `docs/images/app-icon.png`.
+El ícono `Assets/Cheddar.ico` y las imágenes del instalador (`installer/art`) se generan desde el mismo dibujo que usa la app (`Cheddar.Windows/UI/CheddarArt.cs`) con `dotnet run --project windows/tools/Artwork -- windows`, desde la raíz del repo.
 
 ## Roadmap de Windows
 

@@ -28,8 +28,7 @@ public sealed class TrayApp : ApplicationContext
     private ReleaseInfo? _availableUpdate;
     private BalloonKind _lastBalloon;
     private Icon? _currentIcon;
-    private Icon? _badgeIcon;
-    private TaskbarWidget? _widget;
+    private readonly WidgetThread? _badges;
     private bool _iconHidden;
     private volatile bool _firstReadDone;
 
@@ -59,6 +58,8 @@ public sealed class TrayApp : ApplicationContext
     public TrayApp(bool showWindow, bool splash)
     {
         Current = this;
+        Theme.Use(_settings.Palette);
+        Motion.Mode = _settings.Animations;
         // A hidden control only gets a window handle when asked for it; without one, InvokeRequired is
         // false and OnUi would run UI work (tray icon, taskbar COM calls) on the reading thread.
         _ = _ui.Handle;
@@ -85,7 +86,23 @@ public sealed class TrayApp : ApplicationContext
         ApplyRefreshInterval();
 
         _deviceWindow = new DeviceChangeWindow(() => RefreshInBackground(redetect: true), () => OnUi(ShowMainWindow), OnShellChanged);
-        ApplyWidget();
+        _badges = new WidgetThread(OnUi);
+        _badges.Clicked += button =>
+        {
+            if (button == MouseButtons.Left) ShowMainWindow();
+            else ShowTrayMenu();
+        };
+        _badges.Moved += spot =>
+        {
+            _settings.TaskbarWidgetPosition = (int)spot.Position;
+            _settings.WidgetX = spot.X;
+            _settings.WidgetY = spot.Y;
+            _settings.WidgetScreen = spot.Screen;
+            _settings.Save();
+            RenderBadges();
+            _main?.WidgetMoved();
+        };
+        RenderBadges();
 
         // Windows puts new tray icons behind "^": check a few seconds after start (the icon needs to be placed first).
         _pinTimer.Tick += (_, _) =>
@@ -197,7 +214,7 @@ public sealed class TrayApp : ApplicationContext
         _main?.RefreshDevices();
     }
 
-    /// <summary>Reading shown in the tray icon, the taskbar button and the widget.</summary>
+    /// <summary>Reading shown in the tray icon, the taskbar button and the taskbar badges.</summary>
     private (int? Percent, bool? Charging, bool Stale) PrimaryReading()
     {
         if (DemoPercent is { } demo) return (demo, false, false);
@@ -206,59 +223,70 @@ public sealed class TrayApp : ApplicationContext
         return (state?.Percent, state?.Charging, state?.Stale == true);
     }
 
-    /// <summary>Umbral de batería baja del dispositivo que se muestra en el ícono, el botón y el widget.</summary>
+    /// <summary>Umbral de batería baja del dispositivo que se muestra en el ícono, el botón y la barra de tareas.</summary>
     private int PrimaryThreshold() => _settings.ThresholdFor(_devices.PrimaryMouse(_settings.PrimaryMouseId)?.Id);
 
     private void RenderIcon()
     {
-        var (percent, charging, stale) = PrimaryReading();
-        var icon = TrayIconRenderer.Render(percent, PrimaryThreshold(), _settings.ShowPercentInIcon,
-            stale, TrayIconRenderer.IsTaskbarDark(), TrayIconRenderer.TrayIconSize());
+        var (percent, _, stale) = PrimaryReading();
+        var icon = TrayIconRenderer.Render(percent, PrimaryThreshold(), _settings.NumberInTrayIcon,
+            stale, TrayIconRenderer.TrayIconSize());
         _tray.Icon = icon;
         _currentIcon?.Dispose();
         _currentIcon = icon;
         _tray.Text = Truncate(Tooltip(), 127);
         ApplyTaskbarButton();
-        _widget?.SetState(percent, charging, PrimaryThreshold(), (WidgetPosition)_settings.TaskbarWidgetPosition);
+        RenderBadges();
     }
 
-    /// <summary>Progress bar and badge on the main window's taskbar button (called again on TaskbarButtonCreated).</summary>
+    /// <summary>
+    /// The battery on the main window's taskbar button: the cheese of its icon, plus a red line under it when low
+    /// (called again on TaskbarButtonCreated).
+    /// </summary>
     internal void ApplyTaskbarButton()
     {
         if (_main is null || _main.IsDisposed || !_main.IsHandleCreated) return;
-        var (percent, _, _) = PrimaryReading();
-        _badgeIcon?.Dispose();
-        _badgeIcon = null;
-        if (!_settings.ShowOnTaskbarButton || percent is null)
-        {
-            TaskbarButton.Clear(_main.Handle);
-            return;
-        }
+        var (percent, _, stale) = PrimaryReading();
+        if (!_settings.ShowOnTaskbarButton) percent = null;
         var threshold = PrimaryThreshold();
-        _badgeIcon = TrayIconRenderer.RenderBadge(percent.Value, threshold, TrayIconRenderer.TrayIconSize());
-        TaskbarButton.Apply(_main.Handle, percent, threshold, _badgeIcon, L.T("Battery: {0} %", percent.Value));
+        var low = percent <= threshold;
+        _main.ShowLevel(percent is { } p ? (p, low, stale) : null);
+        TaskbarButton.Apply(_main.Handle, low ? percent : null, threshold);
     }
 
-    private void ApplyWidget()
+    /// <summary>The battery widget on every screen (hidden when turned off or without a device).</summary>
+    private void RenderBadges()
     {
-        if (_settings.TaskbarWidget && _widget is null)
-        {
-            _widget = new TaskbarWidget(() => OnUi(ShowMainWindow), _deviceWindow.Handle);
-            var (percent, charging, _) = PrimaryReading();
-            _widget.SetState(percent, charging, PrimaryThreshold(), (WidgetPosition)_settings.TaskbarWidgetPosition);
-        }
-        else if (!_settings.TaskbarWidget && _widget is not null)
-        {
-            _widget.Dispose();
-            _widget = null;
-        }
+        // The first render happens in the constructor, before the owner window of the badges exists.
+        if (_badges is null) return;
+        var show = _settings.TaskbarBadge && (DemoPercent is not null || _devices.PrimaryMouse(_settings.PrimaryMouseId) is not null);
+        _badges.SetContent(show ? CurrentWidget() : null, Tooltip(), _settings.TaskbarBadgeAllScreens, _settings.WidgetSpot());
+    }
+
+    /// <summary>The widget as it is now (also drawn in the preview of the Widget section).</summary>
+    internal WidgetContent CurrentWidget()
+    {
+        var (percent, charging, stale) = PrimaryReading();
+        return new WidgetContent(percent, charging == true, stale, PrimaryThreshold(), _settings.WidgetLook());
+    }
+
+    /// <summary>Opens the tray icon's menu at the cursor (right-click on a taskbar badge).</summary>
+    private void ShowTrayMenu()
+    {
+        // The menu only closes when clicking elsewhere if a window of Cheddar is in front. NotifyIcon's own method does
+        // it, but its window doesn't exist until the icon is shown for the first time: this one always does.
+        NativeMethods.SetForegroundWindow(_deviceWindow.Handle);
+        var method = typeof(NotifyIcon).GetMethod("ShowContextMenu",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        if (method is not null) method.Invoke(_tray, null);
+        else _menu.Show(Cursor.Position);
     }
 
     /// <summary>Theme, DPI or display changed, or Explorer restarted (TaskbarCreated): redraw everything.</summary>
     private void OnShellChanged()
     {
         RenderIcon();
-        _widget?.Invalidate();
+        _badges?.Invalidate();
         CheckPinGuide();
     }
 
@@ -325,9 +353,15 @@ public sealed class TrayApp : ApplicationContext
     private void BuildMenu()
     {
         _menu.Items.Clear();
+        MenuColors.Apply(_menu, Theme.Current());
         var open = new ToolStripMenuItem(L.T("Open Cheddar")) { Font = new Font(_menu.Font, FontStyle.Bold) };
         open.Click += (_, _) => ShowMainWindow();
         _menu.Items.Add(open);
+        Add(L.T("Customize the widget…"), () =>
+        {
+            ShowMainWindow();
+            _main?.Navigate(UI.MainForm.Section.Widget);
+        });
         if (_availableUpdate is { } update)
         {
             var item = new ToolStripMenuItem(L.T("🎉 Update available: v{0}", update.Version));
@@ -395,7 +429,6 @@ public sealed class TrayApp : ApplicationContext
         _settings.Save();
         ApplyRefreshInterval();
         _tray.Visible = _settings.ShowTrayIcon;
-        ApplyWidget();
         if (_devices.IncludeExperimental != _settings.IncludeExperimental)
         {
             _devices.IncludeExperimental = _settings.IncludeExperimental;
@@ -472,8 +505,7 @@ public sealed class TrayApp : ApplicationContext
         _refreshTimer.Dispose();
         _updateTimer.Dispose();
         _pinTimer.Dispose();
-        _widget?.Dispose();
-        _badgeIcon?.Dispose();
+        _badges?.Dispose();
         _deviceWindow.DestroyHandle();
         _tray.Visible = false;
         _tray.Dispose();
@@ -515,7 +547,7 @@ internal static class SingleInstance
 
 /// <summary>
 /// Hidden top-level window that receives broadcasts: <c>WM_DEVICECHANGE</c> (a receiver was plugged in or out),
-/// and theme, DPI, display and <c>TaskbarCreated</c> changes (the tray icon and widget are redrawn). Both debounced.
+/// and theme, DPI, display and <c>TaskbarCreated</c> changes (the tray icon and taskbar badges are redrawn). Both debounced.
 /// </summary>
 internal sealed class DeviceChangeWindow : NativeWindow
 {

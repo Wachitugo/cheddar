@@ -4,8 +4,7 @@ using Cheddar.Core.Display;
 namespace Cheddar.Windows.Taskbar;
 
 /// <summary>
-/// Battery on Cheddar's taskbar button: a progress bar (green / yellow / red) and an overlay badge with the
-/// percentage, through <c>ITaskbarList3</c>. Works while the main window has a taskbar button.
+/// Line under Cheddar's taskbar button (red when the battery is low), through <c>ITaskbarList3</c>. Works while the main window has a taskbar button.
 /// The COM object is created with <c>CoCreateInstance</c> and called through its vtable directly, so it does
 /// not depend on the runtime's COM interop (the managed cast failed on some systems).
 /// </summary>
@@ -20,11 +19,10 @@ internal static unsafe class TaskbarButton
     private static readonly Guid IidTaskbarList4 = new("c43dc798-95d1-4bea-9030-bb99e2983a1a");
 
     // vtable slots: IUnknown 0–2, ITaskbarList.HrInit 3, ITaskbarList3.SetProgressValue 9,
-    // SetProgressState 10, SetOverlayIcon 18.
+    // SetProgressState 10.
     private const int SlotHrInit = 3;
     private const int SlotSetProgressValue = 9;
     private const int SlotSetProgressState = 10;
-    private const int SlotSetOverlayIcon = 18;
 
     private static IntPtr _list;
     private static bool _failed;
@@ -63,8 +61,8 @@ internal static unsafe class TaskbarButton
 
     private static IntPtr Slot(IntPtr obj, int index) => (*(IntPtr**)obj)[index];
 
-    /// <param name="percent"><c>null</c> clears the progress and the badge.</param>
-    public static void Apply(IntPtr hwnd, int? percent, int threshold, Icon? overlay, string description)
+    /// <param name="percent"><c>null</c> clears the progress line.</param>
+    public static void Apply(IntPtr hwnd, int? percent, int threshold)
     {
         if (hwnd == IntPtr.Zero) return;
         var list = List;
@@ -73,16 +71,8 @@ internal static unsafe class TaskbarButton
         var hrState = ((delegate* unmanaged[Stdcall]<IntPtr, IntPtr, int, int>)Slot(list, SlotSetProgressState))(list, hwnd, (int)state);
         var hrValue = state == TaskbarProgressState.None ? 0
             : ((delegate* unmanaged[Stdcall]<IntPtr, IntPtr, ulong, ulong, int>)Slot(list, SlotSetProgressValue))(list, hwnd, (ulong)value, 100);
-        int hrOverlay;
-        fixed (char* text = overlay is null ? null : description)
-        {
-            hrOverlay = ((delegate* unmanaged[Stdcall]<IntPtr, IntPtr, IntPtr, char*, int>)Slot(list, SlotSetOverlayIcon))(
-                list, hwnd, overlay?.Handle ?? IntPtr.Zero, text);
-        }
-        Shell.Debug($"taskbar button {hwnd}: {state} {value} badge={overlay is not null} hr=0x{hrState:X8}/0x{hrValue:X8}/0x{hrOverlay:X8}");
+        Shell.Debug($"taskbar button {hwnd}: {state} {value} hr=0x{hrState:X8}/0x{hrValue:X8}");
     }
-
-    public static void Clear(IntPtr hwnd) => Apply(hwnd, null, 0, null, "");
 
     private const uint CLSCTX_INPROC_SERVER = 1;
 

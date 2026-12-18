@@ -1,17 +1,16 @@
 using Cheddar.Core;
 using Cheddar.Core.Updates;
 using Cheddar.Windows.Taskbar;
-using Microsoft.Win32;
 
 namespace Cheddar.Windows.UI;
 
 /// <summary>
-/// Cheddar's main window: a sidebar with Devices, Tools, Mouse configuration, Preferences and About.
-/// Closing it keeps Cheddar in the tray (or exits, per Preferences). Follows the Windows light/dark theme.
+/// Cheddar's main window: a sidebar with Devices, Widget, Tools, Device configuration, Preferences and About.
+/// Closing it keeps Cheddar in the tray (or exits, per Preferences). Uses Cheddar's own palettes, not the Windows light/dark mode.
 /// </summary>
-internal sealed class MainForm : Form
+internal sealed partial class MainForm : Form
 {
-    public enum Section { Devices, Tools, Configuration, Preferences, About }
+    public enum Section { Devices, Widget, Tools, Configuration, Preferences, About }
 
     public const string IssueNewMouseUrl = TrayApp.RepositoryUrl + "/issues/new?template=new_device.yml";
     public const string IssuesUrl = TrayApp.RepositoryUrl + "/issues";
@@ -22,7 +21,14 @@ internal sealed class MainForm : Form
     private readonly TrayApp _app;
     private Theme _theme = Theme.Current();
     private readonly Panel _sidebar = new() { Dock = DockStyle.Left };
-    private readonly Panel _content = new() { Dock = DockStyle.Fill, AutoScroll = true };
+    private readonly ScrollView _content = new() { Dock = DockStyle.Fill };
+    private Stack? _widgetPage;
+    private readonly Icon? _appIcon;
+    private Icon? _levelIcon;
+    private (int Percent, bool Low, bool Dim)? _level;
+    /// <summary>Above the scrolling part: the title and preview of the Widget section.</summary>
+    private readonly Stack _pinned = new() { Dock = DockStyle.Top, Visible = false, Gap = 14 };
+    private NavHighlight _highlight = new();
     private readonly Dictionary<Section, NavButton> _nav = [];
     private readonly Dictionary<string, DeviceCard> _cards = [];
     private Stack? _page;
@@ -41,18 +47,18 @@ internal sealed class MainForm : Form
         try
         {
             using var stream = typeof(MainForm).Assembly.GetManifestResourceStream("Cheddar.ico");
-            if (stream is not null) Icon = new Icon(stream);
+            if (stream is not null) Icon = _appIcon = new Icon(stream);
         }
         catch
         {
             // No embedded icon: the default one is used.
         }
-        MinimumSize = new Size(this.S(760), this.S(520));
+        MinimumSize = new Size(this.S(800), this.S(560));
         RestoreBounds_();
         Controls.Add(_content);
+        Controls.Add(_pinned);
         Controls.Add(_sidebar);
         _content.Resize += (_, _) => FitPage();
-        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         // Screenshots in CI: CHEDDAR_DEMO_SECTION=Preferences opens that section.
         if (Demo && Enum.TryParse<Section>(Environment.GetEnvironmentVariable("CHEDDAR_DEMO_SECTION"), out var start)) _section = start;
         ApplyTheme();
@@ -64,7 +70,8 @@ internal sealed class MainForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        Dwm.Apply(Handle, _theme.Dark);
+        Dwm.Apply(Handle, _theme);
+        WindowIdentity.Apply(Handle);
         Shell.AllowShellMessage(Handle, TaskbarButton.ButtonCreatedMessage);
     }
 
@@ -88,23 +95,38 @@ internal sealed class MainForm : Form
         BeginInvoke(ApplyTheme);
     }
 
-    private void OnUserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    /// <summary>The cheese of the window's icon (title bar, taskbar, Alt+Tab) is the battery; <c>null</c> = the plain icon.</summary>
+    internal void ShowLevel((int Percent, bool Low, bool Dim)? level)
     {
-        if (e.Category is not (UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle)) return;
-        var theme = Theme.Current();
-        if (theme == _theme || IsDisposed) return;
-        BeginInvoke(ApplyTheme);
+        if (level == _level) return;
+        _level = level;
+        var old = _levelIcon;
+        _levelIcon = level is { } l ? CheddarArt.LevelIcon(l.Percent, l.Low, l.Dim) : null;
+        Icon = _levelIcon ?? _appIcon;
+        old?.Dispose();
     }
 
-    /// <summary>Rebuilds the whole window with the current theme (light/dark change, DPI change).</summary>
-    private void ApplyTheme()
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (!disposing) return;
+        DropWidgetPage();
+        _levelIcon?.Dispose();
+        _appIcon?.Dispose();
+    }
+
+    /// <summary>Rebuilds the whole window with the current palette (palette or DPI change).</summary>
+    private void ApplyTheme() => Dissolve.Play(this, ClientRectangle, 320, 0, Rebuild);
+
+    private void Rebuild()
     {
         if (IsDisposed) return;
         _theme = Theme.Current();
+        DropWidgetPage();
         BackColor = _theme.Background;
         _content.BackColor = _theme.Background;
-        Dwm.DarkControl(_content, _theme.Dark);
-        if (IsHandleCreated) Dwm.Apply(Handle, _theme.Dark);
+        _content.SetTheme(_theme);
+        if (IsHandleCreated) Dwm.Apply(Handle, _theme);
         BuildSidebar();
         ShowSection(_section);
     }
@@ -128,12 +150,6 @@ internal sealed class MainForm : Form
     {
         _allowClose = true;
         Close();
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing) SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
-        base.Dispose(disposing);
     }
 
     protected override void OnResizeEnd(EventArgs e)
@@ -198,7 +214,8 @@ internal sealed class MainForm : Form
         foreach (Control c in _sidebar.Controls.Cast<Control>().ToList()) c.Dispose();
         _sidebar.Controls.Clear();
         _nav.Clear();
-        _sidebar.Width = this.S(248);
+        _highlight = new NavHighlight();
+        _sidebar.Width = this.S(268);
         _sidebar.BackColor = _theme.Sidebar;
 
         var logo = new PictureBox
@@ -232,18 +249,19 @@ internal sealed class MainForm : Form
         foreach (var (section, glyph, text) in new[]
                  {
                      (Section.Devices, Theme.GlyphMouse, L.T("Devices")),
+                     (Section.Widget, Theme.GlyphWidget, L.T("Widget")),
                      (Section.Tools, Theme.GlyphTools, L.T("Tools")),
                      (Section.Configuration, Theme.GlyphSliders, L.T("Mouse configuration")),
                      (Section.Preferences, Theme.GlyphSettings, L.T("Preferences")),
                      (Section.About, Theme.GlyphInfo, L.T("About")),
                  })
         {
-            var button = new NavButton(_theme, glyph, text)
+            var button = new NavButton(_theme, glyph, text, _highlight)
             {
-                Bounds = new Rectangle(this.S(8), y, this.S(232), this.S(40)),
+                Bounds = new Rectangle(this.S(8), y, this.S(252), this.S(42)),
                 Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right,
             };
-            button.Click += (_, _) => ShowSection(section);
+            button.Click += (_, _) => Navigate(section);
             _sidebar.Controls.Add(button);
             _nav[section] = button;
             y += this.S(42);
@@ -267,40 +285,70 @@ internal sealed class MainForm : Form
 
     public Section CurrentSection => _section;
 
+    /// <summary>Opens a section the user chose: the old one dissolves into it.</summary>
+    internal void Navigate(Section section, bool force = false)
+    {
+        if (section == _section && !force) return;
+        _highlight.Select(_nav[section]);
+        var area = ClientRectangle;
+        area.X += _sidebar.Width;
+        area.Width -= _sidebar.Width;
+        Dissolve.Play(this, area, 240, this.S(14), () => ShowSection(section));
+        foreach (var card in _cards.Values) card.Reveal(120);
+    }
+
     public void ShowSection(Section section)
     {
         _section = section;
-        foreach (var (key, button) in _nav) button.Selected = key == section;
+        _highlight.Select(_nav[section]);
         _content.SuspendLayout();
-        _page?.Dispose();
+        // The Widget page is kept: it has dozens of controls, and building it again would delay every visit.
+        if (_page is not null && _page == _widgetPage) _content.Take(_page);
+        else _page?.Dispose();
         _cards.Clear();
         _updateRow = null;
-        _content.AutoScrollPosition = Point.Empty;
+        _pinned.Visible = section == Section.Widget;
+        if (section == Section.Widget && _widgetPage is not null)
+        {
+            _page = _widgetPage;
+            _content.ResumeLayout();
+            FitPage();
+            _content.Show(_page);
+            _preview?.Invalidate();
+            return;
+        }
         _page = new Stack { BackColor = _theme.Background, Gap = 14, Location = Point.Empty };
+        _page.SuspendLayout();
         switch (section)
         {
             case Section.Devices: BuildDevices(_page); break;
+            case Section.Widget:
+                BuildPinned();
+                BuildWidget(_page);
+                _widgetPage = _page;
+                break;
             case Section.Tools: BuildTools(_page); break;
             case Section.Configuration: BuildConfiguration(_page); break;
             case Section.Preferences: BuildPreferences(_page); break;
             case Section.About: BuildAbout(_page); break;
         }
-        _page.SizeChanged += (_, _) => _content.AutoScrollMinSize = new Size(0, _page?.Height ?? 0);
-        _content.Controls.Add(_page);
-        FitPage();
+        _page.ResumeLayout(false);
         _content.ResumeLayout();
+        FitPage();
+        _content.Show(_page);
     }
 
     private void FitPage()
     {
         if (_page is null) return;
-        var width = _content.ClientSize.Width;
+        var width = _content.Width;
         var side = this.S(36);
         var right = Math.Max(side, width - side - this.S(860));
-        _page.Padding = new Padding(side, this.S(28), right, this.S(36));
+        _page.Padding = new Padding(side, this.S(_pinned.Visible ? 8 : 28), right, this.S(36));
+        _pinned.Padding = new Padding(side, this.S(28), right, this.S(12));
+        if (_pinned.Visible) _pinned.PerformLayout();
         _page.Width = width;
         _page.PerformLayout();
-        _content.AutoScrollMinSize = new Size(0, _page.Height);
     }
 
     private SettingRow Header(string title, string? subtitle, Control? control = null) => new(_theme, title, subtitle, control, header: true);
@@ -317,26 +365,10 @@ internal sealed class MainForm : Form
     private TextBlock SectionTitle(string text) =>
         new(text, Theme.Semibold(11f), _theme.Text, _theme.Background) { Margin = Padding.Empty };
 
-    private Button MakeButton(string text, Action onClick, bool primary = false, Color? back = null)
+    /// <param name="back">Color behind the button (the card's by default).</param>
+    private CheddarButton MakeButton(string text, Action onClick, bool primary = false, Color? back = null)
     {
-        var button = new Button
-        {
-            Text = text,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            FlatStyle = FlatStyle.Flat,
-            UseVisualStyleBackColor = false,
-            BackColor = primary ? Theme.Accent : (back ?? _theme.Input),
-            ForeColor = primary ? Theme.AccentText : _theme.Text,
-            Font = Theme.Ui(9.5f),
-            Padding = new Padding(this.S(10), this.S(3), this.S(10), this.S(3)),
-            MinimumSize = new Size(this.S(96), this.S(32)),
-            Cursor = Cursors.Hand,
-            Margin = new Padding(0, 0, this.S(8), this.S(4)),
-        };
-        button.FlatAppearance.BorderColor = primary ? Theme.Accent : _theme.CardBorder;
-        button.FlatAppearance.MouseOverBackColor = primary ? ControlPaint.Light(Theme.Accent, 0.2f) : _theme.Hover;
-        button.FlatAppearance.MouseDownBackColor = primary ? ControlPaint.Dark(Theme.Accent, 0.05f) : _theme.Selected;
+        var button = new CheddarButton(_theme, text, primary, back ?? _theme.Card);
         button.Click += (_, _) => onClick();
         return button;
     }
@@ -359,23 +391,8 @@ internal sealed class MainForm : Form
         return link;
     }
 
-    private ComboBox MakeCombo(IEnumerable<string> items, int selected, int width, Action<int> onChange)
-    {
-        var combo = new ComboBox
-        {
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            FlatStyle = FlatStyle.Flat,
-            BackColor = _theme.Input,
-            ForeColor = _theme.Text,
-            Font = Theme.Ui(9.5f),
-            Width = this.S(width),
-        };
-        foreach (var item in items) combo.Items.Add(item);
-        if (combo.Items.Count > 0) combo.SelectedIndex = Math.Clamp(selected, 0, combo.Items.Count - 1);
-        combo.SelectedIndexChanged += (_, _) => onChange(combo.SelectedIndex);
-        Dwm.DarkControl(combo, _theme.Dark, "DarkMode_CFD");
-        return combo;
-    }
+    private Dropdown MakeCombo(IEnumerable<string> items, int selected, int width, Action<int> onChange) =>
+        new(_theme, items, selected, width, onChange);
 
     private ToggleSwitch MakeToggle(bool value, Action<bool> onChange)
     {
@@ -413,7 +430,7 @@ internal sealed class MainForm : Form
     private void BuildDevices(Stack page)
     {
         page.Controls.Add(Header(L.T("Devices"), L.T("Battery of your mice and keyboards. Cheddar reads it every {0}.", IntervalText(_app.Settings.RefreshSeconds)),
-            MakeButton(L.T("Refresh now"), _app.RefreshNow, back: _theme.Card)));
+            MakeButton(L.T("Refresh now"), _app.RefreshNow, back: _theme.Background)));
 
         if (_app.AvailableUpdate is { } update)
         {
@@ -424,13 +441,12 @@ internal sealed class MainForm : Form
 
         if (_app.PinGuideVisible || Environment.GetEnvironmentVariable("CHEDDAR_DEMO_PIN_GUIDE") == "1")
         {
-            var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = _theme.Card };
-            buttons.Controls.Add(MakeButton(L.T("Open taskbar settings"), Shell.OpenTaskbarSettings, primary: true));
-            buttons.Controls.Add(MakeButton(L.T("Don't show again"), _app.DismissPinGuide, back: _theme.Card));
             page.Controls.Add(NewCard(
                 new SettingRow(_theme, L.T("Cheddar's icon is hidden behind the ^ arrow"),
-                    L.T("Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar."),
-                    buttons)));
+                    L.T("Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar."), null),
+                new WrapRow(_theme.Card,
+                    MakeButton(L.T("Open taskbar settings"), Shell.OpenTaskbarSettings, primary: true),
+                    MakeButton(L.T("Don't show again"), _app.DismissPinGuide))));
         }
 
         var mice = CurrentDevices();
@@ -454,12 +470,14 @@ internal sealed class MainForm : Form
                     DeviceKind.Other => L.T("Other devices"),
                     _ => L.T("Mice"),
                 }));
+            var grid = new CardGrid { BackColor = _theme.Background };
+            page.Controls.Add(grid);
             foreach (var view in group)
             {
                 var id = view.Id;
                 var card = new DeviceCard(_theme, view, () => _app.Settings.ThresholdFor(id));
                 _cards[view.Id] = card;
-                page.Controls.Add(card);
+                grid.Controls.Add(card);
                 if (view.HelpUrl is { } help && view.Percent is null)
                     page.Controls.Add(MakeLink(L.T("Battery not supported yet: help us add it"), help, _theme.Background));
             }
@@ -475,7 +493,8 @@ internal sealed class MainForm : Form
     public void RefreshDevices(bool rebuild = false)
     {
         if (IsDisposed) return;
-        if (_section == Section.Configuration) { ShowSection(_section); return; }
+        if (_section == Section.Configuration) { RebuildKeepingScroll(_section); return; }
+        if (_section == Section.Widget) { _preview?.Invalidate(); return; }
         if (_section != Section.Devices) return;
         if (rebuild) { ShowSection(Section.Devices); return; }
         var mice = CurrentDevices();
@@ -576,24 +595,89 @@ internal sealed class MainForm : Form
 
     // ---- Preferences ----
 
+    private enum PreferencesTab { General, Colors, Icon, Alerts, Updates }
+
+    private PreferencesTab _tab = PreferencesTab.General;
+
     private void BuildPreferences(Stack page)
     {
-        var s = _app.Settings;
         page.Controls.Add(Header(L.T("Preferences"), L.T("Changes are saved automatically.")));
+        var tabs = new WrapRow(_theme.Background) { Gap = 4 };
+        foreach (var (tab, name) in new[]
+                 {
+                     (PreferencesTab.General, "General"), (PreferencesTab.Colors, "Colors"), (PreferencesTab.Icon, "Window and icon"),
+                     (PreferencesTab.Alerts, "Low battery"), (PreferencesTab.Updates, "Updates"),
+                 })
+        {
+            var button = new Choice(_theme, L.T(name), tab == _tab, _theme.Background, tab: true);
+            button.CheckedChanged += (_, _) =>
+            {
+                if (!button.Checked) return;
+                _tab = tab;
+                var focus = button.Focused;
+                BeginInvoke(() =>
+                {
+                    Navigate(Section.Preferences, force: true);
+                    if (focus) _page?.Controls.OfType<WrapRow>().FirstOrDefault()?.Controls.OfType<Choice>().FirstOrDefault(c => c.Checked)?.Focus();
+                });
+            };
+            tabs.Controls.Add(button);
+        }
+        page.Controls.Add(tabs);
+        switch (_tab)
+        {
+            case PreferencesTab.General: BuildGeneral(page); break;
+            case PreferencesTab.Colors: BuildColors(page); break;
+            case PreferencesTab.Icon: BuildWindowAndIcon(page); break;
+            case PreferencesTab.Alerts: BuildAlerts(page); break;
+            case PreferencesTab.Updates: BuildUpdates(page); break;
+        }
+    }
 
-        // General
-        page.Controls.Add(SectionTitle(L.T("General")));
+    private void BuildColors(Stack page)
+    {
+        var s = _app.Settings;
+        var palettes = new WrapRow(_theme.Card);
+        foreach (var palette in Theme.Palettes)
+        {
+            var choice = new Choice(_theme, L.T(palette.Name), palette == _theme, _theme.Card, (g, r) =>
+            {
+                // A tiny window: sidebar, background and accent.
+                Brushwork.Box(g, r, this.Sf(5), palette.Background, Color.FromArgb(120, _theme.Text));
+                using var side = new SolidBrush(palette.Selected);
+                g.FillRectangle(side, r.X + this.Sf(2), r.Y + this.Sf(3), r.Width * 0.26f, r.Height - this.Sf(6));
+                using var accent = new SolidBrush(palette.Accent);
+                g.FillEllipse(accent, r.Right - r.Height * 0.72f, r.Y + r.Height * 0.3f, r.Height * 0.42f, r.Height * 0.42f);
+            }, new Size(32, 22));
+            choice.CheckedChanged += (_, _) =>
+            {
+                if (!choice.Checked) return;
+                Theme.Use(palette.Name);
+                Change(() => s.Palette = palette.Name);
+                BeginInvoke(ApplyTheme);
+            };
+            palettes.Controls.Add(choice);
+        }
+        page.Controls.Add(NewCard(
+            new SettingRow(_theme, L.T("Color of Cheddar"), L.T("Soft tones that stay the same in the light and dark modes of Windows."), null),
+            palettes));
+        page.Controls.Add(NewCard(new SettingRow(_theme, L.T("Colors of the widget"), L.T("They are chosen separately, with a preview."),
+            MakeButton(L.T("Customize the widget…"), () => Navigate(Section.Widget)))));
+    }
+
+    private void BuildGeneral(Stack page)
+    {
+        var s = _app.Settings;
         var interval = MakeCombo(AppSettings.RefreshOptions.Select(IntervalText),
             Math.Max(0, Array.IndexOf(AppSettings.RefreshOptions, s.RefreshSeconds)), 120,
             i => Change(() => s.RefreshSeconds = AppSettings.RefreshOptions[i]));
-        var launchLanguage = s.Language;
         var restartRow = new SettingRow(_theme, L.T("Restart Cheddar to apply the new language."), null,
-            MakeButton(L.T("Restart Cheddar"), Program.Restart, primary: true)) { Visible = false };
+            MakeButton(L.T("Restart Cheddar"), Program.Restart, primary: true)) { Visible = s.Language != L.Applied };
         var language = MakeCombo(L.Languages.Select(l => L.LanguageName(l.Code)),
             Math.Max(0, Array.FindIndex(L.Languages, l => l.Code == s.Language)), 200, i => Change(() =>
             {
                 s.Language = L.Languages[i].Code;
-                restartRow.Visible = s.Language != launchLanguage;
+                restartRow.Visible = s.Language != L.Applied;
                 restartRow.Parent?.PerformLayout();
             }));
         var startup = MakeToggle(SafeStartupEnabled(), v =>
@@ -606,10 +690,20 @@ internal sealed class MainForm : Form
             new SettingRow(_theme, L.T("Language"), null, language),
             restartRow,
             new SettingRow(_theme, L.T("Start Cheddar when Windows starts"), L.T("It starts in the tray, without opening this window."), startup),
+            new SettingRow(_theme, L.T("Animations"), L.T("Automatic follows the “Show animations in Windows” setting."),
+                MakeCombo([L.T("Automatic"), L.T("Always on"), L.T("Off")], Math.Clamp(s.Animations, 0, 2), 170, i => Change(() => s.Animations = Motion.Mode = i))),
             new SettingRow(_theme, L.T("Show the startup animation"), null, MakeToggle(s.ShowSplash, v => Change(() => s.ShowSplash = v)))));
 
-        // Window and tray icon
-        page.Controls.Add(SectionTitle(L.T("Window and tray icon")));
+        // Devices
+        page.Controls.Add(NewCard(
+            new SettingRow(_theme, L.T("Use experimental drivers (not tested on hardware)"),
+                L.T("Drivers only read the battery: they never change the mouse's settings."),
+                MakeToggle(s.IncludeExperimental, v => Change(() => s.IncludeExperimental = v)))));
+    }
+
+    private void BuildWindowAndIcon(Stack page)
+    {
+        var s = _app.Settings;
         var primaryItems = new List<(string Id, string Name)> { ("", L.T("Automatic (lowest battery)")) };
         primaryItems.AddRange(_app.Devices.Mice.Select(m => (Id: m.Id, Name: m.DisplayName(_app.Devices.State(m.Id)))));
         var primary = MakeCombo(primaryItems.Select(i => i.Name), Math.Max(0, primaryItems.FindIndex(i => i.Id == s.PrimaryMouseId)), 240,
@@ -625,61 +719,37 @@ internal sealed class MainForm : Form
             new SettingRow(_theme, L.T("Show the tray icon"), L.T("If you hide it, open Cheddar from the Start menu to see this window."),
                 MakeToggle(s.ShowTrayIcon, v => Change(() => s.ShowTrayIcon = v))),
             new SettingRow(_theme, L.T("Show the percentage in the icon (instead of the filling mouse)"), null,
-                MakeToggle(s.ShowPercentInIcon, v => Change(() => s.ShowPercentInIcon = v))),
+                MakeToggle(s.NumberInTrayIcon, v => Change(() => s.NumberInTrayIcon = v))),
             new SettingRow(_theme, L.T("Show in the icon:"), null, primary),
             new SettingRow(_theme, L.T("When closing the window"), null, onClose)));
 
-        // Taskbar
-        page.Controls.Add(SectionTitle(L.T("Taskbar")));
-        var startAvailable = Shell.StartPositionAvailable();
-        var widgetPosition = MakeCombo([L.T("Next to the notification area"), L.T("Start of the taskbar")],
-            startAvailable ? Math.Clamp(s.TaskbarWidgetPosition, 0, 1) : 0, 240, i => Change(() => s.TaskbarWidgetPosition = i));
-        // Left-aligned icons (or Windows 10) leave no free space at the start of the bar.
-        widgetPosition.Enabled = startAvailable;
         page.Controls.Add(NewCard(
             new SettingRow(_theme, L.T("Pin the icon so it's always visible"),
                 L.T("Windows hides new tray icons behind the ^ arrow."),
                 MakeButton(L.T("How to pin it"), _app.ShowPinGuide, back: _theme.Card)),
             new SettingRow(_theme, L.T("Show the battery on Cheddar's taskbar button"),
-                L.T("A colored progress bar and a badge with the percentage, while the window is open or minimized."),
-                MakeToggle(s.ShowOnTaskbarButton, v => Change(() => s.ShowOnTaskbarButton = v))),
-            new SettingRow(_theme, L.T("Battery widget on the taskbar (experimental)"),
-                L.T("Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps."),
-                MakeToggle(s.TaskbarWidget, v => Change(() => s.TaskbarWidget = v))),
-            new SettingRow(_theme, L.T("Widget position"),
-                startAvailable ? L.T("If there's no free space, the widget hides instead of covering other buttons.")
-                    : L.T("“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons."),
-                widgetPosition)));
+                L.T("The cheese in the icon is your battery. It turns red when it is low."),
+                MakeToggle(s.ShowOnTaskbarButton, v => Change(() => s.ShowOnTaskbarButton = v)))));
 
-        // Low battery
-        page.Controls.Add(SectionTitle(L.T("Low battery")));
-        var threshold = new NumericUpDown
-        {
-            Minimum = 5,
-            Maximum = 50,
-            Increment = 5,
-            Width = this.S(72),
-            Value = Math.Clamp(s.LowBatteryThreshold, 5, 50),
-            BackColor = _theme.Input,
-            ForeColor = _theme.Text,
-            BorderStyle = BorderStyle.FixedSingle,
-            Font = Theme.Ui(9.5f),
-        };
-        threshold.ValueChanged += (_, _) => Change(() => s.LowBatteryThreshold = (int)threshold.Value);
+    }
+
+    private void BuildAlerts(Stack page)
+    {
+        var s = _app.Settings;
+        var threshold = new Slider(_theme, 5, 50, 5, s.LowBatteryThreshold, v => $"{v} %", 260, L.T("Warn and turn the icon red at"));
+        threshold.Changed += v => Change(() => s.LowBatteryThreshold = v);
         page.Controls.Add(NewCard(
             new SettingRow(_theme, L.T("Warn and turn the icon red at"), L.T("% or less"), threshold),
             new SettingRow(_theme, L.T("Show a Windows notification"), null,
                 MakeToggle(s.LowBatteryNotification, v => Change(() => s.LowBatteryNotification = v)))));
 
-        // Devices
-        page.Controls.Add(SectionTitle(L.T("Devices")));
-        page.Controls.Add(NewCard(
-            new SettingRow(_theme, L.T("Use experimental drivers (not tested on hardware)"),
-                L.T("Drivers only read the battery: they never change the mouse's settings."),
-                MakeToggle(s.IncludeExperimental, v => Change(() => s.IncludeExperimental = v)))));
+        page.Controls.Add(NewCard(new SettingRow(_theme, L.T("Low battery alert per device"), L.T("Give each mouse or keyboard its own level."),
+            MakeButton(L.T("Open"), () => Navigate(Section.Configuration)))));
+    }
 
-        // Updates
-        page.Controls.Add(SectionTitle(L.T("Updates")));
+    private void BuildUpdates(Stack page)
+    {
+        var s = _app.Settings;
         _updateRow = new SettingRow(_theme, L.T("Check now"), LastCheckedText(),
             MakeButton(L.T("Check now"), () => _ = _app.CheckForUpdatesAsync(manual: true), back: _theme.Card));
         page.Controls.Add(NewCard(

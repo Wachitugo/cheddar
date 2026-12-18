@@ -17,7 +17,7 @@ The installer is for your user only, doesn't need administrator rights and can b
 
 1. Open `Cheddar-Setup.exe` (or `Cheddar.exe` from the zip).
 2. If **"Windows protected your PC"** appears, click **More info** → **Run anyway**. It shows up because the app doesn't have a paid Microsoft signature.
-3. In the installer, choose your language and click **Next** until **Finish**: Cheddar opens by itself. Next time, open it from the **Start menu**.
+3. In the installer, choose your language and click **Install**, then **Open Cheddar**. Next time, open it from the **Start menu**.
 4. Look for the mouse icon next to the clock (if it isn't there, open the **^** arrow in the tray).
 
 ## 3. What to test
@@ -38,10 +38,10 @@ Check what works and what doesn't:
 
 Windows hides new tray icons behind the **^** arrow. Cheddar now offers several ways to keep the battery in sight:
 
-- [ ] **Tray icon:** by default it shows the percentage in big digits with a colored bar underneath. Is it legible on your taskbar (dark and light theme, 100 % / 125 % / 150 % scale)?
+- [ ] **Tray icon:** it's a mouse that fills with cheese according to the battery (red when it's low); **Preferences → Window and icon** can show the number instead. Is it legible on your taskbar (dark and light theme, 100 % / 125 % / 150 % scale)?
 - [ ] **Pin guide:** if the icon is hidden behind **^**, does Cheddar show a notice ("Keep the battery in sight") and a banner in **Devices**? Does **Open taskbar settings** take you to the right page? After pinning it, does the banner go away within a minute?
-- [ ] **Taskbar button:** with the Cheddar window open or minimized, does its taskbar button show a colored progress bar (green / yellow / red) and a badge with the percentage? Tip: **Preferences → When closing the window → Minimize to the taskbar** keeps the button there.
-- [ ] **Widget (experimental):** turn on **Preferences → Taskbar → Battery widget on the taskbar**. Does a small battery with the percentage appear next to the tray (or at the start, per **Widget position**)? Does it hide in a full-screen game or video, and with an auto-hidden taskbar? Does it overlap other icons? Try moving the taskbar to the top or sides (Windows 10) if you can.
+- [ ] **Taskbar button:** with the Cheddar window open or minimized, does the cheese of its icon match the battery, and does a red line appear when it's low? Tip: **Preferences → When closing the window → Minimize to the taskbar** keeps the button there.
+- [ ] **Widget:** does a small mouse with the percentage appear next to the clock on every monitor? Try the **Widget** section: change its place, style and colors, then drag the widget along the taskbar and out of it, to leave it floating. Does it stay where you leave it after restarting Cheddar? Does it ever flicker? Does it hide in a full-screen game or video, and with an auto-hidden taskbar? Does it cover other icons? Try moving the taskbar to the top or sides (Windows 10) if you can.
 - [ ] Restart File Explorer (Task Manager → Windows Explorer → Restart): do the icon and the widget come back?
 
 Please attach a screenshot of the taskbar zone. If the pin guide doesn't behave as expected, start Cheddar from PowerShell with `$env:CHEDDAR_DEBUG_TASKBAR = "1"; .\Cheddar.exe` and attach the file `%TEMP%\cheddar-taskbar.txt`.

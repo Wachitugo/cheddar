@@ -1,3 +1,5 @@
+using Cheddar.Windows.Taskbar;
+
 namespace Cheddar.Windows.UI;
 
 /// <summary>Pequeñas utilidades para armar ventanas por código, con escalado DPI correcto.</summary>
@@ -17,6 +19,14 @@ internal static class FormKit
         form.ShowInTaskbar = true;
         form.MinimumSize = new Size(width, 0);
         form.Padding = new Padding(16);
+        var theme = Theme.Current();
+        form.BackColor = theme.Background;
+        form.ForeColor = theme.Text;
+        form.HandleCreated += (_, _) =>
+        {
+            Dwm.Apply(form.Handle, theme);
+            WindowIdentity.Apply(form.Handle);
+        };
         try
         {
             using var stream = typeof(FormKit).Assembly.GetManifestResourceStream("Cheddar.ico");
@@ -51,7 +61,7 @@ internal static class FormKit
         Text = text,
         AutoSize = true,
         MaximumSize = new Size(width, 0),
-        ForeColor = muted ? SystemColors.GrayText : SystemColors.ControlText,
+        ForeColor = muted ? Theme.Current().Muted : Theme.Current().Text,
         Margin = new Padding(0, 2, 0, 8),
     };
 
@@ -77,6 +87,16 @@ internal static class FormKit
         return row;
     }
 
+    /// <summary>Drop-down list with the colors of the palette.</summary>
+    public static ComboBox Combo(int width) => new()
+    {
+        DropDownStyle = ComboBoxStyle.DropDownList,
+        FlatStyle = FlatStyle.Flat,
+        BackColor = Theme.Current().Input,
+        ForeColor = Theme.Current().Text,
+        Width = width,
+    };
+
     public static Label Inline(string text) => new()
     {
         Text = text,
@@ -85,9 +105,9 @@ internal static class FormKit
         Margin = new Padding(0, 6, 8, 0),
     };
 
-    public static Button Button(string text, EventHandler onClick)
+    public static Button Button(string text, EventHandler onClick, bool primary = false)
     {
-        var button = new Button { Text = text, AutoSize = true, Padding = new Padding(8, 2, 8, 2), Margin = new Padding(0, 4, 8, 0) };
+        var button = new CheddarButton(Theme.Current(), text, primary, Theme.Current().Background) { Margin = new Padding(0, 4, 8, 0) };
         button.Click += onClick;
         return button;
     }

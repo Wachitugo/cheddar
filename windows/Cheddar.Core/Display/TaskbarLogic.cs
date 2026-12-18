@@ -11,8 +11,16 @@ public enum TaskbarEdge { Left = 0, Top = 1, Right = 2, Bottom = 3 }
 /// <summary>Taskbar button progress state (values match <c>TBPFLAG</c> of <c>ITaskbarList3</c>).</summary>
 public enum TaskbarProgressState { None = 0, Indeterminate = 1, Normal = 2, Error = 4, Paused = 8 }
 
-/// <summary>Where the experimental widget sits on the taskbar.</summary>
-public enum WidgetPosition { NextToTray = 0, StartOfTaskbar = 1 }
+/// <summary>Where the widget goes: on the taskbar (below 10) or floating over the screen. Stored in settings.json as a number.</summary>
+public enum WidgetPosition
+{
+    NextToTray = 0, StartOfTaskbar = 1, NextToApps = 2,
+    /// <summary>Wherever the user dragged it along the taskbar.</summary>
+    FreeOnTaskbar = 3,
+    TopLeft = 10, TopCenter = 11, TopRight = 12, BottomLeft = 13, BottomCenter = 14, BottomRight = 15,
+    /// <summary>Wherever the user dragged it on the screen.</summary>
+    FreeOnScreen = 16,
+}
 
 /// <summary>Pure decisions behind the taskbar features (no Win32 calls, so they are unit-tested).</summary>
 public static class TaskbarLogic
@@ -41,7 +49,7 @@ public static class TaskbarLogic
         };
     }
 
-    /// <summary>Digits drawn in the tray icon and the overlay badge (0…100, never "99+").</summary>
+    /// <summary>Digits drawn in the tray icon (0…100, never "99+").</summary>
     public static string IconText(int percent) => Math.Clamp(percent, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Small icon size for a DPI (<c>SM_CXSMICON</c> is 16 px at 96 DPI).</summary>

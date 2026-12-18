@@ -7,12 +7,12 @@ internal sealed class MeasureDpiForm : Form
 {
     private const int W = 440;
     private readonly RawMouseMonitor _monitor = new();
-    private readonly ComboBox _mouse = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
-    private readonly ComboBox _distance = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 110 };
+    private readonly ComboBox _mouse = FormKit.Combo(300);
+    private readonly ComboBox _distance = FormKit.Combo(110);
     private bool _hasCounts;
     private readonly Label _live = new() { AutoSize = true, Font = new Font("Segoe UI", 11f), Margin = new Padding(0, 8, 0, 4) };
     private readonly Label _result = new() { AutoSize = true, Font = new Font("Segoe UI Semibold", 22f), Margin = new Padding(0, 4, 0, 0) };
-    private readonly Label _detail = new() { AutoSize = true, ForeColor = SystemColors.GrayText, MaximumSize = new Size(W, 0) };
+    private readonly Label _detail = new() { AutoSize = true, ForeColor = Theme.Current().Muted, MaximumSize = new Size(W, 0) };
     private readonly Button _start;
     private readonly System.Windows.Forms.Timer _tick = new() { Interval = 100 };
     private readonly List<double> _measurements = [];
@@ -43,7 +43,7 @@ internal sealed class MeasureDpiForm : Form
         _distance.SelectedIndex = 1;
         column.Controls.Add(FormKit.Row(FormKit.Inline(L.T("Distance:")), _distance));
 
-        _start = FormKit.Button(L.T("Start"), (_, _) => Toggle());
+        _start = FormKit.Button(L.T("Start"), (_, _) => Toggle(), primary: true);
         column.Controls.Add(FormKit.Row(_start, FormKit.Button(L.T("Clear measurements"), (_, _) => { _measurements.Clear(); ShowResult(null); })));
         column.Controls.Add(_live);
         column.Controls.Add(_result);
@@ -119,7 +119,7 @@ internal sealed class MeasurePollingForm : Form
     private readonly RawMouseMonitor _monitor = new();
     private readonly Label _status = new() { AutoSize = true, Font = new Font("Segoe UI", 11f), Margin = new Padding(0, 8, 0, 4) };
     private readonly Label _result = new() { AutoSize = true, Font = new Font("Segoe UI Semibold", 22f) };
-    private readonly Label _detail = new() { AutoSize = true, ForeColor = SystemColors.GrayText, MaximumSize = new Size(W, 0) };
+    private readonly Label _detail = new() { AutoSize = true, ForeColor = Theme.Current().Muted, MaximumSize = new Size(W, 0) };
     private readonly Button _start;
     private readonly System.Windows.Forms.Timer _tick = new() { Interval = 1000 };
     private int _remaining;
@@ -130,7 +130,7 @@ internal sealed class MeasurePollingForm : Form
         var column = FormKit.Column(W);
         column.Controls.Add(FormKit.Title(L.T("Measure polling rate")));
         column.Controls.Add(FormKit.Text(L.T("How many times per second the mouse reports its position to the PC. Press Start and move the mouse in fast circles for 3 seconds."), W));
-        _start = FormKit.Button(L.T("Start"), (_, _) => Begin());
+        _start = FormKit.Button(L.T("Start"), (_, _) => Begin(), primary: true);
         column.Controls.Add(_start);
         column.Controls.Add(_status);
         column.Controls.Add(_result);

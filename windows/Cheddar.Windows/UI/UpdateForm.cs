@@ -26,7 +26,9 @@ internal sealed class UpdateForm : Form
             Width = W,
             Height = 220,
             Text = string.IsNullOrWhiteSpace(release.Notes) ? L.T("(This release has no notes.)") : release.Notes.Replace("\r\n", "\n").Replace("\n", "\r\n"),
-            BackColor = SystemColors.Window,
+            BackColor = Theme.Current().Input,
+            ForeColor = Theme.Current().Text,
+            BorderStyle = BorderStyle.FixedSingle,
             Margin = new Padding(0, 4, 0, 8),
         };
         column.Controls.Add(notes);
@@ -39,7 +41,7 @@ internal sealed class UpdateForm : Form
             Choice = UpdateChoice.Download;
             TrayApp.Open(release.DownloadUrl ?? release.HtmlUrl);
             Close();
-        });
+        }, primary: true);
         column.Controls.Add(FormKit.Row(
             download,
             FormKit.Button(L.T("Later"), (_, _) => { Choice = UpdateChoice.Later; Close(); }),

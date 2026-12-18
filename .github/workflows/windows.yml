@@ -133,7 +133,7 @@ jobs:
           Stop-Process -Id $app.Id -Force
 
           # 5. The other sections (to check their layout).
-          foreach ($section in @("Tools", "Configuration", "Preferences", "About")) {
+          foreach ($section in @("Widget", "Tools", "Configuration", "Preferences", "About")) {
             $env:CHEDDAR_DEMO_SECTION = $section
             $p = Start-Process $exe -PassThru
             if (Wait-Title $p 10) {
@@ -146,18 +146,20 @@ jobs:
           }
           Remove-Item Env:CHEDDAR_DEMO_SECTION
 
-          # 6. Dark theme screenshot.
-          Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" AppsUseLightTheme 0 -Type DWord -ErrorAction SilentlyContinue
+          # 6. Another palette (the app doesn't follow the light or dark mode of Windows).
+          $settings = Join-Path $env:APPDATA "Cheddar/settings.json"
+          New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
+          '{ "Palette": "Butter", "ShowSplash": false }' | Set-Content $settings -Encoding UTF8
           $env:CHEDDAR_DEMO = "1"
-          $dark = Start-Process $exe -PassThru
-          if (Wait-Title $dark 10) {
-            Start-Sleep -Seconds 2; $dark.Refresh()
-            [Win]::SetForegroundWindow($dark.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 500
-            [Win]::ShotWindow($dark.MainWindowHandle, "screenshots/windows-main-dark.png")
+          $butter = Start-Process $exe -PassThru
+          if (Wait-Title $butter 10) {
+            Start-Sleep -Seconds 2; $butter.Refresh()
+            [Win]::SetForegroundWindow($butter.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 500
+            [Win]::ShotWindow($butter.MainWindowHandle, "screenshots/windows-main-butter.png")
           }
-          Stop-Process -Id $dark.Id -Force -ErrorAction SilentlyContinue
+          Stop-Process -Id $butter.Id -Force -ErrorAction SilentlyContinue
           Remove-Item Env:CHEDDAR_DEMO
-          Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" AppsUseLightTheme 1 -Type DWord -ErrorAction SilentlyContinue
+          Remove-Item $settings -ErrorAction SilentlyContinue
 
       - name: Probar la batería en la barra de tareas (ícono, botón, widget, reinicio de Explorer)
         shell: powershell
@@ -209,8 +211,8 @@ jobs:
           foreach ($mode in @(@{ name = "dark"; light = 0 }, @{ name = "light"; light = 1 })) {
             Set-ItemProperty $personalize SystemUsesLightTheme $mode.light -Type DWord
             Set-ItemProperty $personalize AppsUseLightTheme $mode.light -Type DWord
-            # The widget is off by default: turn it on (and keep the window on the taskbar) for this test.
-            '{ "TaskbarWidget": true, "ShowSplash": false, "CloseToTaskbar": true, "PinGuideNotified": true }' | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8
+            # Keep the window on the taskbar for this test (the widget is on by default).
+            '{ "TaskbarBadge": true, "ShowSplash": false, "CloseToTaskbar": true, "PinGuideNotified": true }' | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8
             $env:CHEDDAR_DEMO = "1"; $env:CHEDDAR_DEMO_PERCENT = "41"
             $p = Start-Process $exe -PassThru
             Start-Sleep -Seconds 10
@@ -219,7 +221,7 @@ jobs:
             if (-not [Bar]::Widget()) { throw "No apareció la ventana del widget ($($mode.name))" }
             Write-Host "Widget visible ($($mode.name)). OK"
             Shoot "$($mode.name)-window-open"
-            # Close the window: it should minimize and keep its taskbar button (progress + badge).
+            # Close the window: it should minimize and keep its taskbar button.
             $p.CloseMainWindow() | Out-Null
             Start-Sleep -Seconds 3
             $p.Refresh()
@@ -255,7 +257,7 @@ jobs:
             if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
             Start-Sleep -Seconds 8
             foreach ($pos in 0, 1) {
-              "{ ""TaskbarWidget"": true, ""TaskbarWidgetPosition"": $pos, ""ShowSplash"": false, ""CloseToTaskbar"": true, ""PinGuideNotified"": true }" | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8
+              "{ ""TaskbarBadge"": true, ""TaskbarWidgetPosition"": $pos, ""ShowSplash"": false, ""CloseToTaskbar"": true, ""PinGuideNotified"": true }" | Set-Content (Join-Path $settingsDir "settings.json") -Encoding UTF8
               $p = Start-Process $exe -PassThru
               Start-Sleep -Seconds 8
               $p.CloseMainWindow() | Out-Null
@@ -282,7 +284,7 @@ jobs:
           if (-not (Test-Path $debugLog)) { throw "Sin registro de diagnóstico de la barra de tareas" }
           Get-Content $debugLog; Copy-Item $debugLog screenshots/taskbar/
           if (Select-String $debugLog -Pattern "unavailable|failed|fields not found" -Quiet) { throw "Fallo en ITaskbarList3 o en la detección del ícono (ver registro)" }
-          if (-not (Select-String $debugLog -Pattern "badge=True hr=0x00000000/0x00000000/0x00000000" -Quiet)) { throw "El botón de la barra de tareas nunca recibió la barra y la insignia" }
+          if (-not (Select-String $debugLog -Pattern "taskbar button .* hr=0x00000000/0x00000000" -Quiet)) { throw "El botón de la barra de tareas nunca recibió la línea de batería" }
           if (-not (Select-String $debugLog -Pattern "identity=True" -Quiet)) { throw "No se pudo ubicar el ícono de la bandeja" }
           Remove-Item (Join-Path $settingsDir "settings.json") -ErrorAction SilentlyContinue
           Set-ItemProperty $personalize SystemUsesLightTheme 0 -Type DWord
@@ -296,7 +298,7 @@ jobs:
           path: screenshots/
           if-no-files-found: ignore
 
-      - name: Instalar Inno Setup (6.5 o posterior, incluye chino simplificado)
+      - name: Instalar Inno Setup (6.7 o posterior)
         run: |
           choco upgrade innosetup -y --no-progress
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"

@@ -1,11 +1,15 @@
 using System.Runtime.InteropServices;
-using Microsoft.Win32;
 
 namespace Cheddar.Windows.UI;
 
-/// <summary>Colors and fonts of the main window. Follows the Windows app theme (light or dark).</summary>
+/// <summary>
+/// Colors and fonts of Cheddar's windows. Cheddar has its own palettes, picked in Preferences, and doesn't follow the
+/// Windows light/dark mode. They avoid pure black and pure white so they are easy on the eyes.
+/// </summary>
 internal sealed class Theme
 {
+    /// <summary>English name: the settings value and the localization key.</summary>
+    public required string Name { get; init; }
     public required bool Dark { get; init; }
     public required Color Background { get; init; }
     public required Color Sidebar { get; init; }
@@ -18,64 +22,54 @@ internal sealed class Theme
     public required Color Selected { get; init; }
     public required Color Link { get; init; }
     public required Color Track { get; init; }
+    public required Color Accent { get; init; }
+    public Color AccentText => Color.FromArgb(0x24, 0x1F, 0x14);
+    public required Color Good { get; init; }
+    public required Color Warning { get; init; }
+    public required Color Critical { get; init; }
 
-    /// <summary>Cheddar's brand color (the macOS icon's cheese yellow).</summary>
-    public static readonly Color Accent = Color.FromArgb(0xFF, 0xB0, 0x20);
-    public static readonly Color AccentText = Color.FromArgb(0x1B, 0x1B, 0x1B);
-    public static readonly Color Good = Color.FromArgb(0x2E, 0xA0, 0x43);
-    public static readonly Color Warning = Color.FromArgb(0xE3, 0x9B, 0x00);
-    public static readonly Color Critical = Color.FromArgb(0xD1, 0x34, 0x38);
+    private static Color Hex(int rgb) => Color.FromArgb(255, Color.FromArgb(rgb));
 
-    public static readonly Theme Light = new()
+    private static Theme Make(string name, bool dark, int background, int sidebar, int card, int border, int input, int text, int muted,
+        int hover, int selected, int link, int track, int accent) => new()
     {
-        Dark = false,
-        Background = Color.FromArgb(0xF3, 0xF3, 0xF3),
-        Sidebar = Color.FromArgb(0xEB, 0xEB, 0xEB),
-        Card = Color.White,
-        CardBorder = Color.FromArgb(0xE3, 0xE3, 0xE3),
-        Input = Color.White,
-        Text = Color.FromArgb(0x1B, 0x1B, 0x1B),
-        Muted = Color.FromArgb(0x5E, 0x5E, 0x5E),
-        Hover = Color.FromArgb(0xE0, 0xE0, 0xE0),
-        Selected = Color.FromArgb(0xDD, 0xDD, 0xDD),
-        Link = Color.FromArgb(0x00, 0x5F, 0xB8),
-        Track = Color.FromArgb(0xE6, 0xE6, 0xE6),
+        Name = name,
+        Dark = dark,
+        Background = Hex(background),
+        Sidebar = Hex(sidebar),
+        Card = Hex(card),
+        CardBorder = Hex(border),
+        Input = Hex(input),
+        Text = Hex(text),
+        Muted = Hex(muted),
+        Hover = Hex(hover),
+        Selected = Hex(selected),
+        Link = Hex(link),
+        Track = Hex(track),
+        Accent = Hex(accent),
+        Good = Hex(dark ? 0x6FD08C : 0x2E9A4B),
+        Warning = Hex(dark ? 0xF5B04C : 0xC77700),
+        Critical = Hex(dark ? 0xFF7B72 : 0xC8372D),
     };
 
-    public static readonly Theme DarkTheme = new()
-    {
-        Dark = true,
-        Background = Color.FromArgb(0x20, 0x20, 0x20),
-        Sidebar = Color.FromArgb(0x1A, 0x1A, 0x1A),
-        Card = Color.FromArgb(0x2B, 0x2B, 0x2B),
-        CardBorder = Color.FromArgb(0x3A, 0x3A, 0x3A),
-        Input = Color.FromArgb(0x37, 0x37, 0x37),
-        Text = Color.FromArgb(0xF2, 0xF2, 0xF2),
-        Muted = Color.FromArgb(0xA8, 0xA8, 0xA8),
-        Hover = Color.FromArgb(0x2D, 0x2D, 0x2D),
-        Selected = Color.FromArgb(0x33, 0x33, 0x33),
-        Link = Color.FromArgb(0x60, 0xCD, 0xFF),
-        Track = Color.FromArgb(0x45, 0x45, 0x45),
-    };
+    /// <summary>The first one is the default: the slate blue of the icon with cheese accents.</summary>
+    public static readonly Theme[] Palettes =
+    [
+        Make("Slate", true, 0x2A303D, 0x232833, 0x343B4A, 0x434B5D, 0x3E4657, 0xEDEFF5, 0xB4BBCB, 0x3B4354, 0x4A546A, 0x9CC7FF, 0x4C556A, 0xFFC04A),
+        Make("Grape", true, 0x322B3D, 0x2A2434, 0x3E364B, 0x4F455E, 0x493F58, 0xF1ECF7, 0xC1B6CF, 0x453C54, 0x574C6A, 0xD2BCFF, 0x5A4F6C, 0xD9B8F5),
+        Make("Forest", true, 0x27352F, 0x202C27, 0x32423B, 0x42554C, 0x3B4D45, 0xEAF3EE, 0xB0C3BA, 0x394B43, 0x475D53, 0x9EDFC0, 0x495E54, 0xFFC970),
+        Make("Butter", false, 0xF6EDD6, 0xEEDFBC, 0xFFFAEC, 0xE3D4AE, 0xFFFDF5, 0x3B3222, 0x706244, 0xE8D7AE, 0xDFCA97, 0x85560A, 0xE6D9B8, 0xF5B335),
+        Make("Sky", false, 0xE6EDF4, 0xD8E2EC, 0xF6F9FC, 0xCAD6E2, 0xFCFDFE, 0x27323F, 0x566474, 0xCDD9E5, 0xBFCFDE, 0x1F6199, 0xD0DBE6, 0x8DBFE8),
+    ];
 
-    /// <summary><c>HKCU\…\Themes\Personalize\AppsUseLightTheme</c>: 0 = dark; missing = light.</summary>
-    public static bool SystemUsesLightTheme()
-    {
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("AppsUseLightTheme") is not int value || value != 0;
-        }
-        catch
-        {
-            return true;
-        }
-    }
+    private static Theme _current = Palettes[0];
+    public static Theme Current() => _current;
 
-    public static Theme Current() => SystemUsesLightTheme() ? Light : DarkTheme;
+    /// <summary>Applies the palette chosen in the settings (unknown or empty = the default one).</summary>
+    public static void Use(string? name) => _current = Palettes.FirstOrDefault(p => p.Name == name) ?? Palettes[0];
 
     /// <summary>Progress color for a battery level, like the macOS menu.</summary>
-    public static Color BatteryColor(int percent, int threshold, bool charging) =>
+    public Color BatteryColor(int percent, int threshold, bool charging) =>
         charging ? Good : percent <= threshold ? Critical : percent <= Math.Max(30, threshold * 2) ? Warning : Good;
 
     // ---- Fonts ----
@@ -109,7 +103,9 @@ internal sealed class Theme
 
     // Segoe MDL2 / Fluent glyphs (same code points in both fonts).
     public const string GlyphKeyboard = "\uE765";
+    public const string GlyphDevice = "\uE772";
     public const string GlyphMouse = "";
+    public const string GlyphWidget = "\uE7F4";
     public const string GlyphTools = "";
     public const string GlyphSliders = "";
     public const string GlyphSettings = "";
@@ -123,48 +119,41 @@ internal sealed class Theme
     public const string GlyphGift = "";
 }
 
-/// <summary>Desktop Window Manager tweaks: dark title bar and the Windows 11 Mica backdrop.</summary>
+/// <summary>Desktop Window Manager tweaks: the title bar uses the palette of the window.</summary>
 internal static class Dwm
 {
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE_OLD = 19;
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
-    private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
-    private const int DWMSBT_MAINWINDOW = 2; // Mica
+    // Windows 11 (build 22000+).
+    private const int DWMWA_BORDER_COLOR = 34;
+    private const int DWMWA_CAPTION_COLOR = 35;
+    private const int DWMWA_TEXT_COLOR = 36;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
-    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-    private static extern int SetWindowTheme(IntPtr hwnd, string? appName, string? idList);
-
-    public static void Apply(IntPtr hwnd, bool dark)
+    public static void Apply(IntPtr hwnd, Theme theme)
     {
         try
         {
-            var value = dark ? 1 : 0;
+            var value = theme.Dark ? 1 : 0;
             if (DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref value, sizeof(int)) != 0)
                 DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, ref value, sizeof(int));
-            if (Environment.OSVersion.Version.Build >= 22621)
+            if (Environment.OSVersion.Version.Build >= 22000)
             {
-                var backdrop = DWMSBT_MAINWINDOW;
-                DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int));
+                foreach (var (attribute, color) in new[]
+                         {
+                             (DWMWA_CAPTION_COLOR, theme.Sidebar), (DWMWA_TEXT_COLOR, theme.Text), (DWMWA_BORDER_COLOR, theme.CardBorder),
+                         })
+                {
+                    var colorRef = ColorTranslator.ToWin32(color);
+                    DwmSetWindowAttribute(hwnd, attribute, ref colorRef, sizeof(int));
+                }
             }
         }
         catch
         {
             // Older Windows without these attributes: keep the default title bar.
         }
-    }
-
-    /// <summary>Dark scroll bars and combo box lists (the same theme File Explorer uses).</summary>
-    public static void DarkControl(Control control, bool dark, string darkTheme = "DarkMode_Explorer")
-    {
-        void Set()
-        {
-            try { SetWindowTheme(control.Handle, dark ? darkTheme : "Explorer", null); }
-            catch { /* uxtheme without dark mode */ }
-        }
-        if (control.IsHandleCreated) Set();
-        else control.HandleCreated += (_, _) => Set();
     }
 }

@@ -17,7 +17,7 @@ El instalador es solo para tu usuario, no pide permisos de administrador y se qu
 
 1. Abre `Cheddar-Setup.exe` (o `Cheddar.exe` del zip).
 2. Si aparece **"Windows protegió su PC"**, haz clic en **Más información** → **Ejecutar de todas formas**. Aparece porque la app no tiene una firma de pago de Microsoft.
-3. En el instalador, elige tu idioma y pulsa **Siguiente** hasta **Finalizar**: Cheddar se abre solo. Las próximas veces, ábrelo desde el **menú Inicio**.
+3. En el instalador, elige tu idioma y pulsa **Instalar**, y después **Abrir Cheddar**. Las próximas veces, ábrelo desde el **menú Inicio**.
 4. Busca el ícono del mouse junto al reloj (si no está, abre la flecha **^** de la bandeja).
 
 ## 3. Qué probar
@@ -38,10 +38,10 @@ Marca lo que funcione y lo que no:
 
 Windows oculta los íconos nuevos detrás de la flecha **^**. Cheddar ahora ofrece varias formas de tener la batería a la vista:
 
-- [ ] **Ícono de la bandeja:** por defecto muestra el porcentaje en números grandes con una barra de color debajo. ¿Se lee bien en tu barra de tareas (tema oscuro y claro, escala 100 % / 125 % / 150 %)?
+- [ ] **Ícono de la bandeja:** es un mouse que se llena de queso según la batería (rojo cuando está baja); en **Preferencias → Ventana e ícono** puedes mostrar el número en su lugar. ¿Se distingue bien en tu barra de tareas (tema oscuro y claro, escala 100 % / 125 % / 150 %)?
 - [ ] **Guía para fijarlo:** si el ícono está oculto detrás de **^**, ¿Cheddar muestra un aviso («Ten la batería siempre a la vista») y un banner en **Dispositivos**? ¿**Abrir configuración de la barra de tareas** te lleva a la página correcta? Después de fijarlo, ¿desaparece el banner en menos de un minuto?
-- [ ] **Botón de la barra de tareas:** con la ventana de Cheddar abierta o minimizada, ¿su botón muestra una barra de progreso de color (verde / amarilla / roja) y una insignia con el porcentaje? Consejo: **Preferencias → Al cerrar la ventana → Minimizar a la barra de tareas** deja el botón ahí.
-- [ ] **Widget (experimental):** activa **Preferencias → Barra de tareas → Widget de batería en la barra de tareas**. ¿Aparece una pequeña batería con el porcentaje junto a la bandeja (o al inicio, según **Posición del widget**)? ¿Se oculta con un juego o video a pantalla completa y con la barra de tareas en ocultación automática? ¿Tapa otros íconos? Si puedes, prueba la barra arriba o a los lados (Windows 10).
+- [ ] **Botón de la barra de tareas:** con la ventana de Cheddar abierta o minimizada, ¿el queso de su ícono corresponde a la batería, y aparece una línea roja cuando está baja? Consejo: **Preferencias → Al cerrar la ventana → Minimizar a la barra de tareas** deja el botón ahí.
+- [ ] **Widget:** ¿aparece un mouse pequeño con el porcentaje junto al reloj en todos los monitores? Prueba la sección **Widget**: cambia su lugar, estilo y colores, y después arrástralo por la barra de tareas y fuera de ella, para dejarlo flotando. ¿Sigue donde lo dejaste al reiniciar Cheddar? ¿Parpadea alguna vez? ¿Se oculta con un juego o video a pantalla completa y con la barra de tareas en ocultación automática? ¿Tapa otros íconos? Si puedes, prueba la barra arriba o a los lados (Windows 10).
 - [ ] Reinicia el Explorador de Windows (Administrador de tareas → Explorador de Windows → Reiniciar): ¿vuelven el ícono y el widget?
 
 Adjunta una captura de la zona de la barra de tareas. Si la guía para fijar el ícono no se comporta como esperas, abre Cheddar desde PowerShell con `$env:CHEDDAR_DEBUG_TASKBAR = "1"; .\Cheddar.exe` y adjunta el archivo `%TEMP%\cheddar-taskbar.txt`.

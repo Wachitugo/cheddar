@@ -145,7 +145,6 @@
   <data name="View license" xml:space="preserve"><value>Ver licencia</value></data>
   <data name="Waiting for the first reading…" xml:space="preserve"><value>Esperando la primera lectura…</value></data>
   <data name="When closing the window" xml:space="preserve"><value>Al cerrar la ventana</value></data>
-  <data name="Window and tray icon" xml:space="preserve"><value>Ventana e ícono de la bandeja</value></data>
   <data name="You have v{0}." xml:space="preserve"><value>Tienes la v{0}.</value></data>
   <data name="Your gaming mouse's battery, always in sight. Free and open source." xml:space="preserve"><value>La batería de tu mouse gaming, siempre a la vista. Gratis y open source.</value></data>
   <data name="Your mouse doesn't appear? Tell us which one it is" xml:space="preserve"><value>¿Tu mouse no aparece? Cuéntanos cuál es</value></data>
@@ -153,22 +152,18 @@
   <data name="for Windows · beta" xml:space="preserve"><value>para Windows · beta</value></data>
   <data name="installed" xml:space="preserve"><value>instalada</value></data>
   <data name="portable" xml:space="preserve"><value>portable</value></data>
-  <data name="A colored progress bar and a badge with the percentage, while the window is open or minimized." xml:space="preserve"><value>Una barra de progreso de color y una insignia con el porcentaje, mientras la ventana está abierta o minimizada.</value></data>
-  <data name="Battery widget on the taskbar (experimental)" xml:space="preserve"><value>Widget de batería en la barra de tareas (experimental)</value></data>
+  <data name="The cheese in the icon is your battery. It turns red when it is low." xml:space="preserve"><value>El queso del ícono es tu batería. Se pone rojo cuando queda poca.</value></data>
   <data name="Battery: {0} %" xml:space="preserve"><value>Batería: {0} %</value></data>
   <data name="Cheddar's icon is hidden behind the ^ arrow" xml:space="preserve"><value>El ícono de Cheddar está oculto detrás de la flecha ^</value></data>
   <data name="Don't show again" xml:space="preserve"><value>No volver a mostrar</value></data>
   <data name="How to pin it" xml:space="preserve"><value>Cómo fijarlo</value></data>
   <data name="Keep the battery in sight" xml:space="preserve"><value>Ten la batería siempre a la vista</value></data>
   <data name="Minimize to the taskbar" xml:space="preserve"><value>Minimizar a la barra de tareas</value></data>
-  <data name="Next to the notification area" xml:space="preserve"><value>Junto al área de notificaciones</value></data>
   <data name="Open taskbar settings" xml:space="preserve"><value>Abrir configuración de la barra de tareas</value></data>
   <data name="Pin it to the taskbar to see the battery at a glance: turn Cheddar on in the taskbar settings, or drag the icon from the ^ menu onto the taskbar." xml:space="preserve"><value>Fíjalo en la barra de tareas para ver la batería de un vistazo: activa Cheddar en la configuración de la barra de tareas o arrastra el ícono desde el menú ^ hasta la barra.</value></data>
   <data name="Pin the icon so it's always visible" xml:space="preserve"><value>Fijar el ícono para que siempre se vea</value></data>
   <data name="Show the battery on Cheddar's taskbar button" xml:space="preserve"><value>Mostrar la batería en el botón de Cheddar de la barra de tareas</value></data>
   <data name="Start of the taskbar" xml:space="preserve"><value>Inicio de la barra de tareas</value></data>
-  <data name="Taskbar" xml:space="preserve"><value>Barra de tareas</value></data>
-  <data name="Widget position" xml:space="preserve"><value>Posición del widget</value></data>
   <data name="Windows hid Cheddar's icon behind the ^ arrow. Click here to open the taskbar settings and turn Cheddar on, or drag the icon onto the taskbar." xml:space="preserve"><value>Windows ocultó el ícono de Cheddar detrás de la flecha ^. Haz clic aquí para abrir la configuración de la barra de tareas y activar Cheddar, o arrastra el ícono a la barra.</value></data>
   <data name="Windows hides new tray icons behind the ^ arrow." xml:space="preserve"><value>Windows oculta los íconos nuevos detrás de la flecha ^.</value></data>
   <data name="Windows hides new tray icons behind the ^ arrow. To always see the battery:&#10;&#10;• Drag Cheddar's icon from the ^ menu onto the taskbar, or&#10;• Windows 11: Settings › Personalization › Taskbar › Other system tray icons › turn on Cheddar.&#10;• Windows 10: Settings › Personalization › Taskbar › Select which icons appear on the taskbar › turn on Cheddar.&#10;&#10;Open the taskbar settings now?" xml:space="preserve"><value>Windows oculta los íconos nuevos de la bandeja detrás de la flecha ^. Para ver siempre la batería:
@@ -178,9 +173,6 @@
 • Windows 10: Configuración › Personalización › Barra de tareas › Seleccionar los iconos que aparecerán en la barra de tareas › activa Cheddar.
 
 ¿Abrir ahora la configuración de la barra de tareas?</value></data>
-  <data name="Windows has no official API for this: Cheddar draws a small window over the taskbar. It hides in full-screen apps." xml:space="preserve"><value>Windows no tiene una API oficial para esto: Cheddar dibuja una ventanita sobre la barra de tareas. Se oculta en apps a pantalla completa.</value></data>
-  <data name="If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>Si no hay espacio libre, el widget se oculta en vez de tapar otros botones.</value></data>
-  <data name="“Start of the taskbar” needs centered taskbar icons (Windows 11). If there's no free space, the widget hides instead of covering other buttons." xml:space="preserve"><value>«Inicio de la barra de tareas» necesita los íconos de la barra centrados (Windows 11). Si no hay espacio libre, el widget se oculta en vez de tapar otros botones.</value></data>
   <data name="Battery not supported yet" xml:space="preserve"><value>Batería aún no soportada</value></data>
   <data name="Battery not supported yet: help us add it" xml:space="preserve"><value>Batería aún no soportada: ayúdanos a agregarla</value></data>
   <data name="Battery of your mice and keyboards. Cheddar reads it every {0}." xml:space="preserve"><value>Batería de tus mouses y teclados. Cheddar la lee cada {0}.</value></data>
@@ -194,4 +186,68 @@
   <data name="No supported device found" xml:space="preserve"><value>No se encontró ningún dispositivo compatible</value></data>
   <data name="Other devices" xml:space="preserve"><value>Otros dispositivos</value></data>
   <data name="Used for the low battery notice and the red and orange colors. Keyboards: Cheddar only reads their battery." xml:space="preserve"><value>Se usa para el aviso de batería baja y los colores rojo y naranja. Teclados: Cheddar solo lee su batería.</value></data>
+  <data name="On every screen" xml:space="preserve"><value>En todas las pantallas</value></data>
+  <data name="Color the number by level" xml:space="preserve"><value>Colorear el número según el nivel</value></data>
+  <data name="Green, orange or red. Low battery is always red." xml:space="preserve"><value>Verde, naranja o rojo. Con batería baja siempre es rojo.</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automático</value></data>
+  <data name="Size" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="Also on your other monitors." xml:space="preserve"><value>También en tus otros monitores.</value></data>
+  <data name="Background" xml:space="preserve"><value>Fondo</value></data>
+  <data name="Choose any color…" xml:space="preserve"><value>Elegir cualquier color…</value></data>
+  <data name="Click a place, or drag the widget itself wherever you like." xml:space="preserve"><value>Haz clic en un lugar, o arrastra el widget donde quieras.</value></data>
+  <data name="Color of Cheddar" xml:space="preserve"><value>Color de Cheddar</value></data>
+  <data name="Colors" xml:space="preserve"><value>Colores</value></data>
+  <data name="Colors of the widget" xml:space="preserve"><value>Colores del widget</value></data>
+  <data name="Customize the widget…" xml:space="preserve"><value>Personalizar el widget…</value></data>
+  <data name="Give each mouse or keyboard its own level." xml:space="preserve"><value>Ponle a cada mouse o teclado su propio nivel.</value></data>
+  <data name="Lock the position" xml:space="preserve"><value>Bloquear la posición</value></data>
+  <data name="Only in the preview: see how it looks with less battery." xml:space="preserve"><value>Solo en la vista previa: mira cómo se ve con menos batería.</value></data>
+  <data name="Position" xml:space="preserve"><value>Posición</value></data>
+  <data name="Preview" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="Reset the widget" xml:space="preserve"><value>Restablecer el widget</value></data>
+  <data name="Show the number" xml:space="preserve"><value>Mostrar el número</value></data>
+  <data name="Show the widget" xml:space="preserve"><value>Mostrar el widget</value></data>
+  <data name="So you don't move it by accident." xml:space="preserve"><value>Para que no lo muevas sin querer.</value></data>
+  <data name="Soft tones that stay the same in the light and dark modes of Windows." xml:space="preserve"><value>Tonos suaves que no cambian con el modo claro u oscuro de Windows.</value></data>
+  <data name="Style" xml:space="preserve"><value>Estilo</value></data>
+  <data name="Text" xml:space="preserve"><value>Texto</value></data>
+  <data name="The widget keeps its own color on any taskbar. Without a background, the automatic text adapts to the taskbar." xml:space="preserve"><value>El widget mantiene su propio color en cualquier barra de tareas. Sin fondo, el texto automático se adapta a la barra.</value></data>
+  <data name="They are chosen separately, with a preview." xml:space="preserve"><value>Se eligen aparte, con vista previa.</value></data>
+  <data name="Try another level" xml:space="preserve"><value>Probar otro nivel</value></data>
+  <data name="Turn it off to see only the icon." xml:space="preserve"><value>Apágalo para ver solo el ícono.</value></data>
+  <data name="Widget" xml:space="preserve"><value>Widget</value></data>
+  <data name="Your battery always in sight, on the taskbar or floating on the screen." xml:space="preserve"><value>Tu batería siempre a la vista, en la barra de tareas o flotando en la pantalla.</value></data>
+  <data name="Cheese" xml:space="preserve"><value>Queso</value></data>
+  <data name="Battery" xml:space="preserve"><value>Batería</value></data>
+  <data name="Ring" xml:space="preserve"><value>Anillo</value></data>
+  <data name="Number only" xml:space="preserve"><value>Solo número</value></data>
+  <data name="Solid" xml:space="preserve"><value>Sólido</value></data>
+  <data name="Translucent" xml:space="preserve"><value>Translúcido</value></data>
+  <data name="No background" xml:space="preserve"><value>Sin fondo</value></data>
+  <data name="White" xml:space="preserve"><value>Blanco</value></data>
+  <data name="Light blue" xml:space="preserve"><value>Celeste</value></data>
+  <data name="Pink" xml:space="preserve"><value>Rosado</value></data>
+  <data name="Lilac" xml:space="preserve"><value>Lila</value></data>
+  <data name="Mint" xml:space="preserve"><value>Menta</value></data>
+  <data name="Slate" xml:space="preserve"><value>Pizarra</value></data>
+  <data name="Grape" xml:space="preserve"><value>Uva</value></data>
+  <data name="Forest" xml:space="preserve"><value>Bosque</value></data>
+  <data name="Cherry" xml:space="preserve"><value>Cereza</value></data>
+  <data name="Butter" xml:space="preserve"><value>Mantequilla</value></data>
+  <data name="Sky" xml:space="preserve"><value>Cielo</value></data>
+  <data name="Window and icon" xml:space="preserve"><value>Ventana e ícono</value></data>
+  <data name="Next to your apps" xml:space="preserve"><value>Junto a tus apps</value></data>
+  <data name="Where you dropped it, on the taskbar" xml:space="preserve"><value>Donde lo soltaste, en la barra de tareas</value></data>
+  <data name="Floating, top left" xml:space="preserve"><value>Flotando, arriba a la izquierda</value></data>
+  <data name="Floating, top center" xml:space="preserve"><value>Flotando, arriba al centro</value></data>
+  <data name="Floating, top right" xml:space="preserve"><value>Flotando, arriba a la derecha</value></data>
+  <data name="Floating, bottom left" xml:space="preserve"><value>Flotando, abajo a la izquierda</value></data>
+  <data name="Floating, bottom center" xml:space="preserve"><value>Flotando, abajo al centro</value></data>
+  <data name="Floating, bottom right" xml:space="preserve"><value>Flotando, abajo a la derecha</value></data>
+  <data name="Where you dropped it, on the screen" xml:space="preserve"><value>Donde lo soltaste, en la pantalla</value></data>
+  <data name="Next to the clock" xml:space="preserve"><value>Junto al reloj</value></data>
+  <data name="Animations" xml:space="preserve"><value>Animaciones</value></data>
+  <data name="Automatic follows the “Show animations in Windows” setting." xml:space="preserve"><value>Automático sigue el ajuste «Mostrar animaciones en Windows».</value></data>
+  <data name="Always on" xml:space="preserve"><value>Siempre activadas</value></data>
+  <data name="Off" xml:space="preserve"><value>Desactivadas</value></data>
 </root>

@@ -204,9 +204,9 @@ Cheddar also has a **Windows** version: an app with its own window and a system 
 
 <p align="center"><img src="docs/images/windows-main.png" width="720" alt="Cheddar for Windows: the Devices section with one card per mouse"></p>
 
-The window has a sidebar with **Devices** (one card per mouse with its battery, a level bar that turns red when it's low, charging state and last reading), **Tools** (Measure DPI and polling rate), **Device configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It follows the Windows light/dark theme and remembers its size and position. Closing it keeps Cheddar in the tray (click the icon to reopen it) or exits, as you prefer; when Cheddar starts with Windows it stays in the tray.
+The window has a sidebar with **Devices** (one card per mouse with its battery, a level bar that turns red when it's low, charging state and last reading), **Tools** (Measure DPI and polling rate), **Device configuration** (hardware settings and how to help enable them), **Preferences** and **About**. It has its own color palettes, whatever the light or dark mode of Windows, and remembers its size and position. Closing it keeps Cheddar in the tray (click the icon to reopen it) or exits, as you prefer; when Cheddar starts with Windows it stays in the tray.
 
-**Always in sight:** the battery shows on Cheddar's taskbar button (colored bar + badge) and in the tray icon. If Windows hides the icon behind **^**, Cheddar shows how to pin it. There's also an experimental widget drawn on the taskbar (Preferences → Taskbar).
+**Always in sight:** a small widget shows the battery on the taskbar of every screen, with a mouse full of cheese: the cheese is the battery left. Drag it anywhere on the taskbar, or leave it floating on the desktop; in the **Widget** section you choose its place, style, size and colors. The tray icon and the icon of the window fill the same way. If Windows hides the tray icon behind **^**, Cheddar shows how to pin it.
 
 <p align="center"><img src="docs/images/windows-taskbar.png" width="720" alt="The experimental battery widget next to the notification area, the same size as the taskbar clock"></p>
 
