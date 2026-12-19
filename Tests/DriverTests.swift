@@ -24,6 +24,23 @@ enum DriverTests {
               "402D \"2.4G Wireless Mouse\" → Attack Shark R3")
         check(RongyuanDriver.brand(of: "Akko 2.4G Wireless Receiver") == "Akko", "marca desde el nombre del receptor")
 
+        print("AJAZZ AJ159 Pro por cable (3151:4026)")
+        let wired = RongyuanWiredDriver()
+        let aj159 = HIDDeviceInfo(vendorID: 0x3151, productID: 0x4026, usagePage: 0xFFFF, usage: 0x0002,
+                                  product: "AJAZZ AJ159 PRO")
+        check(wired.matches(aj159), "4026 \"AJAZZ AJ159 PRO\" en FFFF:0002")
+        check(!wired.matches(HIDDeviceInfo(vendorID: 0x3151, productID: 0x4026, usagePage: 0xFFFF, usage: 0x0002,
+                                           product: "2.4G Wired Mouse")), "mismo PID con otro nombre → no (podría no tener batería)")
+        check(!wired.matches(HIDDeviceInfo(vendorID: 0x3151, productID: 0x4026, usagePage: 0xFFFF, usage: 0x0001,
+                                           product: "AJAZZ AJ159 PRO")), "otra colección → no")
+        check(wired.read(aj159) == BatteryReading(percent: 0, charging: true, levelKnown: false), "por cable: cargando, sin nivel")
+        let wiredFound = DeviceManager.choose(aj159.simulatedCollections, includeExperimental: false)
+        check(wiredFound.count == 1 && wiredFound.first?.kind == .mouse && wiredFound.first?.driver.id == "rongyuan-wired",
+              "se detecta como mouse verificado")
+        let charging = MouseCardModel(name: "AJAZZ AJ159 Pro", brand: "AJAZZ", experimental: false,
+                                      state: MouseState(percent: nil, charging: true, updated: Date()))
+        check(charging.statusText(now: Date()) == L("%@ · charging", "AJAZZ"), "tarjeta: \"AJAZZ · cargando\" sin esperar lectura")
+
         print("AJAZZ Compx")
         var compx = [UInt8](repeating: 0, count: 33)
         compx[0] = 0x0C; compx[2] = 0x20; compx[6] = 0x10; compx[0x12] = 57; compx[0x13] = 1

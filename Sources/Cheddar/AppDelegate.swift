@@ -158,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let menu = NSMenu()
         if let primary = manager.primaryMouse(preferredID: settings.primaryMouseID) {
             let state = manager.states[primary.id]
-            let percent = state?.percent.map { "\($0)%" } ?? L("no reading")
+            let percent = state?.percent.map { "\($0)%" } ?? (state?.charging == true ? L("charging") : L("no reading"))
             let info = NSMenuItem(title: "\(primary.displayName(state)): \(percent)" + (state?.charging == true ? " ⚡︎" : ""),
                                   action: nil, keyEquivalent: "")
             info.isEnabled = false
@@ -263,12 +263,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let critical = percent.map { settings.level(for: $0, threshold: threshold) == .critical } ?? false
         let color: NSColor? = (critical && state.charging != true) ? .systemRed : nil
 
-        button.image = StatusIcon.image(style: settings.iconStyle, kind: primary?.kind ?? .mouse, percent: percent, color: color)
+        let charging = state.charging == true
+        var icon = StatusIcon.image(style: settings.iconStyle, kind: primary?.kind ?? .mouse, percent: percent, color: color)
+        if charging, let base = icon { icon = StatusIcon.withChargingBolt(base) }
+        button.image = icon
         button.imagePosition = .imageLeading
 
-        let showText = settings.showPercentage || settings.iconStyle == .textOnly || percent == nil
+        // Cargando sin nivel (AJ159 Pro en el cable): con ícono el rayo ya lo dice, sin "--" al lado.
+        let chargingWithoutLevel = percent == nil && charging && icon != nil
+        let showText = !chargingWithoutLevel
+            && (settings.showPercentage || settings.iconStyle == .textOnly || percent == nil)
         var text = showText ? (percent.map { "\($0)%" } ?? "--") : ""
-        if state.charging == true && showText { text += "⚡︎" }
+        // Con ícono el rayo ya va dibujado en él; solo el modo texto lo necesita en el título.
+        if charging && showText && icon == nil { text += "⚡︎" }
         if showText && button.image != nil { text = " " + text }
         var attributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium),
@@ -284,7 +291,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             percent: percent, charging: state.charging, threshold: threshold,
             enabled: settings.showLowBatteryInDock, inDock: NSApp.activationPolicy() == .regular)
         if let primary {
-            button.toolTip = "\(primary.displayName(manager.states[primary.id])): " + (percent.map { "\($0)%" } ?? L("no reading"))
+            button.toolTip = "\(primary.displayName(manager.states[primary.id])): " + (percent.map { "\($0)%" } ?? (charging ? L("charging") : L("no reading")))
         } else {
             button.toolTip = L("Cheddar: no supported devices")
         }

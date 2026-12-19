@@ -89,6 +89,36 @@ enum StatusIcon {
         }
     }
 
+    /// Agrega un rayo abajo a la derecha (el dispositivo se está cargando).
+    /// Mantiene el modo *template* del ícono original para que siga el tema de la barra.
+    static func withChargingBolt(_ base: NSImage) -> NSImage {
+        let boltSize = NSSize(width: 6, height: 9)
+        let size = NSSize(width: base.size.width + boltSize.width * 0.5, height: base.size.height)
+        let image = NSImage(size: size, flipped: false) { _ in
+            base.draw(in: NSRect(origin: .zero, size: base.size))
+            let origin = NSPoint(x: size.width - boltSize.width, y: 0)
+            let points: [(CGFloat, CGFloat)] = [(3.8, 9), (0, 4), (2.6, 4), (1.9, 0), (6, 5.2), (3.4, 5.2)]
+            let bolt = NSBezierPath()
+            for (index, point) in points.enumerated() {
+                let p = NSPoint(x: origin.x + point.0, y: origin.y + point.1)
+                index == 0 ? bolt.move(to: p) : bolt.line(to: p)
+            }
+            bolt.close()
+            bolt.lineJoinStyle = .round
+            // Recorta un borde alrededor del rayo para que se lea sobre el contorno del ícono.
+            NSGraphicsContext.current?.compositingOperation = .clear
+            bolt.lineWidth = 2.5
+            bolt.stroke()
+            NSGraphicsContext.current?.compositingOperation = .sourceOver
+            (base.isTemplate ? NSColor.black : NSColor.systemGreen).setFill()
+            bolt.fill()
+            return true
+        }
+        image.isTemplate = base.isTemplate
+        image.accessibilityDescription = (base.accessibilityDescription ?? "Cheddar") + ", " + L("charging")
+        return image
+    }
+
     /// Agrega un puntito arriba a la derecha (hay una actualización disponible).
     /// Mantiene el modo *template* del ícono original para que siga el tema de la barra.
     static func withUpdateBadge(_ base: NSImage) -> NSImage {

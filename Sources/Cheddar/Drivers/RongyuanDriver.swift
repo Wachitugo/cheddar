@@ -11,7 +11,8 @@ import Foundation
 ///   `<puedeLeer> <% teclado> <% mouse> <teclado offline> <mouse offline> <puedeEnviar> …`
 ///   (en Windows/hidapi todo va desplazado un byte por el `00` del report ID).
 /// - "offline" = 1: no hay nada en ese slot o el mouse está dormido; el receptor sigue
-///   informando el último nivel del mouse mientras duerme. La carga no es fiable: no se lee.
+///   informando el último nivel del mouse mientras duerme. La carga no viene en el status: con el
+///   AJ159 Pro el frame es idéntico con y sin cable (`00 00 20 01 00 01 02`), así que no se lee.
 ///
 /// Fuentes: qu1ncky/BatteryTray (MIT, `src/providers/rongyuan.rs`, tomado del web driver de
 /// ATTACK SHARK, probado en el R3 `3151:402D`) y krisgfx9/Wireless-Device-Battery-Monitor
@@ -124,4 +125,33 @@ struct RongyuanDriver: BatteryDriver {
         guard r.count >= 6, r[0] <= 1, r[1] <= 100, r[3] <= 1, r[4] <= 1, (1...100).contains(r[2]) else { return nil }
         return BatteryReading(percent: Int(r[2]), charging: nil)
     }
+}
+
+/// AJAZZ AJ159 Pro conectado al Mac por cable de datos **sin** su receptor: deja el 2.4G y aparece
+/// como dispositivo USB propio, `3151:4026` "AJAZZ AJ159 PRO" (medido en Cheddar; la colección
+/// vendor `0xFFFF/0x0002` va en su propia interfaz). Por cable no hay consulta de batería, así
+/// que se muestra cargando y sin nivel, como hace qu1ncky/BatteryTray (MIT,
+/// `src/providers/rongyuan.rs`, `WIRED_MICE`). No se envía nada al mouse.
+///
+/// Con el receptor conectado el mouse sigue en 2.4G aunque el cable lo cargue, no aparece por USB
+/// y el receptor no informa la carga (frame idéntico con y sin cable): ese caso no se puede ver.
+/// Se exige "AJ159" en el nombre porque otros mouses Rongyuan solo de cable (sin batería) podrían
+/// compartir el PID.
+struct RongyuanWiredDriver: BatteryDriver {
+    let id = "rongyuan-wired"
+    let displayName = "AJAZZ AJ159 Pro (cable)"
+    let brand = "AJAZZ"
+    let status = DriverStatus.verified
+
+    func matches(_ info: HIDDeviceInfo) -> Bool {
+        info.vendorID == 0x3151 && info.productID == 0x4026 && info.usagePage == 0xFFFF && info.usage == 0x0002
+            && info.product.localizedCaseInsensitiveContains("AJ159")
+    }
+
+    func modelName(for info: HIDDeviceInfo) -> String? { "AJAZZ AJ159 Pro" }
+
+    /// Su interfaz HID incluye una colección de teclado (macros), pero es un mouse.
+    func kind(for info: HIDDeviceInfo) -> DeviceKind? { .mouse }
+
+    func read(_ info: HIDDeviceInfo) -> BatteryReading? { BatteryReading(percent: 0, charging: true, levelKnown: false) }
 }

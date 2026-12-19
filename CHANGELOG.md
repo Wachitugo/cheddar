@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ## [Unreleased]
 
 ### Added
+- macOS: **AJAZZ AJ159 Pro on a data cable** (`3151:4026`, without its receiver plugged in) now shows up as charging, with the lightning bolt in the menu bar. There's no level: the mouse doesn't report it over the cable. With the receiver plugged in, the mouse stays on 2.4 GHz while the cable charges it and the receiver doesn't report charging, so it can't be shown.
 - `make release-local`: plan B to build, verify and publish the macOS files of a release from a Mac when GitHub has no macOS runner available. CI workflows can be run by hand and have a 30-minute limit.
 - **Headsets** (macOS): Cheddar now shows wireless headsets next to mice and keyboards, with a headphones icon in the cards, the menu bar, Preferences and the launch animation, and a **Headsets** group in **Devices**. Like keyboards, headsets are **read-only**: *Configure…* only has the **Battery** tab. Other devices whose name says headset or headphones are shown as headsets too.
 - **HyperX headsets** (macOS): **Cloud Flight Wireless** (`0951:1723`, ✅ verified on real hardware by [@Perrogamer777](https://github.com/Perrogamer777); `0951:16C4` 🧪) and, experimental, **Cloud II Wireless** (`03F0:0696`, `03F0:018B`), **Cloud Alpha Wireless** (`03F0:098D`) and **Cloud III S Wireless** (`03F0:02CC`). The Cloud Flight reports its battery voltage: charging is detected from it 5–10 s after plugging in the cable, and while it charges the level shown is the last one read before charging (or `--`), never a made-up 100 %.
@@ -21,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - **Magic Mouse over Bluetooth** (macOS 26): its battery shows up again. macOS now publishes `BatteryPercent` under a sibling interface of the same device (same VendorID, ProductID and LocationID), and Cheddar now looks for it there too.
 - macOS: a device that appeared while a battery read was running (a receiver plugged in, experimental drivers toggled, or a wake from sleep) stayed at "waiting for a reading…" until the next refresh interval, up to 5 minutes. A refresh requested during a read now runs once right after it.
 - macOS: the low battery notification no longer repeats when the level wobbles around the threshold (e.g. 15 → 20 → 15 on devices that report in 5 or 10 % steps). It re-arms when the device charges or goes more than 5 points above the threshold.
+- macOS: the menu bar icon now shows a lightning bolt while the device is charging. Before, the icon didn't change, and with the percentage hidden there was no sign of charging at all.
 - macOS: **Restore system defaults** in *Cheddar settings* now also resets the pointer acceleration slider to the system's value. Before, moving the sensitivity slider afterwards applied the old custom acceleration again.
 
 ## [1.4.0] - 2026-12-11

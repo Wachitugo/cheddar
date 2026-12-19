@@ -47,6 +47,7 @@ extension BatteryDriver {
 enum DriverRegistry {
     static let all: [any BatteryDriver] = [
         RongyuanDriver.verified,
+        RongyuanWiredDriver(),
         AjazzCompxDriver(),
         AjazzXctechDriver(),
         AjazzAJ139Driver(),

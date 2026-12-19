@@ -84,8 +84,8 @@ struct MenuCardView: View {
 extension MouseCardModel {
     /// Green / orange / red by battery level (green while charging, grey without a reading).
     func tint(_ settings: Settings) -> Color {
-        guard let p = state.percent else { return .secondary }
         if state.charging == true { return .green }
+        guard let p = state.percent else { return .secondary }
         switch settings.level(for: p, threshold: threshold) {
         case .critical: return .red
         case .low: return .orange
@@ -96,6 +96,8 @@ extension MouseCardModel {
     /// "AJAZZ · 2 min ago", "AJAZZ · charging", "Asleep · last reading …".
     func statusText(now: Date) -> String {
         if helpURL != nil, state.percent == nil { return L("Battery not supported yet") }
+        // Cargando sin nivel (p. ej. AJ159 Pro en el cable): no hay lectura que esperar.
+        if state.percent == nil, state.charging == true, !state.stale { return L("%@ · charging", brand) }
         guard state.percent != nil, let updated = state.updated else {
             return L("%@ · waiting for a reading…", brand)
         }

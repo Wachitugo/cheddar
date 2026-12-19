@@ -153,6 +153,7 @@
 "Button 5 (front side)" = "Botón 5 (lateral delantero)";
 "Mouse battery" = "Batería del mouse";
 "update available" = "actualización disponible";
+"charging" = "cargando";
 "A new version of Cheddar is available" = "Hay una nueva versión de Cheddar";
 "Cheddar %@ is available. You have %@." = "Cheddar %@ está disponible. Tienes la %@.";
 "Released on %@" = "Publicada el %@";
